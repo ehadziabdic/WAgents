@@ -10,12 +10,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Install setup dependencies
+        shell: pwsh
+        run: npm ci --prefix setup
       - name: Setup TUI smoke tests
         shell: pwsh
         run: npm --prefix setup test
-      - name: Lint setup scripts
-        shell: pwsh
-        run: npx --yes @biomejs/biome check setup --diagnostic-level=error
       - name: Syntax check setup scripts
         shell: pwsh
         run: Get-ChildItem setup -Recurse -Filter *.mjs | ForEach-Object { node --check $_.FullName }

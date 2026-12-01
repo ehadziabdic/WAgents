@@ -1,6 +1,7 @@
 import { context } from '../lib/context.mjs';
-import { finish, log, failStep } from '../lib/util.mjs';
+import { finish, log } from '../lib/util.mjs';
 import { runPS } from '../lib/exec.mjs';
+import { findOpenChamber } from '../lib/detect.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -13,10 +14,18 @@ try {
   if (process.platform !== 'win32') errors.push('this installer is Windows-first');
   const oc = runPS('$c = Get-Command opencode -ErrorAction SilentlyContinue; if ($c) { & $c.Source --version } else { "MISSING" }', { cleanOpenCodeConfig: true });
   const ocVersion = oc.stdout.trim();
-  const ch = runPS('$p = Get-ItemProperty "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*" -ErrorAction SilentlyContinue | Where-Object DisplayName -eq "OpenChamber" | Select-Object -First 1; if ($p) { $p.DisplayVersion + " | " + (Join-Path (Split-Path $p.PSPath -Parent) "") } else { "MISSING" }');
-  const chVersion = ch.stdout.trim();
-  const chExe = path.join(process.env.LOCALAPPDATA || path.join(process.env.USERPROFILE || '', 'AppData', 'Local'), 'Programs', '@openchamberelectron', 'OpenChamber.exe');
-  const details = { node: process.versions.node, opencode: ocVersion, openchamber: chVersion, openchamberExeExists: fs.existsSync(chExe), edition: ctx.edition, safeOnly: ctx.safeOnly, dryRun: ctx.dryRun };
+  const chamber = findOpenChamber(path.join(process.env.USERPROFILE || '', '.config', 'openchamber'));
+  const chVersion = chamber.version || (chamber.found ? 'installed (version unknown)' : 'MISSING');
+  const details = {
+    node: process.versions.node,
+    opencode: ocVersion,
+    openchamber: chVersion,
+    openchamberExeExists: !!chamber.exe && fs.existsSync(chamber.exe),
+    openchamberRunning: chamber.running,
+    edition: ctx.edition,
+    safeOnly: ctx.safeOnly,
+    dryRun: ctx.dryRun,
+  };
   if (errors.length) { log(errors.join('; ')); finish('preflight', 'failed', false, { ...details, errors }); }
   ctx.state.steps.preflight = { status: 'done', hash: null, attempts: 1, details };
   ctx.save();
