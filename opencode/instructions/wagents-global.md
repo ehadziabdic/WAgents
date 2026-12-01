@@ -2,7 +2,7 @@
 description: Global coding conventions (evidence, small diffs, no secrets)
 alwaysApply: true
 ---
-# wagents — Copilot Instructions (Global)
+# wagents - Copilot Instructions (Global)
 
 - Prefer evidence over assumptions.
 - Inspect existing code before introducing patterns.
@@ -21,18 +21,14 @@ alwaysApply: true
 
 ## Routing
 
-- UI/UX/frontend -> frontend-designer
-- Architecture/decisions/refactors -> [WAgent] Build (owns architecture directly)
-- Backend/API/DB/auth -> backend-engineer
-- Defensive security -> security-engineer
-- Offensive testing -> not installed: decline, offer defensive review (main agents never delegate to each other)
-- Review -> code-reviewer
-- Failures/root-cause -> debugger
-- Testing -> qa-engineer
-- Research/current information -> research-specialist
-- Documentation/diagrams/office formats -> documentation-specialist
-- ML/data/LLM -> ml-engineer
-- Docker/CI/CD/infra -> devops-engineer
+The authoritative routing table lives in `AGENTS.md` (Global routing reference). Use it directly; do not maintain a second copy here.
+
+- Offensive testing -> `cybersec` for authorized targets, or `[WAgent] Unrestricted` for offensive or refused-content work (user-selected only).
+- All agents may delegate only to the specialists listed in `AGENTS.md`; specialists never delegate further.
+
+## Capability activation
+
+All tools, skills, MCP servers and plugins are permitted. Before saying a capability is unavailable, check `AGENTS.md` (Capability activation) and activate it. Hidden skills load by exact ID through the Skill tool; on-demand MCPs connect with `scripts/mcp-toggle.ps1`.
 
 ## Global vs Project
 

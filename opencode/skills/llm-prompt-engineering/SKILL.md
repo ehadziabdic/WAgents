@@ -9,6 +9,7 @@ description: >
   managing prompt versions, optimizing prompt performance, or defending against prompt injection.
 license: Apache-2.0
 metadata:
+  opencode/autoinvoke: false
   author: llmops-skills
   version: "1.0"
   category: llmops

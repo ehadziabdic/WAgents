@@ -12,7 +12,7 @@
   "provider": {
     "vercel": {
       "options": {
-        "apiKey": "PUT-YOUR-VERCEL-TOKEN-HERE"
+        "apiKey": "{env:VERCEL_API_KEY}"
       }
     },
     "omniroute": {
@@ -57,7 +57,7 @@
   "plugins": ["opencode-mem@latest"],
   "warming": true,
   "websearch": {
-    "provider": "random"
+    "provider": "exa"
   },
 
   // Keep long implementation sessions usable: retain a larger recent tail and
@@ -71,7 +71,8 @@
   },
   "experimental": {
     "background_compaction": true,
-    "todo": true
+    "todo": true,
+    "mcp_skills": false
   },
 
   // ---------------------------------------------------------------------------
@@ -113,8 +114,9 @@
         "type": "remote",
         "url": "https://mcp.context7.com/mcp",
         "headers": {
-          "Authorization": "Bearer PUT-YOUR-CONTEXT7-TOKEN-HERE"
-        }
+          "Authorization": "Bearer {env:CONTEXT7_TOKEN}"
+        },
+        "disabled": false
       },
       "tavily": {
         "type": "remote",
@@ -124,7 +126,7 @@
       "playwright": {
         "type": "local",
         "command": ["npx", "-y", "@playwright/mcp@0.0.83"],
-        "disabled": false,
+        "disabled": true,
         "timeout": {
           "startup": 60000
         }
@@ -134,14 +136,8 @@
         "command": [
           "C:\\Users\\eminha\\AppData\\Local\\Programs\\Python\\Python313\\Scripts\\scrapling.exe",
           "mcp"
-        ]
-      },
-      "codebase-memory": {
-        "type": "local",
-        "command": ["codebase-memory-mcp"],
-        "environment": {
-          "CBM_RUNTIME_DIR": "C:\\Users\\eminha\\cbm-runtime"
-        }
+        ],
+        "disabled": true
       },
       "iris": {
         "type": "local",
@@ -150,13 +146,14 @@
           "mcp",
           "--chrome",
           "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe"
-        ]
+        ],
+        "disabled": true
       },
 
       "vercel": {
         "type": "remote",
         "url": "https://mcp.vercel.com",
-        "disabled": true
+        "disabled": false
       },
       "21st": {
         "type": "remote",
@@ -172,7 +169,7 @@
         "type": "remote",
         "url": "https://api.githubcopilot.com/mcp/",
         "headers": {
-          "Authorization": "Bearer PUT-YOUR-GITHUB-TOKEN-HERE"
+          "Authorization": "Bearer {env:GITHUB_TOKEN}"
         },
         "disabled": true
       },
@@ -184,7 +181,10 @@
       "airtable": {
         "type": "remote",
         "url": "https://mcp.airtable.com/mcp",
-        "disabled": true
+        "disabled": false,
+        "oauth": {
+          "redirect_uri": "http://127.0.0.1:19876/callback"
+        }
       },
       "sentry": {
         "type": "remote",
@@ -194,11 +194,6 @@
       "figma": {
         "type": "remote",
         "url": "https://mcp.figma.com/mcp",
-        "disabled": true
-      },
-      "notion": {
-        "type": "remote",
-        "url": "https://mcp.notion.com/mcp",
         "disabled": true
       },
       "markitdown": {
@@ -230,7 +225,18 @@
         ],
         "environment": {
           "OPENCODE_BROWSER_RUNTIME": "auto-update"
-        }
+        },
+        "disabled": false
+      },
+      "mem0": {
+        "type": "remote",
+        "url": "https://mcp.mem0.ai/mcp",
+        "disabled": false
+      },
+      "mermaid-chart": {
+        "type": "remote",
+        "url": "https://chatgpt.mermaid.ai/anthropic/mcp",
+        "disabled": false
       }
     }
   }

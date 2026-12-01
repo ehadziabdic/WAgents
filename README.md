@@ -4,7 +4,7 @@
 
 # WAgents
 
-**The complete, ready-to-clone WAgents home setup: 3 main agents, 13 specialists, 300+ skills, Telegram remote control, Drive bridge, training watchers, optional Hex voice dictation, and agents that drive your real Brave. Hand the repo link to your agent and it does the rest.**
+**The complete, ready-to-clone WAgents home setup: 3 main agents, 17 specialists, 300+ skills, Telegram remote control, Drive bridge, training watchers, optional Hex voice dictation, and agents that drive your real Brave. Hand the repo link to your agent and it does the rest.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-pink.svg)](https://github.com/sponsors/ehadziabdic)
@@ -50,7 +50,7 @@ keeps the same layout without the secrets.
 | | What you get |
 |---|---|
 | **3 main agents** | Build (implements), Plan (chat/plan only), Unrestricted (user-selected only) |
-| **13 specialists** | frontend, backend, security, cybersec (PentAGI), reviewer, debugger, QA, research, docs, ML, devops, CV, harness |
+| **17 specialists** | frontend-designer, frontend-engineer, backend, architecture, security, cybersec (PentAGI), reviewer, debugger, QA, research, docs, ML (+ data), devops (+ observability), CV, harness, performance, database |
 | **300+ skills** | `think-*` workflow family, design/taste, docs formats, LLM/ML/DevOps packs, Figma/MCP builders, scientific archive (installed skill count matches this machine's 149 advertised subset plus the full archive) |
 | **Telegram remote** | `/shot /status /ls /get /drive /zip /unzip /clip /upload /photo /voice` + free-text runs in chat + voice runs in chat |
 | **Hex voice dictation (optional)** | hold-to-talk voice typing in any app; not installed automatically - one manual command: `irm https://anoma.ly/hex/install-windows.ps1 \| iex` |

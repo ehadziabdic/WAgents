@@ -34,6 +34,16 @@ try {
     $src = Join-Path $Config $f
     if (Test-Path $src) { Copy-Item $src (Join-Path $mirror $f) }
   }
+  # Mirror real CI and license files from the public repo so the scanner sees them.
+  $PublicRepo = Join-Path $env:USERPROFILE 'Documents\Projects\Wagents\WAgents-public'
+  foreach ($rel in @('LICENSE', '.env.example', '.pre-commit-config.yaml', '.github\workflows\verify.yml')) {
+    $src = Join-Path $PublicRepo $rel
+    if (Test-Path $src) {
+      $dst = Join-Path $mirror $rel
+      New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
+      Copy-Item $src $dst
+    }
+  }
   robocopy (Join-Path $Config "agents") (Join-Path $mirror ".opencode\agents") /E /XD $XD /NFL /NDL /NJH /NJS | Out-Null
   $skRoot = New-Item -ItemType Directory -Force -Path (Join-Path $mirror ".agents\skills")
   $n = 0

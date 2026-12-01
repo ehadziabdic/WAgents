@@ -1,0 +1,19 @@
+{
+  "name": "wagents-setup-tui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "WAgents Setup TUI: orchestrates install/update steps for OpenCode, OpenChamber, agents, skills and MCPs",
+  "scripts": {
+    "start": "node setup-tui.mjs",
+    "test": "node tests/smoke.mjs && node tests/integration.mjs"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^7.8.0",
+    "jsonc-parser": "^3.3.1",
+    "terminal-kit": "^3.1.4"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

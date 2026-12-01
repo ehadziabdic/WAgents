@@ -19,7 +19,10 @@ foreach ($p in @("package.json", ".claude-plugin/plugin.json", ".claude-plugin/m
 # 3. Skill hygiene: every skill dir has SKILL.md with matching name.
 # devops-docs is templates-only by design; scientific-* is the vendored
 # K-Dense set, kept upstream-verbatim including upstream short names.
-Get-ChildItem -LiteralPath (Join-Path $Repo "opencode/skills") -Directory | Where-Object { $_.Name -ne "devops-docs" -and $_.Name -notlike "scientific-*" } | ForEach-Object {
+# duckdb-query and react-best-practices keep their upstream frontmatter names
+# ("query" and "vercel-react-best-practices") but are invoked by directory ID.
+$upstreamNameMismatch = @("duckdb-query", "react-best-practices")
+Get-ChildItem -LiteralPath (Join-Path $Repo "opencode/skills") -Directory | Where-Object { $_.Name -ne "devops-docs" -and $_.Name -notlike "scientific-*" -and $_.Name -notin $upstreamNameMismatch } | ForEach-Object {
   $sk = Join-Path $_.FullName "SKILL.md"
   if (-not (Test-Path -LiteralPath $sk)) { Fail ("no SKILL.md in " + $_.Name); return }
   $head = (Get-Content -LiteralPath $sk -TotalCount 5) -join "`n"

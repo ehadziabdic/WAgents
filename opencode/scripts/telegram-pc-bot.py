@@ -191,10 +191,30 @@ def read_target_session():
     return sid if sid.startswith("ses") else None
 
 
+DEFAULT_MODEL = "opencode/inkling-2-small-free"
+
+
+def target_model_path():
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), ".telegram-target-model")
+
+
+def read_target_model():
+    try:
+        m = open(target_model_path(), encoding="utf-8").read().strip().splitlines()[0].strip()
+    except Exception:
+        return DEFAULT_MODEL
+    return m or DEFAULT_MODEL
+
+
+def set_target_model(model):
+    open(target_model_path(), "w", encoding="utf-8").write(model.strip() + "\n")
+
+
 def run_in_session(text):
     sid = read_target_session()
     if not sid:
         return False, "no-target-session"
+    model = read_target_model()
     try:
         r = subprocess.run(
             [
@@ -202,7 +222,7 @@ def run_in_session(text):
                 "run",
                 "--auto",
                 "--model",
-                "opencode/muse-spark-1.3-contributor-free",
+                model,
                 "--session",
                 sid,
                 text,
@@ -213,9 +233,9 @@ def run_in_session(text):
             cwd=HOME,
         )
     except Exception as e:
-        return False, str(e)[:200]
+        return False, model + ": " + str(e)[:200]
     if r.returncode != 0:
-        return False, (r.stderr or r.stdout)[-300:]
+        return False, model + ": " + (r.stderr or r.stdout)[-300:]
     return True, (r.stdout or "").strip()[-3500:]
 
 
@@ -238,6 +258,50 @@ def run_in_session_thread(cid, text):
 
 
 SESSIONS_CACHE = {"items": [], "time": 0.0}
+MODELS_CACHE = {"items": [], "time": 0.0, "filter": ""}
+
+
+def list_all_models(substr=None):
+    import re as _re
+
+    try:
+        r = subprocess.run(
+            ["opencode", "models"], capture_output=True, text=True, timeout=90, cwd=HOME
+        )
+    except Exception as e:
+        return None, str(e)[:200]
+    if r.returncode != 0:
+        return None, ((r.stderr or r.stdout) or "models list failed")[-300:]
+    items = []
+    seen = set()
+    for line in (r.stdout or "").splitlines():
+        line = _re.sub(r"\x1b\[[0-9;]*m", "", line).strip()
+        if not line or " " in line or "/" not in line:
+            continue
+        if line in seen:
+            continue
+        seen.add(line)
+        items.append(line)
+    items = [m for m in items if "free" in m.lower()]
+    if substr:
+        s = substr.lower()
+        items = [m for m in items if s in m.lower()]
+    return items, ""
+
+
+def send_numbered(cid, title, lines, footer):
+    """Send a numbered list split into <=3800-char messages."""
+    chunk, size = [], 0
+    total = len(lines)
+    for line in lines:
+        if chunk and size + len(line) + 1 > 3600:
+            api("sendMessage", chat_id=cid, text="\n".join(chunk))
+            chunk, size = [], 0
+        chunk.append(line)
+        size += len(line) + 1
+    if chunk:
+        api("sendMessage", chat_id=cid, text="\n".join(chunk) + "\n" + footer)
+    print("MODELS listed=%d for cid=%s" % (total, cid), flush=True)
 
 
 def target_session_path():
@@ -489,6 +553,8 @@ while True:
                     "/sessions [n] - list ALL sessions (every project), * = current\n"
                     "/switch <n> - talk to session number n from the list\n"
                     "/current - which session you are talking to now\n"
+                    "/models [filter] - list available free models (e.g. /models muse), * = current\n"
+                    "/switchmodel <n> - use model number n from /models\n"
                     "plain text - runs in chat, answer comes back here\n"
                     "/help - this list"
                 ),
@@ -769,8 +835,9 @@ while True:
             continue
         if txt == "/current":
             cur = read_target_session()
+            model = read_target_model()
             if not cur:
-                api("sendMessage", chat_id=cid, text="no target session set")
+                api("sendMessage", chat_id=cid, text="no target session set\nmodel: " + model)
                 continue
             raw, err = list_all_sessions()
             title = None
@@ -780,9 +847,9 @@ while True:
                         title = s.get("title") or "(untitled)"
                         break
             if title:
-                api("sendMessage", chat_id=cid, text="talking to: %s\n%s" % (title[:200], cur))
+                api("sendMessage", chat_id=cid, text="talking to: %s\n%s\nmodel: %s" % (title[:200], cur, model))
             else:
-                api("sendMessage", chat_id=cid, text="talking to session id:\n" + cur)
+                api("sendMessage", chat_id=cid, text="talking to session id:\n%s\nmodel: %s" % (cur, model))
             continue
         if txt == "/switch" or txt.startswith("/switch "):
             arg = txt[len("/switch") :].strip()
@@ -813,6 +880,53 @@ while True:
                 continue
             set_target_session(sid)
             api("sendMessage", chat_id=cid, text="switched to %d. %s" % (n, (s.get("title") or "(untitled)")[:200]))
+            continue
+        if txt == "/models" or txt.startswith("/models "):
+            arg = txt[len("/models") :].strip()
+            api("sendMessage", chat_id=cid, text="listing models...")
+            raw, err = list_all_models(arg or None)
+            if raw is None:
+                api("sendMessage", chat_id=cid, text="cannot list models: " + (err or "?"))
+                continue
+            if not raw:
+                api("sendMessage", chat_id=cid, text="no models match: " + arg[:100])
+                continue
+            import time as _tt
+
+            MODELS_CACHE["items"] = raw
+            MODELS_CACHE["time"] = _tt.time()
+            MODELS_CACHE["filter"] = arg
+            cur_model = read_target_model()
+            lines = []
+            for i, m in enumerate(raw, 1):
+                mark = "*" if m == cur_model else " "
+                lines.append("%s%d. %s" % (mark, i, m))
+            first = "free models%s (%d), current marked *" % ((" filter: " + arg) if arg else "", len(raw))
+            api("sendMessage", chat_id=cid, text=first)
+            send_numbered(cid, first, lines, "* = current. Reply /switchmodel <n> to change.")
+            continue
+        if txt == "/switchmodel" or txt.startswith("/switchmodel "):
+            arg = txt[len("/switchmodel") :].strip()
+            items = MODELS_CACHE.get("items") or []
+            if not items:
+                api("sendMessage", chat_id=cid, text="no cached model list yet, run /models first")
+                continue
+            try:
+                n = int(arg)
+            except Exception:
+                api("sendMessage", chat_id=cid, text="usage: /switchmodel <n> (see /models)")
+                continue
+            if n < 1 or n > len(items):
+                api(
+                    "sendMessage",
+                    chat_id=cid,
+                    text="no model %d (list has %d, see /models)" % (n, len(items)),
+                )
+                continue
+            model = items[n - 1]
+            set_target_model(model)
+            suffix = " (filtered list: %s)" % MODELS_CACHE.get("filter") if MODELS_CACHE.get("filter") else ""
+            api("sendMessage", chat_id=cid, text="switched to model %d. %s%s" % (n, model, suffix))
             continue
         api("sendMessage", chat_id=cid, text="working on it in chat")
         run_in_session_thread(cid, "[telegram] " + txt)

@@ -10,6 +10,7 @@ description: >
   knowledge-augmented LLM applications.
 license: Apache-2.0
 metadata:
+  opencode/autoinvoke: false
   author: llmops-skills
   version: "1.0"
   category: llmops

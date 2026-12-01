@@ -33,3 +33,6 @@ opencode/scripts/.voice-target-session
 opencode/scripts/.telegram-bot.pid
 opencode/schedules/*/watch.log
 opencode/schedules/*/training.log
+.env
+.env.*
+!.env.example

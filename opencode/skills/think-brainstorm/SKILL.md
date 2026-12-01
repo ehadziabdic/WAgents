@@ -47,6 +47,8 @@ override it:
   depend on. Follow the full process: questions, approaches, sectioned
   design, written spec, then the writing-plans skill.
 
+Big decisions always take the Architectural path, where `wagents-grill` is mandatory.
+
 When in doubt between two paths, take the heavier one. The ratchet is
 one-way: hidden complexity discovered mid-task upgrades the path —
 stop, say so, and step up. Nothing downgrades mid-task.
@@ -95,6 +97,7 @@ your path and complete them in order.
 1. **Explore project context** — check files, docs, recent commits
 2. **Offer the visual companion just-in-time** — NOT upfront. The first time a question would genuinely be clearer shown than described, offer it then (its own message); on approval its browser tab opens for you. If no visual question ever arises, never offer it. See the Visual Companion section below.
 3. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
+   - **Before approaches:** invoke `wagents-grill` (exact skill ID) with the classification, intent, success criteria and files already read. Fold its decision ledger into Approaches, Constraints and Goals/Non-goals. Do not propose approaches or write the spec until the grill confirms shared understanding. Verify the skill loaded; if it did not, continue this normal path and say so, never fake a grill.
 4. **Propose 2-3 approaches** — with trade-offs and your recommendation
 5. **Present design** — in sections scaled to their complexity, get user approval after each section
 6. **Write design doc** — save to `<WAGENTS-DIR>/docs/specs/YYYY-MM-DD-<topic>-design.md` and commit

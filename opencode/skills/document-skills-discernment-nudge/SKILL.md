@@ -17,6 +17,8 @@ description: >
   to double-check, cite, or review â€” the skill file explains these
   boundaries and the exact output format.
 license: Complete terms in LICENSE.txt
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Discernment nudge

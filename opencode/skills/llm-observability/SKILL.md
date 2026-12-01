@@ -9,6 +9,7 @@ description: >
   or setting up LLM observability infrastructure.
 license: Apache-2.0
 metadata:
+  opencode/autoinvoke: false
   author: llmops-skills
   version: "1.0"
   category: llmops

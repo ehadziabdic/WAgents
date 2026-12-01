@@ -9,7 +9,7 @@ shared keys across the owner's devices (secrets live inline in
 
 - `AGENTS.md` — global agent instructions and routing table (start here)
 - `aboutme.md` — user identity/links reference (PII, local only)
-- `agents/` — `[WAgent] Build` (Build), `[WAgent] Plan` (planning), 13 specialists;
+- `agents/` — `[WAgent] Build` (Build), `[WAgent] Plan` (planning), 17 specialists;
   `[WAgent] Unrestricted` is a main agent, user-selected only
 - `skills/` — capability library (advertised subset + wake-on-demand rest)
 - `instructions/` — global coding standards (python/react/security/...)
@@ -58,3 +58,4 @@ shared keys across the owner's devices (secrets live inline in
 `aboutme.md`, `scripts/.telegram.env`, `opencode.json(c)` keys and
 `.wagents/` contents are PII/secrets: never commit to a public repo,
 never paste into logs or screenshots.
+

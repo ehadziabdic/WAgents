@@ -4,6 +4,7 @@ description: Scrape web pages using Scrapling with anti-bot bypass (like Cloudfl
 version: "0.4.15"
 license: Complete terms in LICENSE.txt
 metadata:
+  opencode/autoinvoke: false
   homepage: "https://scrapling.readthedocs.io/en/latest/index.html"
   openclaw:
     emoji: "🕷️"

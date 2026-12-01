@@ -9,6 +9,7 @@ description: >
   deployment steps into a DAG, choosing or migrating between orchestrators, or debugging pipeline failures and retries.
 license: Apache-2.0
 metadata:
+  opencode/autoinvoke: false
   author: mlops-skills
   version: "1.0"
 ---

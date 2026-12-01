@@ -47,7 +47,7 @@ try {
     $main = @($all | Where-Object { $_.type -eq 'document' -and $_.path -like "*\opencode\opencode.json" })
     Check "config documents load" ($all.Count -ge 1) ("$($all.Count) documents")
     Check "merged opencode.json present" ($main.Count -eq 1) $(if ($main.Count -eq 1) { $main[0].path } else { "not found" })
-    $stray = @($all | Where-Object { $_.type -eq 'document' -and $_.path -like "*\opencode\opencode.json" })
+    $stray = @($all | Where-Object { $_.type -eq 'document' -and $_.path -like "*\opencode\opencode.jsonc" })
     Check "no duplicate jsonc config" ($stray.Count -eq 0) $(if ($stray.Count) { ($stray | ForEach-Object { $_.path }) -join ', ' } else { "clean" })
     if ($main.Count -eq 1) {
         $pol = @($main[0].info.policies)

@@ -9,6 +9,7 @@ description: >
   and test coverage for ML code. Use when writing tests for ML systems or setting up quality gates.
 license: Apache-2.0
 metadata:
+  opencode/autoinvoke: false
   author: mlops-skills
   version: "1.0"
   category: mlops

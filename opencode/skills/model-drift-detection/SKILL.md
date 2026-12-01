@@ -10,6 +10,7 @@ description: >
   drift monitoring, or configuring retraining triggers.
 license: Apache-2.0
 metadata:
+  opencode/autoinvoke: false
   author: mlops-skills
   version: "1.0"
   category: mlops

@@ -8,6 +8,7 @@ description: >
   Use when building data quality gates, profiling datasets, enforcing data contracts, or debugging data issues.
 license: Apache-2.0
 metadata:
+  opencode/autoinvoke: false
   author: mlops-skills
   version: "1.0"
   category: mlops

@@ -90,15 +90,19 @@ function Get-BotProcesses {
 
 switch ($Command) {
     "stremio-start" {
-        $psArgs = @("-Action", "Start")
-        if ($SkipGist) { $psArgs += "-SkipGist" }
-        & (Join-Path $Root "stremio-control.ps1") @psArgs
+        if ($SkipGist) {
+            & (Join-Path $Root "stremio-control.ps1") -Action Start -SkipGist
+        } else {
+            & (Join-Path $Root "stremio-control.ps1") -Action Start
+        }
         exit $LASTEXITCODE
     }
     "stremio-stop" {
-        $psArgs = @("-Action", "Stop")
-        if ($KeepEngine) { $psArgs += "-KeepEngine" }
-        & (Join-Path $Root "stremio-control.ps1") @psArgs
+        if ($KeepEngine) {
+            & (Join-Path $Root "stremio-control.ps1") -Action Stop -KeepEngine
+        } else {
+            & (Join-Path $Root "stremio-control.ps1") -Action Stop
+        }
         exit $LASTEXITCODE
     }
     "stremio-status" {

@@ -120,7 +120,12 @@ if ($Action -eq "Start") {
         Write-Step "gist update skipped (-SkipGist)"
     } elseif (Test-Path $GistScript) {
         Write-Step "updating gist"
-        $gist = & powershell -NoProfile -ExecutionPolicy Bypass -File $GistScript 2>&1
+        Push-Location $ComposeDir
+        try {
+            $gist = & powershell -NoProfile -ExecutionPolicy Bypass -File $GistScript 2>&1
+        } finally {
+            Pop-Location
+        }
         ($gist | Out-String).Trim() | Write-Output
     } else {
         Write-Step "update-gist.ps1 missing, skipped"
