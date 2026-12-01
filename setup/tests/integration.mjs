@@ -21,7 +21,9 @@ const runStep = (file, answers, extra = []) => {
 const base = { edition: 'public', safeOnly: true, configRoot: cfgRoot, 'mcp.pick': ['context7', 'tavily'], 'links.new': '' };
 for (const f of fs.readdirSync(path.join(setup, 'steps')).filter(x => x.endsWith('.mjs')).sort()) {
   if (f === '06_mcps.mjs' || f === '07_secrets_links.mjs') continue;
-  const r = runStep(f, base);
+  // CI runners have no OpenCode CLI and cannot reliably do a global npm install.
+  const extra = f === '01_opencode_install.mjs' ? ['--skip-cli'] : [];
+  const r = runStep(f, base, extra);
   check(`step ${f}`, ['done', 'needs-config'].includes(r.status), r.status === 'no-json' ? r.error : r.status);
 }
 let cfg = fs.readFileSync(path.join(cfgRoot, 'opencode.json'), 'utf8');

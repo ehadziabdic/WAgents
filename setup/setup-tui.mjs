@@ -299,6 +299,7 @@ async function runSteps(list, opts = {}) {
     if (opts.update && file.startsWith('01')) base.push('--update');
     if (opts.installExtensions && file.startsWith('04')) base.push('--install-extensions');
     if (opts.installOpenChamber && file.startsWith('02')) base.push('--install-openchamber');
+    if (args['skip-cli']) base.push('--skip-cli');
     if (opts.safeOnly) base.push('--safe-only');
     if (opts.answers.edition === 'private' && opts.offensiveConsent) base.push('--enable-offensive');
     if (opts.continueOnError) base.push('--continue-on-error');
