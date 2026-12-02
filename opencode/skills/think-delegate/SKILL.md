@@ -1,6 +1,7 @@
 ---
 name: think-delegate
 description: Use when executing implementation plans with independent tasks in the current session
+opencode/autoinvoke: false
 ---
 
 # Subagent-Driven Development

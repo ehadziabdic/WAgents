@@ -79,7 +79,7 @@ revert to `[WAgent] Build` (pre-change copies live under
 - Scope is this opencode setup. Repo scans (WAgents/PerfectCV baselines
   in `.wagents/docs/harness-baseline-*.json`) are separate artifacts —
   mention them only if a gap genuinely belongs to a repo.
-- OpenChamber **MCP Console** extension shows configured servers, tool schemas and MCP calls; verify wiring here. codebase-memory MCP was removed 2026-11-29.
+- Verify MCP wiring with `scripts/mcp-toggle.ps1 list` and the service MCP API; the MCP Console extension is not installed. codebase-memory MCP was removed 2026-11-29.
 - You cannot delegate. Report back to the calling main agent (`[WAgent] Build`).
 
 ## OpenChamber tools (use them, not chat workarounds)

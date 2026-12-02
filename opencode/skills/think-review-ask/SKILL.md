@@ -1,6 +1,7 @@
 ---
 name: think-review-ask
 description: Use when completing tasks, implementing major features, or before merging to verify work meets requirements
+opencode/autoinvoke: false
 ---
 
 # Requesting Code Review

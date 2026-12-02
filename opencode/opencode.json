@@ -65,7 +65,7 @@
   "compaction": {
     "auto": true,
     "keep": {
-      "tokens": 24000
+      "tokens": 16000
     },
     "buffer": "15%"
   },
@@ -80,13 +80,7 @@
   // ---------------------------------------------------------------------------
   "skills": ["C:\\Users\\eminha\\.config\\opencode\\skills"],
   "instructions": [
-    "instructions/wagents-global.md",
-    "instructions/wagents-documentation.md",
-    "instructions/wagents-python.md",
-    "instructions/wagents-react.md",
-    "instructions/wagents-security.md",
-    "instructions/wagents-testing.md",
-    "instructions/wagents-typescript.md"
+    "instructions/wagents-global.md"
   ],
 
   // ---------------------------------------------------------------------------
@@ -153,7 +147,7 @@
       "vercel": {
         "type": "remote",
         "url": "https://mcp.vercel.com",
-        "disabled": false
+        "disabled": true
       },
       "21st": {
         "type": "remote",

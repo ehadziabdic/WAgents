@@ -1,6 +1,7 @@
 ---
 name: think-parallel
 description: Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies
+opencode/autoinvoke: false
 ---
 
 # Dispatching Parallel Agents

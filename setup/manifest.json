@@ -1702,23 +1702,6 @@
       "url": "https://github.com/openchamber/openchamber-excalidraw",
       "minVersion": "1.24.0",
       "capability": "none"
-    },
-    {
-      "id": "openchamber-docker",
-      "url": "https://github.com/openchamber/openchamber-extension-docker.git",
-      "minVersion": "2.5.0",
-      "capability": "service",
-      "exec": [
-        "docker",
-        "docker-compose"
-      ]
-    },
-    {
-      "id": "mcp-console",
-      "url": "https://github.com/erropix/openchamber-mcp-console.git",
-      "minVersion": "2.8.0",
-      "capability": "service",
-      "exec": []
     }
   ],
   "exclusions": [

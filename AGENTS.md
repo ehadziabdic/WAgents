@@ -58,19 +58,7 @@ code they govern. Project instructions extend, and override, the global wagents 
 
 These phrases are pinned shortcuts. When the user says one, run the exact command, then report the output in one short paragraph. Do not improvise process kills, service restarts, or container commands outside this list. Every verb is non-interactive and prints a status line.
 
-| User says | Run |
-|---|---|
-| start stremio server / stremio up | `powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\eminha\.config\opencode\scripts\pc-commands.ps1 stremio-start` |
-| stop stremio server / stremio down | `... pc-commands.ps1 stremio-stop` |
-| stremio status | `... pc-commands.ps1 stremio-status` |
-| start telegram service / telegram on | `... pc-commands.ps1 telegram-start` (flag on, bot spawned, confirmation message sent) |
-| stop telegram service / telegram off | `... pc-commands.ps1 telegram-stop` |
-| telegram status | `... pc-commands.ps1 telegram-status` |
-| check pc health / run smoke test | `... pc-commands.ps1 health` |
-| training status / is training still running | `... pc-commands.ps1 training-status` (read-only) |
-| docker status | `... pc-commands.ps1 docker-status` |
-| autostart status | `... pc-commands.ps1 autostart-status` |
-| notify me <text> | `... pc-commands.ps1 notify -Text "<text>"` |
+Phrase to verb: `start stremio server` / `stremio up` = `stremio-start`; `stop stremio server` / `stremio down` = `stremio-stop`; `stremio status` = `stremio-status`; `start telegram service` / `telegram on` = `telegram-start` (flag on, bot spawned, confirmation sent); `stop telegram service` / `telegram off` = `telegram-stop`; `telegram status` = `telegram-status`; `check pc health` / `run smoke test` = `health`; `training status` / `is training still running` = `training-status` (read-only); `docker status` = `docker-status`; `autostart status` = `autostart-status`; `notify me <text>` = `notify -Text "<text>"`.
 
 Hard rules:
 - `stremio-start` boots Docker Desktop and the compose stack, so it is heavy. Never run it, `stremio-stop`, or a Docker command while a training run is active unless the user explicitly asks for it in that message. `training-status` and `stremio-status` are always safe.
@@ -85,14 +73,7 @@ Global `permissions`, `cli.json` and every agent file allow every tool. No agent
 
 ### MCP tiers
 
-Always on (six remote plus browse, no wake step):
-- `context7` current library docs
-- `tavily` web search
-- `airtable` faculty dashboard base; use it directly, the old `airtable-faculty` skill was retired 2026-11-30
-- `vercel` deployments, env, domains, logs
-- `mem0` cross-session memory
-- `mermaid-chart` workflow, flow and sequence diagrams
-- `browse` signed-in Brave sessions and login or 2FA handoffs (local, one small process)
+Always on (six, no wake step): `context7` current docs, `tavily` web search, `airtable` faculty dashboard base (the old `airtable-faculty` skill was retired 2026-11-30), `mem0` cross-session memory, `mermaid-chart` workflow/flow/sequence diagrams, `browse` signed-in Brave sessions and login or 2FA handoffs (local, one small process).
 
 On demand (local, disabled by default; connect before use, disconnect when done):
 - `playwright` deterministic browser flows and QA
@@ -100,17 +81,12 @@ On demand (local, disabled by default; connect before use, disconnect when done)
 - `iris` Brave screenshots (plain page capture)
 - `excalidraw` whiteboard, sketch and hand-drawn diagrams
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\eminha\.config\opencode\scripts\mcp-toggle.ps1 connect <name>
-powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\eminha\.config\opencode\scripts\mcp-toggle.ps1 status <name>
-powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\eminha\.config\opencode\scripts\mcp-toggle.ps1 disconnect <name>
-powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\eminha\.config\opencode\scripts\mcp-toggle.ps1 list
-```
+Use `powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\eminha\.config\opencode\scripts\mcp-toggle.ps1 <connect|status|disconnect|list> <name>`.
 
 A connect failure is reported with its exact error; fall back only when an always-on tool genuinely covers the task.
 
 Explicit wake only (user says `use <name> mcp`; then disable unless the user says `keep <name> on`):
-`21st`, `github`, `figma`, `sentry`, `huggingface`, `markitdown`, `canva`, `rea`.
+`21st`, `github`, `figma`, `sentry`, `huggingface`, `markitdown`, `canva`, `rea`, `vercel` (deployments, env, domains, logs).
 
 OpenChamber tools: all 12 require OpenChamber running and the external plugin registered. Use them before workarounds:
 - secrets, keys, codes: `openchamber_secret` (`secret.run` / `secret.request`), never ask in chat or store in a file
@@ -131,29 +107,30 @@ OpenChamber tools: all 12 require OpenChamber running and the external plugin re
 | Research and web | always-on `browse`; local `scrapling`, `playwright`; explicit `figma` | `microsoft-docs`, `scrapling-official`, `figma`, `reverse-engineer-anything`, `sentry`, `sentry-debug-issue`, `gh-fix-ci` |
 | Security | always-on `browse`; local `scrapling` | `security-audit`, `security-review`, `ml-security` |
 | ML and data | explicit `huggingface` | `llm-*`, `ml-*`, `model-*`, `data-*`, `feature-*`, `trl-training`, `huggingface-trackio`, `duckdb-query`, `python-testing-patterns` |
-| Ops and deploy | always-on `vercel` | `devops-*`, `deploy-to-vercel`, `vercel-optimize` |
+| Ops and deploy | wake-only `vercel` | `devops-*`, `deploy-to-vercel`, `vercel-optimize` |
 | Media | none | `brag`, `media-use`, `hyperframes-*` |
 | Architecture and review | none | `base-architecture-blueprint` is visible; `security-review` on demand |
 
 Rules:
 - One task, one lane. Do not wake unrelated servers or load unrelated skills.
-- Hidden skills are not gone. A catalog notice may list them as unavailable; the Skill tool still loads them by exact ID. The index below is authoritative.
-- If a skill or server is missing from this index, list `C:\Users\eminha\.config\opencode\skills` with `glob` or run `mcp-toggle.ps1 list`; do not guess.
-- OpenChamber extensions (Docker panel, MCP Console, Memory Graph, Resource Monitor) are UI; they never replace the tools above.
+- Hidden skills are not gone. OpenCode advertises only ID, name and description, and loads the body with the `skill` tool on selection; a hidden skill is registered but not advertised. When a task might match one, read `C:\Users\eminha\.config\opencode\skills-catalog.md` for the full ID and one-line purpose of all skills, then load by exact ID (or mention `@skill-id`). The grouped index below is the fast path.
+- If a skill or server is missing from this index, read `C:\Users\eminha\.config\opencode\skills-catalog.md` or run `mcp-toggle.ps1 list`; do not guess.
+- OpenChamber extensions (Memory Graph, Resource Monitor, Excalidraw) are UI; they never replace the tools above. Docker panel and MCP Console are not installed; use `scripts/mcp-toggle.ps1` and the CLI for MCP inspection.
 
 ### Hidden skill index (invoke by exact ID)
 
-- **Documents and office** (16): `document-skills-academy-guide`, `document-skills-algorithmic-art`, `document-skills-brand-guidelines`, `document-skills-canvas-design`, `document-skills-claude-api`, `document-skills-discernment-nudge`, `document-skills-doc-coauthoring`, `document-skills-frontend-design`, `document-skills-internal-comms`, `document-skills-mcp-builder`, `document-skills-skill-creator`, `document-skills-slack-gif-creator`, `document-skills-theme-factory`, `document-skills-web-artifacts-builder`, `document-skills-webapp-testing`, `documentation-writer`
-- **Design taste** (12): `taste-skill`, `taste-skill-brandkit`, `taste-skill-brutalist-skill`, `taste-skill-gpt-tasteskill`, `taste-skill-image-to-code-skill`, `taste-skill-imagegen-frontend-mobile`, `taste-skill-imagegen-frontend-web`, `taste-skill-minimalist-skill`, `taste-skill-output-skill`, `taste-skill-redesign-skill`, `taste-skill-soft-skill`, `taste-skill-stitch-skill`
-- **UI and UX** (7): `ui-ux-banner-design`, `ui-ux-brand`, `ui-ux-design`, `ui-ux-design-system`, `ui-ux-pro-max`, `ui-ux-slides`, `ui-ux-ui-styling`
-- **Design misc** (6): `dashboard-design`, `drawio`, `kubai-icons`, `react-best-practices`, `stageshow`, `web-design-guidelines`
-- **Security** (3): `ml-security`, `security-audit`, `security-review`
-- **ML and data** (31): `data-ingestion`, `data-validation`, `duckdb-query`, `feature-engineering`, `feature-store`, `huggingface-trackio`, `llm-agent-orchestration`, `llm-cost-optimization`, `llm-data-preparation`, `llm-deployment`, `llm-distillation`, `llm-evaluation`, `llm-fine-tuning`, `llm-guardrails`, `llm-observability`, `llm-prompt-engineering`, `llm-rag`, `ml-cicd`, `ml-cost-optimization`, `ml-experiment-tracking`, `ml-pipeline-orchestration`, `ml-solution-design`, `ml-testing`, `model-drift-detection`, `model-monitoring`, `model-observability`, `model-registry`, `model-serving`, `model-training`, `python-testing-patterns`, `trl-training`
-- **Web and research** (8): `figma`, `gh-fix-ci`, `microsoft-docs`, `playwright`, `reverse-engineer-anything`, `scrapling-official`, `sentry`, `sentry-debug-issue`
-- **Ops and deploy** (15): `deploy-to-vercel`, `devops-audit`, `devops-cost`, `devops-db-review`, `devops-docker-review`, `devops-docs`, `devops-dr-review`, `devops-k8s-review`, `devops-observability`, `devops-pipeline-review`, `devops-release-readiness`, `devops-runbook`, `devops-security-review`, `devops-terraform-review`, `vercel-optimize`
-- **Media** (11): `brag`, `hyperframes`, `hyperframes-animation`, `hyperframes-audio`, `hyperframes-cli`, `hyperframes-core`, `hyperframes-creative`, `hyperframes-keyframes`, `hyperframes-registry`, `hyperframes-studio`, `media-use`
-- **WAgents workflow** (1): `wagents-grill` (hidden, popup rounds via `openchamber_render`, invoked by exact ID with `think-brainstorm`)
-- **Legacy workflow** (14): `super-brainstorming`, `super-dispatching-parallel-agents`, `super-executing-plans`, `super-finishing-a-development-branch`, `super-receiving-code-review`, `super-requesting-code-review`, `super-subagent-driven-development`, `super-systematic-debugging`, `super-test-driven-development`, `super-using-git-worktrees`, `super-using-superpowers`, `super-verification-before-completion`, `super-writing-plans`, `super-writing-skills`
+- Documents and office (16): `document-skills-*`, `documentation-writer`.
+- Design taste (12): `taste-skill*`.
+- UI and UX (7): `ui-ux-*`.
+- Design misc (6): `dashboard-design`, `drawio`, `kubai-icons`, `react-best-practices`, `stageshow`, `web-design-guidelines`.
+- Security (3): `ml-security`, `security-audit`, `security-review`.
+- ML and data (31): `llm-*`, `ml-*`, `model-*`, `data-*`, `feature-*`, `trl-training`, `huggingface-trackio`, `duckdb-query`, `python-testing-patterns`.
+- Web and research (8): `figma`, `gh-fix-ci`, `microsoft-docs`, `playwright`, `reverse-engineer-anything`, `scrapling-official`, `sentry`, `sentry-debug-issue`.
+- Ops and deploy (15): `devops-*`, `deploy-to-vercel`, `vercel-optimize`.
+- Media (11): `brag`, `media-use`, `hyperframes-*`.
+- WAgents workflow (1): `wagents-grill` (hidden, popup rounds via `openchamber_render`, with `think-brainstorm`).
+- Legacy workflow (14): `super-*`.
+- Workflow helpers (13): `think-*` except `think-brainstorm`, hidden; invoke by exact ID.
 
 ## Toolbox notes
 
@@ -164,4 +141,4 @@ Rules:
 - `iris`: Brave-driven screenshots; the camera for plain page capture.
 - Diagrams: `mermaid-chart` for workflow/flow/sequence graphs; `excalidraw` for every other diagram; `drawio` skill for file-based .drawio deliverables. Never mix.
 - OpenChamber **Memory Graph** panel/page visualizes the local `opencode-mem` store; agents use `tools.memory` (search/list/profile) and `mem0` for the same data. For time-related metrics use `tools.openchamber_usage` when exposed (usage.read: windows, used/remaining, `resetAt`, `resetAfterFormatted`, request counts); when it is absent, ask the user to read Settings > Usage. Use `vercel` observability queries or `duckdb-query` for app/local time series, and `automation` tools for recurring checks. Never report limits, resets or trends from memory.
-- `Hex` voice dictation (manual install, optional; it pastes into whatever has focus), `opencode-mem` plugin + `mem0` + OpenChamber memory graph UI (cross-session memory), OpenChamber extensions **Docker panel** (Stremio/compose stacks) and **MCP Console** (inspect MCP servers, schemas, calls), pinned PC commands and `pc-commands.ps1` (see above), and `scripts/tg-send.ps1` for Telegram notifications (see the Telegram notify rule above).
+- `Hex` voice dictation (manual install, optional; it pastes into whatever has focus), `opencode-mem` plugin + `mem0` + OpenChamber memory graph UI (cross-session memory), pinned PC commands and `pc-commands.ps1` (see above), and `scripts/tg-send.ps1` for Telegram notifications (see the Telegram notify rule above).

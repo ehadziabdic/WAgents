@@ -1,6 +1,7 @@
 ---
 name: think-tdd
 description: Use when implementing any feature or bugfix, before writing implementation code
+opencode/autoinvoke: false
 ---
 
 # Test-Driven Development (TDD)

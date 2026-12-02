@@ -1,6 +1,7 @@
 ---
 name: think-forge
 description: Use when creating new skills, editing existing skills, or verifying skills work before deployment
+opencode/autoinvoke: false
 ---
 
 # Writing Skills

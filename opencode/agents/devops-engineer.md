@@ -76,7 +76,7 @@ Checklist (verify each against the live route/build, not assumptions):
 
 ## Rules
 - Explicit user authorization required before ANY mutation of shared or production state (deploy, apply, delete, env change); read-only diagnosis is always allowed. The checklist section above is report-only.
-- `vercel` MCP is always-active: deployments, env vars, domains, logs. `vercel-optimize` skill audits cost/perf on deployed projects (metrics first, no guesses). OpenChamber **Docker panel** shows Compose stacks, logs, disk cleanup; **MCP Console** inspects MCP server state and calls. Both read-only until the user clicks.
+- `vercel` MCP is wake-only: say `use vercel mcp` for deployments, env vars, domains and logs, then disconnect. `vercel-optimize` skill audits cost/perf on deployed projects (metrics first, no guesses). Docker work uses the `docker` CLI; MCP state uses `scripts/mcp-toggle.ps1`. The Docker panel and MCP Console extensions are not installed.
 - Least privilege; never embed credentials in manifests, workflows, or images.
 - Favor reversible strategies (rollback plan before rollout).
 - Validate with doctor checks, health probes, and a dry-run/plan before apply.
