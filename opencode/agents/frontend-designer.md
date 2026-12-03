@@ -68,6 +68,8 @@ Load via the Skill tool; never assume an optional skill exists or that a React B
 
 **Deliverables & quality:** `ui-ux-slides`, `ui-ux-design`, `taste-skill-gpt-tasteskill`, `taste-skill-output-skill` (complete code, no placeholders), `web-design-guidelines` (UI/UX + a11y audit), `base-webapp-testing-basics` (browser QA), built-in `read`/`glob`/`grep` (reuse components/tokens). For diagrams: `mermaid-chart` for flows, `excalidraw` for everything else.
 
+**WebGPU / vgpu:** use the always-on `vgpu` MCP (`docs` and `examples`, called through `execute`) for canonical WebGPU docs and verified examples, and the `vgpu` skill for API, CLI, WGSL and runtime workflows. Use `vgpu-agent-flow` for multi-step WebGPU or Blender asset work, and `visual-explainer` for step-by-step visual explanations. Never guess a WebGPU API when the corpus can be queried.
+
 ## Design MCPs (component sourcing, in this order)
 
 `21st` (21st.dev, formerly Magic MCP) is your **primary design MCP** and the

@@ -231,6 +231,16 @@
         "type": "remote",
         "url": "https://chatgpt.mermaid.ai/anthropic/mcp",
         "disabled": false
+      },
+      "vgpu": {
+        "type": "remote",
+        "url": "https://vgpu.sh/api/mcp",
+        "disabled": false
+      },
+      "strix": {
+        "type": "remote",
+        "url": "https://app.strix.ai/mcp",
+        "disabled": true
       }
     }
   }

@@ -923,6 +923,14 @@
       ]
     },
     {
+      "id": "strix-pentest-setup",
+      "offensive": true,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
       "id": "super-brainstorming",
       "offensive": false,
       "editions": [
@@ -1315,6 +1323,30 @@
       ]
     },
     {
+      "id": "vgpu",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "vgpu-agent-flow",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "visual-explainer",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
       "id": "wagents-brainstorm",
       "offensive": false,
       "editions": [
@@ -1650,11 +1682,11 @@
       "auth": "oauth",
       "env": null,
       "offensive": false,
-      "enabledByDefault": true,
+      "enabledByDefault": false,
       "template": {
         "type": "remote",
         "url": "https://mcp.vercel.com",
-        "disabled": false
+        "disabled": true
       }
     },
     {
@@ -1681,6 +1713,32 @@
         "type": "remote",
         "url": "https://chatgpt.mermaid.ai/anthropic/mcp",
         "disabled": false
+      }
+    },
+    {
+      "id": "vgpu",
+      "type": "remote",
+      "auth": "none",
+      "env": null,
+      "offensive": false,
+      "enabledByDefault": true,
+      "template": {
+        "type": "remote",
+        "url": "https://vgpu.sh/api/mcp",
+        "disabled": false
+      }
+    },
+    {
+      "id": "strix",
+      "type": "remote",
+      "auth": "oauth",
+      "env": null,
+      "offensive": true,
+      "enabledByDefault": false,
+      "template": {
+        "type": "remote",
+        "url": "https://app.strix.ai/mcp",
+        "disabled": true
       }
     }
   ],

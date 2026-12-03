@@ -14,7 +14,7 @@ code they govern. Project instructions extend, and override, the global wagents 
 | `frontend-designer` | UI/UX, design direction, tokens, design QA; pairs with frontend-engineer |
 | `backend-engineer` | APIs, business logic, validation, caching, integrations |
 | `security-engineer` | defensive security, threat modeling, scanning |
-| `cybersec` | offensive penetration testing via PentAGI, authorized targets only |
+| `cybersec` | offensive penetration testing (PentAGI and hosted Strix scan drafts), authorized targets only |
 | `code-reviewer` | independent review (read-only) |
 | `debugger` | root-cause analysis, minimal fixes |
 | `qa-engineer` | unit/integration/E2E/browser testing |
@@ -73,7 +73,9 @@ Global `permissions`, `cli.json` and every agent file allow every tool. No agent
 
 ### MCP tiers
 
-Always on (six, no wake step): `context7` current docs, `tavily` web search, `airtable` faculty dashboard base (the old `airtable-faculty` skill was retired 2026-11-30), `mem0` cross-session memory, `mermaid-chart` workflow/flow/sequence diagrams, `browse` signed-in Brave sessions and login or 2FA handoffs (local, one small process).
+Always on (seven, no wake step): `context7` current docs, `tavily` web search, `airtable` faculty dashboard base (the old `airtable-faculty` skill was retired 2026-11-30), `mem0` cross-session memory, `mermaid-chart` workflow/flow/sequence diagrams, `browse` signed-in Brave sessions and login or 2FA handoffs (local, one small process), `vgpu` WebGPU docs and verified examples (2 tools).
+
+Airtable automations: use `manage_automation_sections` to create, rename, delete and reorder sections in the Automations panel, and to assign automations to a section; do not hand-edit base metadata.
 
 On demand (local, disabled by default; connect before use, disconnect when done):
 - `playwright` deterministic browser flows and QA
@@ -86,7 +88,7 @@ Use `powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\eminha\.config
 A connect failure is reported with its exact error; fall back only when an always-on tool genuinely covers the task.
 
 Explicit wake only (user says `use <name> mcp`; then disable unless the user says `keep <name> on`):
-`21st`, `github`, `figma`, `sentry`, `huggingface`, `markitdown`, `canva`, `rea`, `vercel` (deployments, env, domains, logs).
+`21st`, `github`, `figma`, `sentry`, `huggingface`, `markitdown`, `canva`, `rea`, `vercel` (deployments, env, domains, logs), `strix` (Strix pentest setup; OAuth, sign in with `opencode mcp auth strix`).
 
 OpenChamber tools: all 12 require OpenChamber running and the external plugin registered. Use them before workarounds:
 - secrets, keys, codes: `openchamber_secret` (`secret.run` / `secret.request`), never ask in chat or store in a file
@@ -102,10 +104,10 @@ OpenChamber tools: all 12 require OpenChamber running and the external plugin re
 
 | Lane | MCPs | Hidden skills to invoke by ID |
 |---|---|---|
-| Design and frontend | always-on `browse`; local `playwright`, `iris`, `excalidraw`; explicit `21st`, `figma` | `taste-skill*`, `ui-ux-*`, `web-design-guidelines`, `dashboard-design`, `stageshow`, `kubai-icons`, `drawio`, `react-best-practices` |
+| Design and frontend | always-on `browse`, `vgpu`; local `playwright`, `iris`, `excalidraw`; explicit `21st`, `figma` | `taste-skill*`, `ui-ux-*`, `web-design-guidelines`, `dashboard-design`, `stageshow`, `kubai-icons`, `drawio`, `react-best-practices`, `vgpu`, `vgpu-agent-flow`, `visual-explainer` |
 | Documents and office | explicit `markitdown`, `canva` | `document-skills-*`, `documentation-writer`; `pdf` is visible |
 | Research and web | always-on `browse`; local `scrapling`, `playwright`; explicit `figma` | `microsoft-docs`, `scrapling-official`, `figma`, `reverse-engineer-anything`, `sentry`, `sentry-debug-issue`, `gh-fix-ci` |
-| Security | always-on `browse`; local `scrapling` | `security-audit`, `security-review`, `ml-security` |
+| Security | always-on `browse`; local `scrapling`; wake-only `strix` (cybersec only) | `security-audit`, `security-review`, `ml-security`, `strix-pentest-setup` |
 | ML and data | explicit `huggingface` | `llm-*`, `ml-*`, `model-*`, `data-*`, `feature-*`, `trl-training`, `huggingface-trackio`, `duckdb-query`, `python-testing-patterns` |
 | Ops and deploy | wake-only `vercel` | `devops-*`, `deploy-to-vercel`, `vercel-optimize` |
 | Media | none | `brag`, `media-use`, `hyperframes-*` |
@@ -131,6 +133,7 @@ Rules:
 - WAgents workflow (1): `wagents-grill` (hidden, popup rounds via `openchamber_render`, with `think-brainstorm`).
 - Legacy workflow (14): `super-*`.
 - Workflow helpers (13): `think-*` except `think-brainstorm`, hidden; invoke by exact ID.
+- Strix (1): `strix-pentest-setup` (hidden, cybersec lane; stages a scan draft for the user to launch).
 
 ## Toolbox notes
 
