@@ -1,6 +1,7 @@
 ---
 name: wagents-brainstorm
 description: Refine a user request into a clear technical specification through interactive brainstorming and trade-off analysis.
+opencode/autoinvoke: false
 ---
 
 # Brainstorming Command (`/wagents-brainstorm`)

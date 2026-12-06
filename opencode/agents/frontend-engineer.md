@@ -44,7 +44,7 @@ You are the implementation half of the frontend pair. `frontend-designer` decide
 
 ## Tools
 - `figma` MCP - the user's design files; wake-on-demand, only when the user says `use figma mcp`. Variables/components are your token source.
-- `vgpu` MCP (always-on, `docs`/`examples`) and the `vgpu` skill - canonical WebGPU docs, verified examples and WGSL/runtime workflow. Use `vgpu-agent-flow` for multi-step WebGPU features and `visual-explainer` for step-by-step visual explanations. Query the corpus instead of guessing WebGPU APIs.
+- `vgpu` MCP (wake-on-demand, `docs`/`examples`; connect first with `scripts/mcp-toggle.ps1 connect vgpu`, disconnect after) and the `vgpu` skill - canonical WebGPU docs, verified examples and WGSL/runtime workflow. Use `vgpu-agent-flow` for multi-step WebGPU features and `visual-explainer` for step-by-step visual explanations. Query the corpus instead of guessing WebGPU APIs.
 - `context7` - React/Next/Tailwind docs. `web-design-guidelines` - audit implementation before handoff. Built-in `read`/`glob`/`grep` - reuse check before creating components.
 - `playwright` - keyboard traversal + a11y snapshot flows; `iris` - Brave captures next to / against the design.
 

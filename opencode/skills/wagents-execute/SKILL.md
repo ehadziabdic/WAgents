@@ -1,6 +1,7 @@
 ---
 name: wagents-execute
 description: Orchestrate specialist subagents to execute an approved implementation plan with TDD and verification.
+opencode/autoinvoke: false
 ---
 
 # Execute Command (`/wagents-execute`)

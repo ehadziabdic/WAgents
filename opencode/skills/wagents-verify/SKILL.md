@@ -1,6 +1,7 @@
 ---
 name: wagents-verify
 description: Run automated test suites, type checks, linting, and build validation before declaring work complete.
+opencode/autoinvoke: false
 ---
 
 # Verify Command (`/wagents-verify`)

@@ -1,6 +1,7 @@
 ---
 name: wagents-plan
 description: Decompose a feature, refactor, or bug fix into an actionable, bite-sized implementation plan.
+opencode/autoinvoke: false
 ---
 
 # Plan Command (`/wagents-plan`)

@@ -1,6 +1,7 @@
 ---
 name: wagents-review
 description: Trigger an independent, adversarial code review of recent changes focusing on correctness, security, and maintainability.
+opencode/autoinvoke: false
 ---
 
 # Review Command (`/wagents-review`)

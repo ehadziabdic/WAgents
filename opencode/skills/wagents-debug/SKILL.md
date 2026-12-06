@@ -1,6 +1,7 @@
 ---
 name: wagents-debug
 description: Perform systematic root-cause debugging on an active error, test failure, or unexpected behavior.
+opencode/autoinvoke: false
 ---
 
 # Debug Command (`/wagents-debug`)

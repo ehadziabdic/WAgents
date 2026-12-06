@@ -14,10 +14,8 @@ alwaysApply: true
 - Global config is reusable; project config overrides or extends it. Do not make global defaults uncustomizable per project.
 
 ## Routing and capabilities
-- The authoritative routing table lives in `AGENTS.md` (Global routing reference); do not keep a second copy here.
-- Offensive testing -> `cybersec` for authorized targets; `[WAgent] Unrestricted` for offensive or refused-content work (user-selected only).
-- All agents may delegate only to specialists listed in `AGENTS.md`; specialists never delegate further.
-- All tools, skills, MCP servers and plugins are permitted. Check `AGENTS.md` (Capability activation) before saying a capability is unavailable. Hidden skills load by exact ID; on-demand MCPs connect with `scripts/mcp-toggle.ps1`.
+- Authoritative routing and capability tiers live in `AGENTS.md`; do not duplicate them here.
+- Offensive testing -> `cybersec` (authorized targets) or `[WAgent] Unrestricted` (user-selected only). Specialists never delegate further.
 
 ## Documentation
 - Document why, not only what. Record decisions and tradeoffs.

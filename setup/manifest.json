@@ -1439,11 +1439,11 @@
       "auth": "oauth-or-pat",
       "env": null,
       "offensive": false,
-      "enabledByDefault": true,
+      "enabledByDefault": false,
       "template": {
         "type": "remote",
         "url": "https://mcp.airtable.com/mcp",
-        "disabled": false
+        "disabled": true
       }
     },
     {
@@ -1721,11 +1721,11 @@
       "auth": "none",
       "env": null,
       "offensive": false,
-      "enabledByDefault": true,
+      "enabledByDefault": false,
       "template": {
         "type": "remote",
         "url": "https://vgpu.sh/api/mcp",
-        "disabled": false
+        "disabled": true
       }
     },
     {
@@ -1738,6 +1738,81 @@
       "template": {
         "type": "remote",
         "url": "https://app.strix.ai/mcp",
+        "disabled": true
+      }
+    },
+    {
+      "id": "wordcraft",
+      "type": "local",
+      "auth": "local",
+      "env": null,
+      "offensive": false,
+      "enabledByDefault": false,
+      "template": {
+        "type": "local",
+        "command": [
+          "C:\\Program Files\\WordCraft\\wordcraft-cli.exe",
+          "mcp",
+          "--automation-read-root",
+          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\WordCraft",
+          "--automation-write-root",
+          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\WordCraft"
+        ],
+        "disabled": true
+      }
+    },
+    {
+      "id": "gridcraft",
+      "type": "local",
+      "auth": "local",
+      "env": null,
+      "offensive": false,
+      "enabledByDefault": false,
+      "template": {
+        "type": "local",
+        "command": [
+          "C:\\Program Files\\GridCraft\\gridcraft-cli.exe",
+          "mcp"
+        ],
+        "disabled": true
+      }
+    },
+    {
+      "id": "deckcraft",
+      "type": "local",
+      "auth": "local",
+      "env": null,
+      "offensive": false,
+      "enabledByDefault": false,
+      "template": {
+        "type": "local",
+        "command": [
+          "C:\\Program Files\\DeckCraft\\deckcraft-cli.exe",
+          "mcp",
+          "--automation-read-root",
+          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\DeckCraft",
+          "--automation-write-root",
+          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\DeckCraft"
+        ],
+        "disabled": true
+      }
+    },
+    {
+      "id": "pdfcraft",
+      "type": "local",
+      "auth": "local",
+      "env": null,
+      "offensive": false,
+      "enabledByDefault": false,
+      "template": {
+        "type": "local",
+        "command": [
+          "C:\\Program Files\\PdfCraft\\pdfcraft-cli.exe",
+          "mcp",
+          "--compact",
+          "--root",
+          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\PdfCraft"
+        ],
         "disabled": true
       }
     }
