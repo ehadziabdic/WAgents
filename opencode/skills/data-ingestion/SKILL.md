@@ -339,4 +339,4 @@ See [references/REFERENCE.md](references/REFERENCE.md) for:
 ## Related skills
 
 **Upstream:** `ml-solution-design` (approved architecture and data-source inventory) · **Downstream:** `data-validation` (landed raw data to check before use)
-**See also:** `ml-pipeline-orchestration` for scheduling and retrying ingestion jobs · `ml-security` for PII handling at the point of entry
+**See also:** `ml-pipeline-orchestration` for scheduling and retrying ingestion jobs · `security-ml` for PII handling at the point of entry

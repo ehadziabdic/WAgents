@@ -66,7 +66,7 @@ shape, plus Hard Rules 3 and 5 verbatim (subagents do not inherit them).
   coupling, no timeouts/retries/circuit breakers.
 - **Security** â€” public exposure, over-broad IAM, missing encryption at
   rest/in transit, unpatched base images, secrets in code, no network
-  segmentation. (Deep dive: `/security-review`.)
+  segmentation. (Deep dive: `/security-audit`.)
 - **Cost** â€” idle/over-provisioned resources, no autoscaling, unattached
   volumes, old snapshots, missing lifecycle policies. (Deep dive: `/cost`.)
 - **Observability** â€” missing metrics/logs/traces, no SLOs, alert gaps or
@@ -114,7 +114,7 @@ Effort keywords (`quick` / `standard` / `deep`) and the shared `<focus>` and
 This skill is the front door; depth belongs to the specialists. Route per the
 [contract's routing table](../devops-docs/skill-contract.md#6-cross-skill-routing) â€”
 `/k8s-review`, `/terraform-review`, `/pipeline-review`, `/docker-review`,
-`/observability`, `/security-review`, `/cost`, `/dr-review`, `/db-review`. If
+`/observability`, `/security-audit`, `/cost`, `/dr-review`, `/db-review`. If
 production is broken right now, stop and use `/incident` instead.
 
 ## Before you finish

@@ -1,6 +1,6 @@
 ---
 name: wagents-grill
-description: Stress-test a rough idea with sharp, dependency-ordered questions before planning. Use with or after think-brainstorm when a feature, project, or big decision needs challenging before a spec or plan exists. Produces a decision ledger and a pre-plan handoff to wagents-plan.
+description: Stress-test a rough idea with sharp, dependency-ordered questions before planning. Use with or after wagents-brainstorm when a feature, project, or big decision needs challenging before a spec or plan exists. Produces a decision ledger and a pre-plan handoff to wagents-plan.
 metadata:
   opencode/autoinvoke: false
 ---
@@ -13,7 +13,7 @@ Turn "I want to build X" into an explicit decision tree you can hand to `wagents
 
 - Read `AGENTS.md`, `aboutme.md`, `personal-links.json` and the relevant repo files BEFORE asking. Never ask what these already answer.
 - Check `openchamber_memory` and `openchamber_knowledge` for prior decisions, notes and plans on the same topic. Fold them in instead of re-asking.
-- No implementation, no files, no plan document. Same hard gate as `think-brainstorm`.
+- No implementation, no files, no plan document. Same hard gate as `wagents-brainstorm`.
 - Ask only decisions. Facts you can look up (code, docs, commits, web) are yours to find; use research tools or a subagent when research would stall a round.
 - Never ask for secrets, tokens, credentials or PII in the grill UI or in chat. If a decision depends on one, mark it an unresolved environment prerequisite and point to `openchamber_secret` as the way to handle it.
 
@@ -62,11 +62,14 @@ Assumptions I made (not user decisions): ...
 Risks with no answer yet: ...
 Definition of done / success criteria: ...
 Open questions for planning: ...
+Next step: <single most valuable follow-up, soft guidance>
 ```
 
-Then offer: "Want me to hand this to `wagents-plan`?" On yes, invoke `wagents-plan` (or `think-plan` for chat-only design) with the ledger. Plans go to `<WAGENTS-DIR>/docs/plans/YYYY-MM-DD-<topic>.md`. Do not write the plan here.
+Then offer: "Want me to hand this to `wagents-plan`?" On yes, invoke `wagents-plan` (or `wagents-plan` for chat-only design) with the ledger. Plans go to `<WAGENTS-DIR>/docs/plans/YYYY-MM-DD-<topic>.md`. Do not write the plan here.
 
-## Handoff from think-brainstorm
+Settled terminology and decisions: if the repo has a glossary or ADR location, record them there inline; otherwise carry them in the ledger into the spec. Do not invent a glossary file unasked.
+
+## Handoff from wagents-brainstorm
 
 After classification as Architectural, or for any new project, feature or big decision, invoke this skill before proposing approaches or writing a spec. Pass it the classification, the intent and success criteria already heard, and the files read. Verify that the skill loaded; if it did not, continue the normal brainstorm path and say so, never fake a grill.
 

@@ -263,5 +263,5 @@ See [references/REFERENCE.md](references/REFERENCE.md) for tool comparisons.
 
 ## Related skills
 
-**Upstream:** `model-training` (runs in parallel — every training job logs params, metrics, artifacts here) · **Downstream:** `model-registry` (the best run gets promoted to a registered version)
+**Upstream:** `ml-training` (runs in parallel — every training job logs params, metrics, artifacts here) · **Downstream:** `ml-registry` (the best run gets promoted to a registered version)
 **See also:** `ml-pipeline-orchestration` for automatic tracking inside pipelines

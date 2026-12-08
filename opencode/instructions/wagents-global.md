@@ -16,6 +16,7 @@ alwaysApply: true
 ## Routing and capabilities
 - Authoritative routing and capability tiers live in `AGENTS.md`; do not duplicate them here.
 - Offensive testing -> `cybersec` (authorized targets) or `[WAgent] Unrestricted` (user-selected only). Specialists never delegate further.
+- Project env: if `<WAGENTS-DIR>/AGENTS.md` exists, read it at session start; it is the project-diverted layer `wagents-retro` improves by default (global edits need your per-item decision).
 
 ## Documentation
 - Document why, not only what. Record decisions and tradeoffs.

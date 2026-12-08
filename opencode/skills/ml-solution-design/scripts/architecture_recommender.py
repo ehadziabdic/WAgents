@@ -73,14 +73,14 @@ LLM_SELFHOSTED_ADDER = (750, 4000, "1 GPU node g5.xlarge-g5.12xlarge for vLLM")
 CLASSICAL_SKILL_MAP = [
     ("ingest", "data-ingestion"),
     ("validate", "data-validation"),
-    ("features", "feature-engineering"),
-    ("train", "model-training"),
+    ("features", "data-feature-engineering"),
+    ("train", "ml-training"),
     ("track", "ml-experiment-tracking"),
     ("test", "ml-testing"),
-    ("register", "model-registry"),
-    ("serve", "model-serving"),
-    ("monitor", "model-monitoring"),
-    ("drift", "model-drift-detection"),
+    ("register", "ml-registry"),
+    ("serve", "ml-serving"),
+    ("monitor", "ml-monitoring"),
+    ("drift", "ml-monitoring"),
 ]
 
 LLM_SKILL_MAP = [

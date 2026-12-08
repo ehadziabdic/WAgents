@@ -1207,3 +1207,9 @@ But that is **web glassmorphism / frosted-glass approximation**, not official Ap
 
 **End of appendices.** Install commands above are reality anchors. The Apple Liquid Glass skeleton is a labeled approximation, not an Apple-issued package. For canonical docs per design system, consult the system's official docs (links in Section 2 plus Appendix B).
 
+## Merged references
+- [preset-brutalist.md](references/preset-brutalist.md) — brutalist preset (merged from taste-skill)
+- [preset-minimalist.md](references/preset-minimalist.md) — minimalist preset (merged from taste-skill)
+- [preset-soft.md](references/preset-soft.md) — soft/agency preset (merged from taste-skill)
+- [preset-gsap-landing.md](references/preset-gsap-landing.md) — GSAP landing preset (merged from taste-skill)
+- [preset-redesign-audit.md](references/preset-redesign-audit.md) — redesign audit checklist (merged from taste-skill)

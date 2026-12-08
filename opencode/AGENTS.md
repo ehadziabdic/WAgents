@@ -4,6 +4,11 @@ This file was created by `wagents init`. It gives agents working in this repo th
 wagents operating model while keeping all project-specific rules here, next to the
 code they govern. Project instructions extend, and override, the global wagents setup.
 
+## How this setup is layered
+- This file: rules every agent follows, routing, tiers, pointers. Common material lives here once.
+- Agent files: lane only (trigger, workflow steps, output contract, boundaries). No copies of global rules.
+- Skills: detail on demand behind pointers (`skills-catalog.md` is the index). Plans/specs: evidence and long detail, not chat.
+
 ## Global routing reference
 
 | Route to | For |
@@ -30,17 +35,20 @@ code they govern. Project instructions extend, and override, the global wagents 
 
 ## User global rules
 
-- Feature workflow (global): research first (how others did it, real sources/images, options), write a PLAN, review and tailor it, then implement. Never skip research or the plan. For new features, projects or big decisions, invoke `wagents-grill` with `think-brainstorm` after research and fold its ledger into the plan. Spine: parallel current-state + research subagents, gap list, separate backend/frontend plans where relevant, independent plan validation, implementation from the validated plan, QA for function and design, verify and push.
+- Feature workflow (global): research first (how others did it, real sources/images, options), write a PLAN, review and tailor it, then implement. Never skip research or the plan. For new features, projects or big decisions, invoke `wagents-grill` with `wagents-brainstorm` after research and fold its ledger into the plan. Spine: parallel current-state + research subagents, gap list, separate backend/frontend plans where relevant, independent plan validation, implementation from the validated plan, QA for function and design, verify and push.
+- Execution profiles (soft defaults, scale by task class; never a rigid gate): **Supervised** is the default (`wagents-execute`, stop-and-ask on ambiguity). **AFK** (`wagents-delegate`, rulings-not-stalls) runs only when the user explicitly says AFK/unattended or approves a plan that declares the AFK profile; planning and grill decisions always stay human. An AFK plan carries a run contract: scope, task cap (default 25), frozen test seams, evidence paths, human gates for irreversible actions. A wrong test or spec in AFK gets flagged and parked, never weakened to pass. After each workflow section report, end with one short `Next step:` line (soft guidance, skip for trivial tasks). After finish, `wagents-retro` proposes environment fixes: project-env (`.wagents/AGENTS.md`) by default, global only on your per-item decision.
+- Stage map (soft defaults, scale by class): Research AFK (idea-driven subagents) -> Grill HITL (user decides) -> Spec HITL (alignment vs idea, prep for plan) -> Plan (drafting may run AFK, summary approved HITL) -> Execute AFK only on opt-in -> Verify AFK (specialist audits + AutoQA) -> QA HITL loop back to Plan until passed -> Finish (AFK structuring/deep modules, HITL git decision) -> Retro optional HITL.
 
 - File naming (global): the `00_` to `99_` prefix applies **only to scientific, research, data-science and ML projects** (one-time-use independent scripts in phase/load order: `00_bootstrap.py`, `10_capture.py`, `00_project_brief.md`). Normal app and comp-sci projects (files import and depend on each other, a rename breaks callers) use standard descriptive names with no prefix (`train.py`, `auth_service.ts`, `migrate_users.sql`). The number means phase/order, never importance. `README.md`, `LICENSE`, `.gitignore`, `requirements.txt` and build files are exempt both ways; directories stay unnumbered. Take the next free number, never renumber without updating every reference, never rename user code unasked. Mixed projects: numbered scripts in their own folder, app code standard.
 
+- Report style to the user: simple words, short and concise; sacrifice grammar and sentence completeness for brevity. Full detail stays in files/plans; chat summaries get the short version. For stats, comparisons, timelines, flows or larger reports, use OpenChamber visuals as much as possible (tables, bar/line charts, stats, steps) instead of long prose. Generally reach for OpenChamber tools when they fit (render, secret, memory, notify, scheduler, usage, browser) instead of chat workarounds.
 - You have permission to edit your AGENT.md files and all other instructions files on your disposal and edit and add other subagents/agents as needed. You have permission to edit your own code and scripts, and to run any shell commands or scripts in this repo. You have permission to use any tools available in the environment (Python, Node.js, shell, etc.) without asking for approval.
-- Never `git push` or `git commit` unless the user explicitly told you to in the current task.
+- Never `git push` unless explicitly told in the current task. Per-task commits inside an approved plan are authorized by that approval; commits outside an approved plan, merges to shared branches, and pushes still need explicit instruction. Writing and committing the brainstorm spec doc is part of the approved design flow, not a plan-external commit.
 - Always delete implementation plans (wagents/superpowers plans) automatically when the whole plan is finished, no need to ask.
 - Release workflow: when the user confirms something new is good, append it to `.config/opencode/.wagents/docs/push-ready.md` (date + what + where). It stays out of the private repo until push day. When the user says push, apply every open push-ready item to the private repo first, then push, then clear the file.
 - Reminders hygiene: remove items from `.config/opencode/.wagents/docs/reminders.md` once they are done, no need to ask. Done means gone.
 - Always use `<WAGENTS-DIR>` for all wagents/superpowers documentation (specs `docs/specs/`, plans `docs/plans/`, reminders `docs/`). `<WAGENTS-DIR>` = `./.wagents` under the session root, except when the session root is the home folder, where it is `.config/opencode/.wagents`. Project sessions keep everything inside `project/.wagents/`.
-- Never create git worktrees — edit files directly in the working directory.
+- Do not create git worktrees by default; edit files directly. Isolation (worktree/branch) only when the user requests it, parallel writers share the repo, or an approved AFK plan declares it.
 - Never save bot/session artifacts to Downloads or other user folders. All incoming files go to `<WAGENTS-DIR>/inbox/` (single copy, no duplicates). Heartbeat JSON alerts live separately under `schedules/inbox/`.
 - Always use Brave, not Chrome or any other browser, except when explicitly told otherwise.
 - Telegram notify: on "notify me" with no custom text, send exactly:
@@ -82,14 +90,14 @@ OpenChamber tools (all 12; need OpenChamber + external plugin; use before workar
 
 | Lane | MCPs | Hidden skills to invoke by ID |
 |---|---|---|
-| Design and frontend | always-on `browse`; wake-on-demand `vgpu`; local `playwright`, `iris`, `excalidraw`; explicit `21st`, `figma` | `taste-skill*`, `ui-ux-*`, `web-design-guidelines`, `dashboard-design`, `stageshow`, `kubai-icons`, `drawio`, `react-best-practices`, `vgpu`, `vgpu-agent-flow`, `visual-explainer` |
-| Documents and office | wake-on-demand `wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft` (ArtCraft office, local); explicit `markitdown`, `canva` | `document-skills-*`, `documentation-writer` |
-| Research and web | always-on `browse`; local `scrapling`, `playwright`; explicit `figma` | `microsoft-docs`, `scrapling-official`, `figma`, `reverse-engineer-anything`, `sentry`, `sentry-debug-issue`, `gh-fix-ci` |
-| Security | always-on `browse`; local `scrapling`; wake-only `strix` (cybersec only) | `security-audit`, `security-review`, `ml-security`, `strix-pentest-setup` |
-| ML and data | explicit `huggingface` | `llm-*`, `ml-*`, `model-*`, `data-*`, `feature-*`, `trl-training`, `huggingface-trackio`, `duckdb-query`, `python-testing-patterns` |
-| Ops and deploy | wake-only `vercel` | `devops-*`, `deploy-to-vercel`, `vercel-optimize` |
-| Media | none | `brag`, `media-use`, `hyperframes-*` |
-| Architecture and review | none | `base-architecture-blueprint` is visible; `security-review` on demand |
+| Design and frontend | always-on `browse`; wake-on-demand `vgpu`; local `playwright`, `iris`, `excalidraw`; explicit `21st`, `figma` | `taste-skill`, `taste-imagegen-*`, `output-completeness`, `ui-ux-*`, `web-design-guidelines`, `ui-ux-dashboard-design`, `hyperframes-creative`, `ui-ux-design`, `drawio`, `react-best-practices`, `vgpu`, `vgpu-agent-flow`, `visual-explainer` |
+| Documents and office | wake-on-demand `wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft` (ArtCraft office, local); explicit `markitdown`, `canva` | `docx`, `xlsx`, `pptx`, `pdf`, `doc-coauthoring`, `documentation-writer` |
+| Research and web | always-on `browse`; local `scrapling`, `playwright`; explicit `figma` | `microsoft-docs`, `scrapling`, `figma`, `sentry-debug-issue`, `gh-fix-ci` |
+| Security | always-on `browse`; local `scrapling`; wake-only `strix` (cybersec only) | `security-audit`, `security-ml`, `strix-pentest-setup` |
+| ML and data | explicit `huggingface` | `llm-*`, `ml-*`, `data-*`, `llm-post-training`, `ml-trackio`, `data-duckdb-query`, `python-testing` |
+| Ops and deploy | wake-only `vercel` | `devops-*`, `vercel-deploy`, `vercel-optimize` |
+| Media | none | `hyperframes-brag`, `hyperframes-media`, `hyperframes-*` |
+| Architecture and review | none | `base-architecture-blueprint` is visible; `security-audit` on demand |
 
 Rules:
 - One task, one lane. Do not wake unrelated servers or load unrelated skills.
@@ -99,18 +107,17 @@ Rules:
 
 ### Hidden skill index (invoke by exact ID)
 
-- Documents and office (16): `document-skills-*`, `documentation-writer`.
-- Design taste (12): `taste-skill*`.
-- UI and UX (7): `ui-ux-*`.
-- Design misc (6): `dashboard-design`, `drawio`, `kubai-icons`, `react-best-practices`, `stageshow`, `web-design-guidelines`.
-- Security (3): `ml-security`, `security-audit`, `security-review`.
-- ML and data (31): `llm-*`, `ml-*`, `model-*`, `data-*`, `feature-*`, `trl-training`, `huggingface-trackio`, `duckdb-query`, `python-testing-patterns`.
-- Web and research (8): `figma`, `gh-fix-ci`, `microsoft-docs`, `playwright`, `reverse-engineer-anything`, `scrapling-official`, `sentry`, `sentry-debug-issue`.
-- Ops and deploy (15): `devops-*`, `deploy-to-vercel`, `vercel-optimize`.
-- Media (11): `brag`, `media-use`, `hyperframes-*`.
-- WAgents workflow (1): `wagents-grill` (hidden, popup rounds via `openchamber_render`, with `think-brainstorm`).
-- Legacy workflow (14): `super-*`.
-- Workflow helpers (13): `think-*` except `think-brainstorm`, hidden; invoke by exact ID.
+- Documents and office (13): `docx`, `xlsx`, `pptx`, `pdf`, `doc-coauthoring`, `frontend-design`, `mcp-builder`, `skill-creator`, `theme-factory`, `webapp-testing`, `algorithmic-art`, `canvas-design`, `documentation-writer`.
+- Design taste (5): `taste-skill`, `taste-imagegen-brandkit`, `taste-imagegen-mobile`, `taste-imagegen-web`, `taste-image-to-code` (+ `output-completeness` cross-domain).
+- UI and UX (7): `ui-ux-*` incl. `ui-ux-dashboard-design`.
+- Design misc (3): `drawio`, `react-best-practices`, `web-design-guidelines` (+ `visual-explainer`).
+- Security (3): `security-ml`, `security-audit`, `strix-pentest-setup`.
+- ML and data (29): `data-*` (ingestion, validation, data-duckdb-query, data-feature-engineering), `ml-*` (cicd, cost-optimization, experiment-tracking, pipeline-orchestration, solution-design, testing, trackio, training, registry, serving, monitoring, observability), `llm-*` (11 + post-training), `python-testing`.
+- Web and research (6): `figma`, `gh-fix-ci`, `microsoft-docs`, `playwright`, `scrapling`, `sentry-debug-issue`.
+- Ops and deploy (15): `devops-*`, `vercel-deploy`, `vercel-optimize`.
+- Media (10): `hyperframes-*` incl. `hyperframes-brag`, `hyperframes-media`, `visual-explainer`.
+- WAgents workflow (2): `wagents-grill` (hidden, popup rounds via `openchamber_render`, with `wagents-brainstorm`), `wagents-retro` (hidden, post-run environment improvements; project-env by default, global only on your decision).
+- Workflow core: `wagents-*` family (brainstorm visible; rest hidden); invoke by exact ID.
 - Strix (1): `strix-pentest-setup` (hidden, cybersec lane; stages a scan draft for the user to launch).
 
 ## Toolbox notes
@@ -122,5 +129,5 @@ Rules:
 - `iris`: Brave-driven screenshots; the camera for plain page capture.
 - Diagrams: `mermaid-chart` for workflow/flow/sequence graphs; `excalidraw` for every other diagram; `drawio` skill for file-based .drawio deliverables. Never mix.
 - Antigravity CLI and VS Code extension are signed in and load the WAgents mirror at `~/.gemini/config/` (AGENTS.md, skills, agents, rules). The OpenCode `opencode-agy` plugin is removed; Antigravity is driven directly, with Gemini 4 Hydrogen as the available tier on Plus.
-- Memory Graph UI visualizes opencode-mem; agents use `tools.memory` (search/list/profile) and `mem0`. Limits: `tools.openchamber_usage` when exposed (quote `fetchedAt`, unit, window, reset); else ask user to read Settings > Usage; never guess limits/resets/trends. App series: wake `vercel` observability (`get_observability_schema` first) or `duckdb-query`; recurring checks via automation tools, never sleep loops.
+- Memory Graph UI visualizes opencode-mem; agents use `tools.memory` (search/list/profile) and `mem0`. Limits: `tools.openchamber_usage` when exposed (quote `fetchedAt`, unit, window, reset); else ask user to read Settings > Usage; never guess limits/resets/trends. App series: wake `vercel` observability (`get_observability_schema` first) or `data-duckdb-query`; recurring checks via automation tools, never sleep loops.
 - `Hex` dictation (optional, manual install), `opencode-mem` plugin + `mem0` + Memory Graph UI (cross-session memory), pinned PC commands (above), `scripts/tg-send.ps1` (Telegram rule above).

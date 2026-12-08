@@ -328,4 +328,4 @@ See [references/REFERENCE.md](references/REFERENCE.md) for method comparisons an
 ## Related skills
 
 **Upstream:** `llm-data-preparation` (curated SFT/preference datasets) · **Downstream:** `llm-evaluation` (tuned checkpoint or adapter to evaluate)
-**See also:** `model-registry` — register adapters/checkpoints like any model artifact · `ml-cost-optimization` for GPU sizing · `llm-deployment` once evaluation clears
+**See also:** `ml-registry` — register adapters/checkpoints like any model artifact · `ml-cost-optimization` for GPU sizing · `llm-deployment` once evaluation clears

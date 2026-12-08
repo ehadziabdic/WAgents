@@ -158,7 +158,7 @@ try {
     $disabled = @($lines | Where-Object { $_ -match 'disabled' })
     $errored = @($lines | Where-Object { $_ -match 'error|failed|timeout' })
     Check "no MCP server errored" ($errored.Count -eq 0) $(if ($errored.Count) { ($errored | ForEach-Object { $_.Trim() }) -join '; ' } else { "$($connected.Count) connected, $($disabled.Count) disabled" })
-    $active = @("context7", "tavily", "playwright", "scrapling", "codebase-memory", "iris")
+    $active = @("context7", "tavily", "mem0", "mermaid-chart", "browse")
     $notUp = @()
     foreach ($s in $active) {
         if (-not ($connected | Where-Object { $_ -match [regex]::Escape($s) })) { $notUp += $s }

@@ -107,7 +107,7 @@ Effort keywords (`quick` / `standard` / `deep`) and the shared `<focus>` and
 
 ## Related skills
 
-- `/security-review` â€” depth on IAM policy design and network exposure.
+- `/security-audit` â€” depth on IAM policy design and network exposure.
 - `/cost` â€” right-sizing and purchasing decisions for the resources declared here.
 - `/k8s-review` â€” the workloads running on the cluster this code provisions.
 - `/dr-review` â€” backup, restore, and the recovery story for stateful resources.

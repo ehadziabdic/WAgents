@@ -634,7 +634,7 @@ def data_preparation_flow(
 
 
 @flow(
-    name="model-training-and-evaluation",
+    name="ml-training-and-evaluation",
     description="Train model, evaluate, and optionally register",
     retries=1,
     retry_delay_seconds=300,

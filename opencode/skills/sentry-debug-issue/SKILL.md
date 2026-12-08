@@ -159,3 +159,8 @@ Two sharp edges: “archive” is `status='ignored'` (`archived` is rejected), a
 The root cause is stated, the fix ships (with a test that reproduces the original
 failure where that fits), and the issue is resolved via a `Fixes PROJECT-NAME-12A`
 commit/PR.
+
+
+## CLI inspect mode (merged)
+
+Read-only inspection without MCP or fixes: list/view issues and events, summarize recent production errors, project health. Defaults: last 24h, production environment, limit 20; org/project auto-detected from DSNs when resolvable. AI helpers: `explain` (why this issue) and `plan` (fix plan) before any patch. Use the MCP/debug flow above only when actually fixing.

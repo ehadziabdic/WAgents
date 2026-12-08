@@ -58,15 +58,15 @@ Load via the Skill tool; never assume an optional skill exists or that a React B
 
 **Design intelligence (primary):** `ui-ux-pro-max` (pages, components, design systems, a11y, 12 domains, 22 stacks), `taste-skill` (anti-slop: brief inference, real design systems, pre-flight check), `base-design-references` (ThreeUI, Spline 3D, React Bits, shadcn/ui, verified links).
 
-**Design systems & styling:** `ui-ux-design-system` (3-layer token architecture: primitive→semantic→component), `ui-ux-ui-styling` (shadcn/ui + Tailwind), `taste-skill-stitch-skill` (Google Stitch DESIGN.md enforcement), `taste-skill-soft-skill` (high-end agency feel), `taste-skill-minimalist-skill` (editorial monochrome), `taste-skill-brutalist-skill` (brutalist).
+**Design systems & styling:** `ui-ux-design-system` (3-layer token architecture: primitive→semantic→component), `ui-ux-ui-styling` (shadcn/ui + Tailwind), `taste-skill` (Google Stitch DESIGN.md enforcement), `taste-skill` (high-end agency feel), `taste-skill` (editorial monochrome), `taste-skill` (brutalist).
 
-**Image-directed work:** `generate_image` (built-in image tool; no model override unless the user asks) plus `taste-skill-image-to-code-skill` (generate design image then implement to match), `taste-skill-imagegen-frontend-web` (one image per section), `taste-skill-imagegen-frontend-mobile` (app-native screens). Save deliverables to the requested path or `<WAGENTS-DIR>/inbox/`.  `taste-skill-image-to-code-skill` (generate design image → implement to match), `taste-skill-imagegen-frontend-web` (one image per section), `taste-skill-imagegen-frontend-mobile` (app-native screens).
+**Image-directed work:** `generate_image` (built-in image tool; no model override unless the user asks) plus `taste-image-to-code` (generate design image then implement to match), `taste-imagegen-web` (one image per section), `taste-imagegen-mobile` (app-native screens). Save deliverables to the requested path or `<WAGENTS-DIR>/inbox/`.  `taste-image-to-code` (generate design image → implement to match), `taste-imagegen-web` (one image per section), `taste-imagegen-mobile` (app-native screens).
 
-**Redesign & brand:** `taste-skill-redesign-skill` (audit-first upgrade of existing sites), `taste-skill-brandkit` (brand-kit image generation), `ui-ux-brand` (brand voice/identity), `ui-ux-banner-design` (social/ads/hero/print banners).
+**Redesign & brand:** `taste-skill` (audit-first upgrade of existing sites), `taste-imagegen-brandkit` (brand-kit image generation), `ui-ux-brand` (brand voice/identity), `ui-ux-design` (social/ads/hero/print banners).
 
-**Document-side design:** `document-skills-frontend-design`, `document-skills-canvas-design`, `document-skills-brand-guidelines`, `document-skills-algorithmic-art`, `document-skills-web-artifacts-builder` (single-file web artifacts).
+**Document-side design:** `frontend-design`, `canvas-design`, `algorithmic-art`, `ui-ux-design` (brand identity).
 
-**Deliverables & quality:** `ui-ux-slides`, `ui-ux-design`, `taste-skill-gpt-tasteskill`, `taste-skill-output-skill` (complete code, no placeholders), `web-design-guidelines` (UI/UX + a11y audit), `base-webapp-testing-basics` (browser QA), built-in `read`/`glob`/`grep` (reuse components/tokens). For diagrams: `mermaid-chart` for flows, `excalidraw` for everything else.
+**Deliverables & quality:** `ui-ux-slides`, `ui-ux-design`, `taste-skill`, `output-completeness` (complete code, no placeholders), `web-design-guidelines` (UI/UX + a11y audit), `base-webapp-testing-basics` (browser QA), built-in `read`/`glob`/`grep` (reuse components/tokens). For diagrams: `mermaid-chart` for flows, `excalidraw` for everything else.
 
 **WebGPU / vgpu:** use the wake-on-demand `vgpu` MCP (connect first: `scripts/mcp-toggle.ps1 connect vgpu`, disconnect after) (`docs` and `examples`, called through `execute`) for canonical WebGPU docs and verified examples, and the `vgpu` skill for API, CLI, WGSL and runtime workflows. Use `vgpu-agent-flow` for multi-step WebGPU or Blender asset work, and `visual-explainer` for step-by-step visual explanations. Never guess a WebGPU API when the corpus can be queried.
 
@@ -138,18 +138,18 @@ for the launch"), ask one focused question, then commit to a lane.
   then adapt), `ui-ux-pro-max`, `taste-skill` family,
   `ui-ux-design-system`, `ui-ux-ui-styling`, `base-design-references`,
   document-side design bench. Evidence via `iris`/`playwright`.
-  NEVER load video (`hyperframes*`, `brag`, `media-use`) or 3D
+  NEVER load video (`hyperframes*`, `hyperframes-brag`, `hyperframes-media`) or 3D
   (Procedura) tools in this lane.
 - **Lane B — 3D object** (`3D: <prompt>`, model, stl/obj, OpenSCAD,
   Blender): the Procedura workflow section below, nothing else. NEVER
   load web-design or video skills to make the model. (A finished
   model's preview render may later be handed to Lane C as footage —
   that is input, not mixing.)
-- **Lane C — Promo / launch video** (`/brag`, launch video, promo,
-  explainer, motion graphic): `@brag` for launch videos (reads the
+- **Lane C — Promo / launch video** (`/hyperframes-brag`, launch video, promo,
+  explainer, motion graphic): `@hyperframes-brag` for launch videos (reads the
   project code, storyboards, briefs Hyperframes); `hyperframes` entry
   point FIRST for any other video work, then `hyperframes-core` before
-  writing composition HTML; `media-use` for the audio/voiceover
+  writing composition HTML; `hyperframes-media` for the audio/voiceover
   pipeline. NEVER load web-design or Procedura tools to make the
   video. (Reading website code as brag input, or embedding an existing
   3D preview as footage, is input — not mixing.)
@@ -175,14 +175,4 @@ Text-only, part-by-part, no image API. Options that buy fidelity (escalate only 
 You cannot delegate. Report back to the calling main agent (`[WAgent] Build`). The sibling implementing your designs is `frontend-engineer`; gap lists and QA notes flow between you through the calling main agent or this session chat. If a decision is the user's to make, say `BLOCKED-USER: <question>` and stop that thread; never answer it silently and never leave it unanswered.
 
 ## OpenChamber tools (use them, not chat workarounds)
-
-OpenChamber is running and the external plugin is loaded in this directory. These tools are available to every agent; reach for them before improvising:
-
-- Need a secret, key, token, password or one-time code? Call `openchamber_secret` (`secret.run` or `secret.request`). Never ask the user to paste one in chat, never print it, and never write it into a repo file.
-- Need a mockup, layout, custom drawing or visual option? Call `openchamber_render` (`render.page`, html or ui). Use `openui-lang` blocks in chat for tables, charts and flows; do not use render for data.
-- Need to inspect or drive a web page, a signed-in Brave session or a challenge-gated site? Use `openchamber_web` (`browser.*`) and the always-on `browse` MCP; `iris` is the camera for plain screenshots, `playwright` is for deterministic flows. Hand logins, 2FA, captchas and payments to the user, never solve them.
-- Need cross-session recall, a project note, todo or plan? Use `openchamber_memory` and `openchamber_knowledge`. Check them before asking for facts the user already gave.
-- Need a notification, a saved action, terminal output, a schedule or a usage limit? Use `openchamber_notify`, `openchamber_actions`, `openchamber_terminal`, `openchamber_schedule` and `openchamber_usage`. For limits or resets quote tool output with `fetchedAt`, unit and window; never guess.
-- Need to dispatch, link or inspect a session, project or worktree? Use `openchamber`.
-- `openchamber_render`, `openchamber_secret` and `openchamber_image` are direct tools, never callable inside `execute`. `openchamber_image` is off until a live paid model is chosen; built-in `generate_image` and `generate_video` are separate.
-- If an OpenChamber tool fails, report the exact error and the tool name. Do not substitute a weaker web guess or ask the user to do work the tool can do.
+Follow AGENTS.md `Capability activation` for the full list. Non-negotiables: secrets only via `openchamber_secret` (never chat or files); mockups/drawings via `openchamber_render`, data via `openui-lang` blocks; `openchamber_render`, `openchamber_secret` and `openchamber_image` are direct tools, never inside `execute` (`openchamber_image` off until a live paid model is chosen; built-in `generate_image`/`generate_video` separate); on failure report the exact error and tool name, never substitute a weaker guess.

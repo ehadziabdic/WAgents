@@ -85,3 +85,6 @@ Reads every GSAP timeline registered on `window.__timelines`, enumerates tweens,
 - `hyperframes-core` — composition structure, data attributes, sub-compositions, deterministic render contract
 - `hyperframes-creative` — palettes, typography, narration, beat planning (non-animation creative direction)
 - `hyperframes-cli` — `npx hyperframes lint / check / snapshot / preview / render`
+
+## Merged references
+- [keyframes.md](references/keyframes.md) — seek-safe camera/keyframe moves (merged from hyperframes-animation)

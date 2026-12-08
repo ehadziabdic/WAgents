@@ -71,3 +71,6 @@ Animation analysis (`animation-map.mjs`) lives in `hyperframes-animation/scripts
 - Do not require a design system for a minimal technical composition.
 - Do not add extra scenes, narration, music, captions, or transitions unless the request calls for them or you first propose the expansion.
 - Keep recipe references task-specific; do not read every reference for simple edits.
+
+## Merged references
+- [hyperframes-creative.md](references/hyperframes-creative.md) — faux product UI framing/cursor/gate rules (merged from hyperframes-creative)

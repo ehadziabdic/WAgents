@@ -103,7 +103,7 @@ specific to database work.
 - **Security & access** â€” the app connecting as superuser/owner instead of a
   least-privilege role, shared credentials across services, no TLS enforced, no
   audit logging on sensitive tables, PII unencrypted or logged.
-  (Deep dive: `/security-review`.)
+  (Deep dive: `/security-audit`.)
 - **Observability** â€” no metrics for connections, lag, slow queries, or lock
   waits; no alert on replication lag or on migration failure.
   (Deep dive: `/observability`.)
@@ -170,7 +170,7 @@ Effort keywords (`quick` / `standard` / `deep`) and the shared `<focus>` and
 - `/release-readiness` â€” this skill supplies the migration gate verdict.
 - `/terraform-review` â€” where the instance, parameter group, and protections are declared.
 - `/observability` â€” lag, lock-wait, and slow-query signals this review depends on.
-- `/security-review` â€” credential scoping, encryption, and audit logging depth.
+- `/security-audit` â€” credential scoping, encryption, and audit logging depth.
 - `/cost` â€” instance right-sizing and storage/IOPS spend.
 
 ## Before you finish

@@ -32,7 +32,7 @@ The ML testing pyramid extends the traditional software testing pyramid with ML-
                 / Behavioral\      <- Behavioral Tests
                /--------------\       Invariance, directional, minimum functionality
               /  Integration    \  <- Integration Tests
-             /-------------------\    Feature pipelines, model-serving contracts, data flows
+             /-------------------\    Feature pipelines, ml-serving contracts, data flows
             /       Unit          \<- Unit Tests
            /------------------------\  Data transforms, feature functions, pre/post processing
 ```

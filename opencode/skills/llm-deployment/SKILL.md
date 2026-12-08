@@ -325,4 +325,4 @@ See [references/REFERENCE.md](references/REFERENCE.md) for framework comparisons
 ## Related skills
 
 **Upstream:** `llm-evaluation` (cleared candidate) · **Downstream:** `llm-guardrails` (wrap the live endpoint) and `llm-observability` (traces, token metrics)
-**See also:** `model-serving` for classic-ML serving patterns that carry over · `llm-agent-orchestration` builds the application layer on top of this endpoint
+**See also:** `ml-serving` for classic-ML serving patterns that carry over · `llm-agent-orchestration` builds the application layer on top of this endpoint

@@ -2295,5 +2295,5 @@ prefix") targets the state machine ARN -- `events.put_rule(ScheduleExpression="c
 | Need rich local development + testing of DAG logic | Prefect / Dagster (SageMaker Pipelines has limited local mode) |
 | Cost model preference | Managed: pay per step execution/compute, no idle scheduler; self-hosted: fixed infra cost (see 1.3) |
 
-Cross-reference: see the **model-registry** skill for the approval-status promotion
+Cross-reference: see the **ml-registry** skill for the approval-status promotion
 (`PendingManualApproval` -> `Approved`) that this pipeline's `RegisterModel` step triggers.

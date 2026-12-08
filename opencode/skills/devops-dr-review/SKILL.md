@@ -151,7 +151,7 @@ Effort keywords (`quick` / `standard` / `deep`) and the shared `<focus>` and
 
 - `/terraform-review` â€” where backup, retention, and protection settings are declared.
 - `/db-review` â€” PITR, migration safety, and the data-loss paths inside the database.
-- `/security-review` â€” backup credential scoping, immutability, ransomware resilience.
+- `/security-audit` â€” backup credential scoping, immutability, ransomware resilience.
 - `/cost` â€” retention is a spend/recovery trade-off; decide it here, price it there.
 - `/runbook` â€” turn the restore procedure into an on-call-ready document.
 - `/incident` â€” if data is being lost right now, use that skill first.

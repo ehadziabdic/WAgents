@@ -108,7 +108,7 @@ Effort keywords (`quick` / `standard` / `deep`) and the shared `<focus>` and
 
 - `/docker-review` â€” what is *inside* the image the pod runs.
 - `/terraform-review` â€” the cluster, node pools, and cloud resources around it.
-- `/security-review` â€” depth on RBAC, NetworkPolicy, and admission control.
+- `/security-audit` â€” depth on RBAC, NetworkPolicy, and admission control.
 - `/observability` â€” whether a workload's failure would be detected.
 - `/release-readiness` â€” whether a specific rollout is safe to ship.
 

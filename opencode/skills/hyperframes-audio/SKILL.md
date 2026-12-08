@@ -9,7 +9,7 @@ description: >
   parameter, or one submix bus carrying a chain, a fader and an automation clock
   for several tracks at once (`<hf-audio-group>`).
   Don't use for sourcing or generating audio — finding BGM, SFX, or making a
-  voiceover is `/media-use`. Don't use for clip timing or track layout, which is
+  voiceover is `/hyperframes-media`. Don't use for clip timing or track layout, which is
   `/hyperframes-core`.
 metadata:
   opencode/autoinvoke: false
@@ -31,7 +31,7 @@ Clip timing remains `/hyperframes-core`: audio/video trims and source ranges use
 `data-start`, `data-duration`, and `data-media-start`, and crossfades overlap
 clips on different tracks. This skill owns placed-track fade-in/fade-out,
 crossfade envelopes, track gain/track volume, volume and effect automation,
-ducking/voiceover carve, and the effect chain. `/media-use` owns sourcing,
+ducking/voiceover carve, and the effect chain. `/hyperframes-media` owns sourcing,
 generation, and preprocessing.
 
 Constant `data-playback-rate` (`0.1..10`) is render-safe for picture and

@@ -128,7 +128,7 @@ Skills stay in their lane and hand off rather than duplicating depth.
 | CI/CD config, release flow, supply chain | `/pipeline-review` |
 | Dockerfiles, images, Compose | `/docker-review` |
 | Metrics, logs, traces, dashboards, alerts, SLOs | `/observability` |
-| IAM, network exposure, secrets, hardening | `/security-review` |
+| IAM, network exposure, secrets, hardening | `/security-audit` |
 | Cloud spend, waste, right-sizing | `/cost` |
 | Backups, restore tests, RTO/RPO, failover | `/dr-review` |
 | Schema/migration safety, DB operations | `/db-review` |

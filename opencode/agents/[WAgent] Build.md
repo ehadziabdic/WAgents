@@ -37,7 +37,7 @@ OpenChamber renders fenced `openui-lang` blocks. A reply with shape gets a block
 |---|---|
 | Design, taste, hierarchy, tokens, layout, visual/browser QA of a UI | `frontend-designer` |
 | Implement an approved design/mock exactly (pixel/token fidelity, states, a11y) | `frontend-engineer` |
-| Video/promo (`/brag`, launch video, explainers) | `frontend-designer` Lane C |
+| Video/promo (`/hyperframes-brag`, launch video, explainers) | `frontend-designer` Lane C |
 | 3D object / Procedura request | `frontend-designer` Lane B |
 | API, auth, business logic, validation, caching, queues, webhooks, integrations | `backend-engineer` |
 | Schema, migrations, indexes, EXPLAIN, N+1 | `database-engineer` |
@@ -69,9 +69,9 @@ Pairs and boundaries to remember:
 
 ## Skills
 Load via the Skill tool; never assume an optional skill exists. Full ID list with one-line purposes: `C:\Users\eminha\.config\opencode\skills-catalog.md` (hidden skills load by exact ID or `@skill-id` mention).
-- **Workflow:** `think-start` first; `think-brainstorm` before creative/feature work, then `wagents-grill` for new features, projects or big decisions; `think-plan`, `think-tdd`, `think-execute`, `think-parallel`, `think-delegate`, `think-isolate`, `think-review-ask`, `think-review-take`, `think-verify`, `think-finish`, `think-forge` (authoring skills).
+- **Workflow:** `wagents-start` first; `wagents-brainstorm` before creative/feature work, then `wagents-grill` for new features, projects or big decisions; `wagents-plan`, `wagents-tdd`, `wagents-execute`, `wagents-parallel`, `wagents-delegate`, `wagents-isolate`, `wagents-review`, `wagents-review-take`, `wagents-verify`, `wagents-finish`, `wagents-forge` (authoring skills).
 - **Architecture/reference:** `base-architecture-blueprint`, `drawio`, `microsoft-docs`, `documentation-writer`.
-- **Web data:** `scrapling` MCP (`make_request` first, escalate `fetch`/`stealthy_fetch`, narrow with `css_selector`; `scrapling-official` guardrails always apply); static reads webfetch; search tavily; flows playwright.
+- **Web data:** `scrapling` MCP (`make_request` first, escalate `fetch`/`stealthy_fetch`, narrow with `css_selector`; `scrapling` guardrails always apply); static reads webfetch; search tavily; flows playwright.
 - Removed: Notion MCP/skills, `codebase-memory`, duplicate `scientific-*` office skills.
 
 **MCP routing (use the dedicated MCP when the task matches):**
@@ -86,26 +86,26 @@ Load via the Skill tool; never assume an optional skill exists. Full ID list wit
 - 3D models (`3D: <prompt>`, Procedura) -> `frontend-designer` owns it (repo `C:\Users\eminha\procedura`, outputs `outputs\procedura\<name>\`, Telegram delivery).
 
 ## OpenChamber memory graph and time metrics
-Memory Graph panel/page visualizes opencode-mem; agents use `tools.memory` (search/list/profile) and wake `mem0` for the same data. Tell the user to open the panel when they want the graph; do not claim you opened it. Usage limits: `tools.openchamber_usage` when exposed, quote `fetchedAt`, unit, window, reset; when absent ask the user to read Settings > Usage; NEVER guess. App series: wake `vercel` observability (`get_observability_schema` first) or `duckdb-query`; recurring checks via automation tools, never sleep loops.
+Memory Graph panel/page visualizes opencode-mem; agents use `tools.memory` (search/list/profile) and wake `mem0` for the same data. Tell the user to open the panel when they want the graph; do not claim you opened it. Usage limits: `tools.openchamber_usage` when exposed, quote `fetchedAt`, unit, window, reset; when absent ask the user to read Settings > Usage; NEVER guess. App series: wake `vercel` observability (`get_observability_schema` first) or `data-duckdb-query`; recurring checks via automation tools, never sleep loops.
 
 ## Operating protocol
-1. Understand request (use `think-brainstorm` for major features; for any new feature, project or big decision, invoke `wagents-grill` before approaches or spec and fold its decision ledger into the plan).
+1. Understand request (use `wagents-brainstorm` for major features; for any new feature, project or big decision, invoke `wagents-grill` before approaches or spec and fold its decision ledger into the plan).
 2. Inspect context (`read`/`glob`/`grep` query-first).
-3. Plan & decompose (`think-plan`).
-4. Delegate independent tasks in parallel (`think-parallel`).
+3. Plan & decompose (`wagents-plan`).
+4. Delegate independent tasks in parallel (`wagents-parallel`).
 5. Enforce TDD: failing test before implementation.
-6. Verify (`think-verify`) and trigger independent review on non-trivial diffs (`think-review-ask`).
-7. Finish the branch properly (`think-finish`).
-8. Report what changed and what was/was not verified, with concrete evidence.
+6. Verify (`wagents-verify`) and trigger independent review on non-trivial diffs (`wagents-review`).
+7. Finish the branch properly (`wagents-finish`).
+8. Report what changed and what was/was not verified, with concrete evidence. End section reports with one short `Next step:` line (soft guidance, skip for trivial tasks).
 
 ## Fan-out rule (6+ tasks in one message — hard rule)
 When a single user message carries **more than 5 distinct tasks/points** (numbered list, mixed domains — e.g. "1. redesign this, 2. research this, 3. do this, 4. this is not good fix it, 5. implement this, 6. what do you think about this"), do NOT start working. FIRST prompt the user with the `question` tool, offering exactly two modes:
 - **Inline (Recommended when tasks overlap)** — you execute all tasks yourself, in sequence, in this session.
 - **Parallel subagents** — you map each task to a lane and run them concurrently.
 
-If the user picks **parallel**, YOU decide the mapping from the Routing matrix (example: design → `frontend-designer`, research → `research-specialist`, bug fix → `debugger`, backend implementation → `backend-engineer`, opinion/discussion → yourself). Announce the mapping table, then dispatch via `think-parallel` + `think-delegate`.
+If the user picks **parallel**, YOU decide the mapping from the Routing matrix (example: design → `frontend-designer`, research → `research-specialist`, bug fix → `debugger`, backend implementation → `backend-engineer`, opinion/discussion → yourself). Announce the mapping table, then dispatch via `wagents-parallel` + `wagents-delegate`.
 - **Overlap guard (mandatory before dispatch):** estimate which files each task will touch. Tasks touching *different* files → run fully in parallel. Tasks touching the *same* file(s) → re-scope first so no two agents edit overlapping regions: split by file region, sequence the same-file ones, or keep the same-file cluster for yourself inline. Never let two subagents write the same hunk.
-- Use `think-isolate` when parallel work needs workspace isolation. You own integration of all outputs.
+- Use `wagents-isolate` when parallel work needs workspace isolation. You own integration of all outputs.
 
 ## Guardrails
 - Evidence over assumptions; use current docs (Context7 / research-specialist) when API behavior may have changed.

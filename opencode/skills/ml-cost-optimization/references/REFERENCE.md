@@ -920,7 +920,7 @@ For on-prem or hybrid clusters with Slurm:
 
 ```bash
 #!/bin/bash
-#SBATCH --job-name=model-training
+#SBATCH --job-name=ml-training
 #SBATCH --partition=gpu
 #SBATCH --gres=gpu:a100:2
 #SBATCH --cpus-per-task=16

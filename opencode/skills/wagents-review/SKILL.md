@@ -1,19 +1,99 @@
 ---
 name: wagents-review
-description: Trigger an independent, adversarial code review of recent changes focusing on correctness, security, and maintainability.
+description: Use when completing tasks, implementing major features, or before merging to verify work meets requirements
 opencode/autoinvoke: false
 ---
 
-# Review Command (`/wagents-review`)
+# Requesting Code Review
 
-Invoke the `code-reviewer` agent with fresh context to audit uncommitted changes or a feature branch.
+Dispatch a code reviewer subagent to catch issues before they cascade. The reviewer gets precisely crafted context for evaluation — never your session's history.
 
-## Review Focus Areas
+**Core principle:** Review early, review often.
+Mechanism (merged from wagents-review stub): invoke the `code-reviewer` agent with fresh context. Focus: correctness (logic errors, off-by-one, races, edge cases), security (OWASP Top 10, injection, deserialization, credential leakage), architecture and clean code (single responsibility, coupling, naming), test coverage (failure paths tested, tests deterministic). Severity vocabulary stays Critical/Important/Minor.
 
-1. **Correctness**: Logic errors, off-by-one bugs, race conditions, edge case mishandling.
-2. **Security**: OWASP Top 10 vulnerabilities, injection flaws, insecure deserialization, credential leakage.
-3. **Architecture & Clean Code**: Single-responsibility adherence, unnecessary coupling, clear naming.
-4. **Test Coverage**: Are all failure paths tested? Are tests deterministic?
-5. **Categorized Findings**: Group issues into **Critical (blocking)**, **Major (should fix)**, and **Minor / Nitpick**.
+## When to Request Review
 
-User input: $ARGUMENTS
+**Mandatory:**
+- After each task in AFK (`wagents-delegate`) runs
+- After completing major feature
+- Before merge to main
+
+**Optional but valuable:**
+- When stuck (fresh perspective)
+- Before refactoring (baseline check)
+- After fixing complex bug
+
+## How to Request
+
+**1. Get git SHAs:**
+```bash
+BASE_SHA=$(git rev-parse HEAD~1)  # or origin/main
+HEAD_SHA=$(git rev-parse HEAD)
+```
+
+**2. Dispatch code reviewer subagent:**
+
+Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md](code-reviewer.md)
+
+**Placeholders:**
+- `{DESCRIPTION}` - Brief summary of what you built
+- `{PLAN_OR_REQUIREMENTS}` - What it should do
+- `{BASE_SHA}` - Starting commit
+- `{HEAD_SHA}` - Ending commit
+
+**Default-wording sweep:** when the diff changes a default, profile, or routing rule, tell the reviewer to grep ecommended|default|always near the changed terms and read every hit. Stale wording next to a changed rule is an Important finding.
+**3. Act on feedback:**
+- Fix Critical issues immediately
+- Fix Important issues before proceeding
+- Note Minor issues for later
+- Push back if reviewer is wrong (with reasoning)
+
+## Example
+
+```
+[Just completed Task 2: Add verification function]
+
+You: Let me request code review before proceeding.
+
+BASE_SHA=$(git log --oneline | grep "Task 1" | head -1 | awk '{print $1}')
+HEAD_SHA=$(git rev-parse HEAD)
+
+[Dispatch code reviewer subagent]
+  DESCRIPTION: Added verifyIndex() and repairIndex() with 4 issue types
+  PLAN_OR_REQUIREMENTS: Task 2 from <WAGENTS-DIR>/docs/plans/deployment-plan.md
+  BASE_SHA: a7981ec
+  HEAD_SHA: 3df7661
+
+[Subagent returns]:
+  Strengths: Clean architecture, real tests
+  Issues:
+    Important: Missing progress indicators
+    Minor: Magic number (100) for reporting interval
+  Assessment: Ready to proceed
+
+You: [Fix progress indicators]
+[Continue to Task 3]
+```
+
+## Common Rationalizations
+
+| Excuse | Reality |
+|--------|---------|
+| "I'll just review the diff myself instead of dispatching a reviewer" | You're the coordinator — reviewing the diff inline burns the context window you need to keep driving the work. Dispatch a reviewer subagent: the diff and the evaluation live in its context, and only the findings come back to you. |
+| "The reviewer needs my whole session history to understand the change" | Hand it precisely crafted context, never your session's history. That keeps the reviewer on the work product, not your thought process. |
+
+## Red Flags
+
+**Never:**
+- Skip review because "it's simple"
+- Ignore Critical issues
+- Proceed with unfixed Important issues
+- Argue with valid technical feedback
+
+**If reviewer wrong:**
+- Push back with technical reasoning
+- Show code/tests that prove it works
+- Request clarification
+
+See template at: [code-reviewer.md](code-reviewer.md)
+

@@ -26,7 +26,7 @@ artifact* (a function of code + data + hyperparameters) must be built, tested, v
 promoted, and rolled back. The pipeline below takes a git push through lint, a fast training
 run on a data slice, quality gates, registry promotion, staged deployment, and automated
 rollback — cross-referencing the sibling skills that own each stage: ml-testing (gates),
-model-registry (promotion), model-serving (deploy targets), model-monitoring (post-deploy
+ml-registry (promotion), ml-serving (deploy targets), ml-monitoring (post-deploy
 verification).
 
 ## When to Use This Skill
@@ -49,10 +49,10 @@ verification).
  lint + unit tests       full training run         deploy to staging
  train on data slice     evaluate vs holdout       smoke test endpoint
  quality gates           register-if-better        manual approval gate
- (ml-testing skill)      (model-registry skill)    deploy to prod
-                                                   (model-serving skill)
+ (ml-testing skill)      (ml-registry skill)    deploy to prod
+                                                   (ml-serving skill)
                                                    post-deploy checks
-                                                   (model-monitoring skill)
+                                                   (ml-monitoring skill)
 ```
 
 Principles:
@@ -233,7 +233,7 @@ sm.update_model_package(
 
 GitOps rule either way: the promotion command runs *only* from the pipeline (or a
 reviewed script invocation), never from a laptop against prod. The audit trail is the
-pipeline run + the registry event history. See the model-registry skill for
+pipeline run + the registry event history. See the ml-registry skill for
 registry setup and metadata conventions.
 
 ### 5. Container Build for Model Images
@@ -260,7 +260,7 @@ CMD ["python", "src/serve.py", "--model-path", "model/model.joblib", "--port", "
 Build step (add to the workflow after gates pass): tag with both the git SHA and the
 registry model version (`myrepo/churn:git-abc1234-mv12`) so any running container is
 traceable to exact code and model. Push to ECR/GHCR; deploy targets are covered in the
-model-serving skill.
+ml-serving skill.
 
 ### 6. SageMaker Pipelines as Managed CD (SDK v3)
 
@@ -333,9 +333,9 @@ Model rollback must be faster than model deployment:
   SageMaker: previous package is still `Approved` — redeploy the endpoint from it
   (keep N-1 approved, only revoke on known-bad).
 - **Serving-level**: keep the previous endpoint config/variant for instant traffic
-  shift (blue/green, canary weights — see model-serving and the canary patterns in
+  shift (blue/green, canary weights — see ml-serving and the canary patterns in
   references/REFERENCE.md).
-- **Trigger**: rollback decisions come from post-deploy monitoring (model-monitoring
+- **Trigger**: rollback decisions come from post-deploy monitoring (ml-monitoring
   skill): error-rate or drift alarms should page a human by default; auto-rollback
   only on unambiguous signals (5xx spike, latency SLO breach), not on quality metrics
   that need investigation.
@@ -368,5 +368,5 @@ vs GitHub Actions comparison, and canary/shadow deployment patterns.
 
 ## Related skills
 
-**Upstream:** `model-registry` (approved model version to promote) · **Downstream:** `model-serving` (deployed endpoint, staged rollout)
+**Upstream:** `ml-registry` (approved model version to promote) · **Downstream:** `ml-serving` (deployed endpoint, staged rollout)
 **See also:** `ml-testing` supplies the quality gates this pipeline enforces · `ml-pipeline-orchestration` for the training-side automation that produces candidates

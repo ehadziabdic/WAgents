@@ -1,21 +1,70 @@
 ---
 name: wagents-execute
-description: Orchestrate specialist subagents to execute an approved implementation plan with TDD and verification.
+description: Use when you have a written implementation plan to execute in a separate session with review checkpoints
 opencode/autoinvoke: false
 ---
 
-# Execute Command (`/wagents-execute`)
+# Executing Plans
 
-Direct the primary orchestrator to execute an approved plan by dispatching tasks to specialist subagents in parallel or sequence.
+## Overview
 
-## Execution Rules
+Load plan, review critically, execute all tasks, report when complete.
 
-1. **Follow the Approved Plan**: Execute one task at a time. Do not jump ahead or combine steps without explicit reason.
-2. **Dispatch to Specialists**:
-   - Invoke the designated specialist agent for each domain.
-   - Provide the specialist with clear task context, relevant files, and acceptance criteria.
-3. **Enforce TDD**: Require specialists to write failing tests before writing production implementation.
-4. **Continuous Integration**: Verify each task immediately upon specialist completion. Run automated tests to catch regressions instantly.
-5. **Report Progress**: Check off completed items in the plan task list after verification passes.
+**Profile:** This skill is the supervised execution profile (stop-and-ask). The AFK counterpart is `wagents-delegate` (rulings-not-stalls), used only on explicit opt-in. If the plan declares AFK, use `wagents-delegate` instead.
 
-User input: $ARGUMENTS
+**Announce at start:** "I'm using the wagents-execute skill to implement this plan."
+
+**Note:** Tell your human partner that Think works much better with access to subagents (Claude Code, Codex CLI, Codex App, Copilot CLI, and Gemini CLI all qualify; see the per-platform tool refs in `../wagents-start/references/`). If subagents are available, use `wagents-delegate` instead of this skill only when the user opted into AFK.
+
+## The Process
+
+### Step 1: Load and Review Plan
+1. Ensure an isolated workspace only when needed: use `wagents-isolate` when the user requests isolation, parallel writers share the repo, or an approved AFK plan declares it; otherwise work in place
+2. Read plan file
+3. Review critically - identify any questions or concerns about the plan
+4. If concerns: Raise them with your human partner before starting
+5. If no concerns: Create todos for the plan items and proceed
+
+### Step 2: Execute Tasks
+
+For each task:
+1. Mark as in_progress
+2. Follow each step exactly (plan has bite-sized steps)
+3. Run verifications as specified
+4. Mark as completed
+5. Check off completed items in the plan task list after verification passes (folded from wagents-execute stub).
+
+### Step 3: Complete Development
+
+After all tasks complete and verified:
+- Announce: "I'm using the `wagents-finish` skill to complete this work."
+- **REQUIRED SUB-SKILL:** Use `wagents-finish`
+- Follow that skill to verify tests, present options, execute choice
+- End the completion report with one short `Next step:` line (soft guidance; skip for trivial tasks).
+
+## When to Stop and Ask for Help
+
+**STOP executing immediately when:**
+- Hit a blocker (missing dependency, test fails, instruction unclear)
+- Plan has critical gaps preventing starting
+- You don't understand an instruction
+- Verification fails three times in a row on the same step (treat three as repeatedly; then stop and ask)
+
+**Ask for clarification rather than guessing.**
+
+## When to Revisit Earlier Steps
+
+**Return to Review (Step 1) when:**
+- Partner updates the plan based on your feedback
+- Fundamental approach needs rethinking
+
+**Don't force through blockers** - stop and ask.
+
+## Remember
+- Review plan critically first
+- Follow plan steps exactly
+- Don't skip verifications
+- Reference skills when plan says to
+- Stop when blocked, don't guess
+- Never start implementation on main/master branch without explicit user consent
+

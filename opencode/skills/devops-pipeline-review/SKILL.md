@@ -103,7 +103,7 @@ Effort keywords (`quick` / `standard` / `deep`) and the shared `<focus>` and
 ## Related skills
 
 - `/docker-review` â€” the image build the pipeline invokes.
-- `/security-review` â€” depth on supply chain, OIDC, and secret scoping.
+- `/security-audit` â€” depth on supply chain, OIDC, and secret scoping.
 - `/release-readiness` â€” whether the flow actually gates production.
 - `/observability` â€” deploy annotations and post-deploy verification signals.
 

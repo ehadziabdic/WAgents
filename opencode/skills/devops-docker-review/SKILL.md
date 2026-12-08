@@ -104,7 +104,7 @@ Effort keywords (`quick` / `standard` / `deep`) and the shared `<focus>` and
 
 - `/k8s-review` â€” how the image is run (securityContext, probes, resources).
 - `/pipeline-review` â€” how and where the image is built, signed, and promoted.
-- `/security-review` â€” depth on CVE triage and supply-chain provenance.
+- `/security-audit` â€” depth on CVE triage and supply-chain provenance.
 
 ## Before you finish
 

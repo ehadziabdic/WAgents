@@ -211,7 +211,7 @@ Timeline math: `data-start` defines authored order. Source math: source offsets 
 <img src="held-frame.png" data-start="2" data-duration="1" data-track-index="0" class="clip" />
 ```
 
-Timeline math: the still owns its hold duration. Source math: final-source frame, subcomp final state, and visual pose holds are supported. Audio follows: continue, trim, or silence audio deliberately. Owner: `/hyperframes-core` + `/media-use`. Limit: arbitrary mid-source freeze requires preprocess of a still/segment.
+Timeline math: the still owns its hold duration. Source math: final-source frame, subcomp final state, and visual pose holds are supported. Audio follows: continue, trim, or silence audio deliberately. Owner: `/hyperframes-core` + `/hyperframes-media`. Limit: arbitrary mid-source freeze requires preprocess of a still/segment.
 
 ## Constant speed / slow motion
 
@@ -237,7 +237,7 @@ Timeline math: duration is authored timeline time. Source math: consumed source 
 tl.to("#clip .inner", { scale: 1.35, xPercent: -8, duration: 0.18 }, 1);
 ```
 
-Timeline math: tween positions are composition seconds. Source math: unchanged; the core clip still selects source time. Audio follows: unchanged unless separately edited. Owner: `/hyperframes-keyframes`. Limit: target the inner wrapper, not the timed clip element.
+Timeline math: tween positions are composition seconds. Source math: unchanged; the core clip still selects source time. Audio follows: unchanged unless separately edited. Owner: `/hyperframes-animation`. Limit: target the inner wrapper, not the timed clip element.
 
 ## Pan / Ken Burns
 
@@ -250,7 +250,7 @@ tl.fromTo(
 );
 ```
 
-Timeline math: move spans four authored seconds. Source math: unchanged. Audio follows: matching clip timing remains separate. Owner: `/hyperframes-keyframes`. Limit: authored geometry, not automatic face tracking.
+Timeline math: move spans four authored seconds. Source math: unchanged. Audio follows: matching clip timing remains separate. Owner: `/hyperframes-animation`. Limit: authored geometry, not automatic face tracking.
 
 ## Crop / reframe
 
@@ -258,7 +258,7 @@ Timeline math: move spans four authored seconds. Source math: unchanged. Audio f
 tl.to("#clip .inner", { clipPath: "inset(8% 12% 6% 10%)", xPercent: -4, duration: 1 }, 2);
 ```
 
-Timeline math: crop interpolates over `[2,3]`. Source math: unchanged. Audio follows: no automatic change. Owner: `/hyperframes-keyframes`. Limit: inner wrapper only, not temporal trim.
+Timeline math: crop interpolates over `[2,3]`. Source math: unchanged. Audio follows: no automatic change. Owner: `/hyperframes-animation`. Limit: inner wrapper only, not temporal trim.
 
 ## Clip-path wipe / reveal / mask / split-screen
 
@@ -271,7 +271,7 @@ tl.fromTo(
 );
 ```
 
-Timeline math: overlap placed clips for the 0.5s handoff. Source math: each clip keeps its own range. Audio follows: place matching audio on its own tracks. Owner: `/hyperframes-keyframes` + `/hyperframes-animation`. Limit: visual mask/polygon/split-screen only; source cuts stay `/hyperframes-core`.
+Timeline math: overlap placed clips for the 0.5s handoff. Source math: each clip keeps its own range. Audio follows: place matching audio on its own tracks. Owner: `/hyperframes-animation`. Limit: visual mask/polygon/split-screen only; source cuts stay `/hyperframes-core`.
 
 ## Crossfade
 
@@ -323,7 +323,7 @@ Timeline math: overlap placed clips for the 0.5s handoff. Source math: each clip
 </script>
 ```
 
-Timeline math: distinct tracks overlap by 0.5s with opposing opacity envelopes. Source math: each source range remains independent. Audio follows: opposing volume envelopes on distinct audio tracks. Owner: `/hyperframes-core` + `/hyperframes-keyframes` + `/hyperframes-audio`. Limit: the crossfade is the opacity/volume envelopes, not a source-level dissolve.
+Timeline math: distinct tracks overlap by 0.5s with opposing opacity envelopes. Source math: each source range remains independent. Audio follows: opposing volume envelopes on distinct audio tracks. Owner: `/hyperframes-core` + `/hyperframes-animation` + `/hyperframes-audio`. Limit: the crossfade is the opacity/volume envelopes, not a source-level dissolve.
 
 ## Volume fades / ducking
 

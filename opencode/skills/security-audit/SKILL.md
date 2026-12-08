@@ -192,3 +192,11 @@ Do not end the run before one of exactly two terminal states: (a) all Phase 6 ar
 8. Re-reporting carried same-source prior confirmed records or using them as exemplars that anchor the hunt.
 9. Assigning severity to `needs_validation` records.
 10. Writing the report before independent verification or letting prose and JSON disagree.
+
+
+## Quick scan tier (merged)
+
+Lightweight pass before the full audit workflow:
+1. **Dependency audit first:** check lockfiles/manifests (package.json, requirements.txt, pom.xml, Gemfile.lock, Cargo.toml, go.sum) for known-vulnerable or deprecated packages. See `references/vulnerable-packages.md`.
+2. **Secrets and exposure scan:** all files including config, env, CI/CD, Dockerfiles, IaC, for hardcoded keys/tokens/passwords, committed `.env` files, embedded DB connection strings. See `references/secret-patterns.md`.
+3. **Vulnerability deep scan:** reason about data flows, do not just pattern-match. See `references/vuln-categories.md`. Language patterns: `references/language-patterns.md`. Report format: `references/report-format.md`.

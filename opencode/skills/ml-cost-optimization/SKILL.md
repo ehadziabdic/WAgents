@@ -485,5 +485,5 @@ See `references/REFERENCE.md` for the full phase-by-phase checklist with 70+ ite
 
 ## Related skills
 
-**Cross-cutting:** cost levers at design time (`ml-solution-design` budget sizing) and in operation (`model-training` spot/precision, `model-serving` right-sizing)
-**See also:** `llm-cost-optimization` for LLM-specific levers (routing, caching, compression) · `model-monitoring` for the utilization data that drives right-sizing
+**Cross-cutting:** cost levers at design time (`ml-solution-design` budget sizing) and in operation (`ml-training` spot/precision, `ml-serving` right-sizing)
+**See also:** `llm-cost-optimization` for LLM-specific levers (routing, caching, compression) · `ml-monitoring` for the utilization data that drives right-sizing

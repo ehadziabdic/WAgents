@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-11-30",
+  "generated": "2026-12-08",
   "agents": [
     {
       "id": "[WAgent] Build",
@@ -163,6 +163,14 @@
   ],
   "skills": [
     {
+      "id": "algorithmic-art",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
       "id": "base-architecture-blueprint",
       "offensive": false,
       "editions": [
@@ -187,7 +195,7 @@
       ]
     },
     {
-      "id": "brag",
+      "id": "canvas-design",
       "offensive": false,
       "editions": [
         "public",
@@ -195,7 +203,15 @@
       ]
     },
     {
-      "id": "dashboard-design",
+      "id": "data-duckdb-query",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "data-feature-engineering",
       "offensive": false,
       "editions": [
         "public",
@@ -219,14 +235,6 @@
       ]
     },
     {
-      "id": "deploy-to-vercel",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
       "id": "devops-audit",
       "offensive": false,
       "editions": [
@@ -235,7 +243,7 @@
       ]
     },
     {
-      "id": "devops-cost",
+      "id": "devops-cost-review",
       "offensive": false,
       "editions": [
         "public",
@@ -283,7 +291,7 @@
       ]
     },
     {
-      "id": "devops-observability",
+      "id": "devops-observability-review",
       "offensive": false,
       "editions": [
         "public",
@@ -331,151 +339,7 @@
       ]
     },
     {
-      "id": "document-skills-academy-guide",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-algorithmic-art",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-brand-guidelines",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-canvas-design",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-claude-api",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-discernment-nudge",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-doc-coauthoring",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-docx",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-frontend-design",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-internal-comms",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-mcp-builder",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-pdf",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-pptx",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-skill-creator",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-slack-gif-creator",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-theme-factory",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-web-artifacts-builder",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-webapp-testing",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "document-skills-xlsx",
+      "id": "doc-coauthoring",
       "offensive": false,
       "editions": [
         "public",
@@ -491,31 +355,15 @@
       ]
     },
     {
+      "id": "docx",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
       "id": "drawio",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "duckdb-query",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "feature-engineering",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "feature-store",
       "offensive": false,
       "editions": [
         "public",
@@ -531,7 +379,7 @@
       ]
     },
     {
-      "id": "gh-fix-ci",
+      "id": "frontend-design",
       "offensive": false,
       "editions": [
         "public",
@@ -539,7 +387,7 @@
       ]
     },
     {
-      "id": "huggingface-trackio",
+      "id": "gh-fix-ci",
       "offensive": false,
       "editions": [
         "public",
@@ -571,6 +419,14 @@
       ]
     },
     {
+      "id": "hyperframes-brag",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
       "id": "hyperframes-cli",
       "offensive": false,
       "editions": [
@@ -595,7 +451,7 @@
       ]
     },
     {
-      "id": "hyperframes-keyframes",
+      "id": "hyperframes-media",
       "offensive": false,
       "editions": [
         "public",
@@ -604,22 +460,6 @@
     },
     {
       "id": "hyperframes-registry",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "hyperframes-studio",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "kubai-icons",
       "offensive": false,
       "editions": [
         "public",
@@ -699,6 +539,14 @@
       ]
     },
     {
+      "id": "llm-post-training",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
       "id": "llm-prompt-engineering",
       "offensive": false,
       "editions": [
@@ -715,7 +563,7 @@
       ]
     },
     {
-      "id": "media-use",
+      "id": "mcp-builder",
       "offensive": false,
       "editions": [
         "public",
@@ -755,6 +603,22 @@
       ]
     },
     {
+      "id": "ml-monitoring",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "ml-observability",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
       "id": "ml-pipeline-orchestration",
       "offensive": false,
       "editions": [
@@ -763,7 +627,15 @@
       ]
     },
     {
-      "id": "ml-security",
+      "id": "ml-registry",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "ml-serving",
       "offensive": false,
       "editions": [
         "public",
@@ -787,7 +659,7 @@
       ]
     },
     {
-      "id": "model-drift-detection",
+      "id": "ml-trackio",
       "offensive": false,
       "editions": [
         "public",
@@ -795,7 +667,7 @@
       ]
     },
     {
-      "id": "model-monitoring",
+      "id": "ml-training",
       "offensive": false,
       "editions": [
         "public",
@@ -803,31 +675,7 @@
       ]
     },
     {
-      "id": "model-observability",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "model-registry",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "model-serving",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "model-training",
+      "id": "output-completeness",
       "offensive": false,
       "editions": [
         "public",
@@ -851,7 +699,15 @@
       ]
     },
     {
-      "id": "python-testing-patterns",
+      "id": "pptx",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "python-testing",
       "offensive": false,
       "editions": [
         "public",
@@ -867,15 +723,7 @@
       ]
     },
     {
-      "id": "reverse-engineer-anything",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "scrapling-official",
+      "id": "scrapling",
       "offensive": false,
       "editions": [
         "public",
@@ -891,15 +739,7 @@
       ]
     },
     {
-      "id": "security-review",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "sentry",
+      "id": "security-ml",
       "offensive": false,
       "editions": [
         "public",
@@ -915,7 +755,7 @@
       ]
     },
     {
-      "id": "stageshow",
+      "id": "skill-creator",
       "offensive": false,
       "editions": [
         "public",
@@ -931,7 +771,7 @@
       ]
     },
     {
-      "id": "super-brainstorming",
+      "id": "taste-image-to-code",
       "offensive": false,
       "editions": [
         "public",
@@ -939,7 +779,7 @@
       ]
     },
     {
-      "id": "super-dispatching-parallel-agents",
+      "id": "taste-imagegen-brandkit",
       "offensive": false,
       "editions": [
         "public",
@@ -947,7 +787,7 @@
       ]
     },
     {
-      "id": "super-executing-plans",
+      "id": "taste-imagegen-mobile",
       "offensive": false,
       "editions": [
         "public",
@@ -955,87 +795,7 @@
       ]
     },
     {
-      "id": "super-finishing-a-development-branch",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "super-receiving-code-review",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "super-requesting-code-review",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "super-subagent-driven-development",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "super-systematic-debugging",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "super-test-driven-development",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "super-using-git-worktrees",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "super-using-superpowers",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "super-verification-before-completion",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "super-writing-plans",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "super-writing-skills",
+      "id": "taste-imagegen-web",
       "offensive": false,
       "editions": [
         "public",
@@ -1051,215 +811,7 @@
       ]
     },
     {
-      "id": "taste-skill-brandkit",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "taste-skill-brutalist-skill",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "taste-skill-gpt-tasteskill",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "taste-skill-image-to-code-skill",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "taste-skill-imagegen-frontend-mobile",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "taste-skill-imagegen-frontend-web",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "taste-skill-minimalist-skill",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "taste-skill-output-skill",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "taste-skill-redesign-skill",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "taste-skill-soft-skill",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "taste-skill-stitch-skill",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-brainstorm",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-debug",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-delegate",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-execute",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-finish",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-forge",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-isolate",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-parallel",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-plan",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-review-ask",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-review-take",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-start",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-tdd",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "think-verify",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "trl-training",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
-      "id": "ui-ux-banner-design",
+      "id": "theme-factory",
       "offensive": false,
       "editions": [
         "public",
@@ -1268,6 +820,14 @@
     },
     {
       "id": "ui-ux-brand",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "ui-ux-dashboard-design",
       "offensive": false,
       "editions": [
         "public",
@@ -1308,6 +868,14 @@
     },
     {
       "id": "ui-ux-ui-styling",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "vercel-deploy",
       "offensive": false,
       "editions": [
         "public",
@@ -1363,7 +931,31 @@
       ]
     },
     {
+      "id": "wagents-delegate",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
       "id": "wagents-execute",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "wagents-finish",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "wagents-forge",
       "offensive": false,
       "editions": [
         "public",
@@ -1379,7 +971,31 @@
       ]
     },
     {
+      "id": "wagents-isolate",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "wagents-parallel",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
       "id": "wagents-plan",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "wagents-retro",
       "offensive": false,
       "editions": [
         "public",
@@ -1395,7 +1011,31 @@
       ]
     },
     {
+      "id": "wagents-review-take",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "wagents-start",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
       "id": "wagents-taste",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "wagents-tdd",
       "offensive": false,
       "editions": [
         "public",
@@ -1412,6 +1052,22 @@
     },
     {
       "id": "web-design-guidelines",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "webapp-testing",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "xlsx",
       "offensive": false,
       "editions": [
         "public",

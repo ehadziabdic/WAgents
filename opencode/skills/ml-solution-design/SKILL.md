@@ -64,7 +64,7 @@ Decide from the latency SLO and how fresh inputs must be — not from what sound
 | Cost profile | Cheapest (spot, scale-to-zero) | Always-on endpoints | Always-on consumers |
 | Complexity | Low | Medium | High |
 | Examples | Churn scores, demand forecast, nightly recommendations | Fraud check at checkout, search ranking, chatbot | Anomaly detection on sensor/clickstream |
-| Repo skills involved | ml-pipeline-orchestration, model-serving (batch transform) | model-serving, model-monitoring | data-ingestion (streaming), model-serving |
+| Repo skills involved | ml-pipeline-orchestration, ml-serving (batch transform) | ml-serving, ml-monitoring | data-ingestion (streaming), ml-serving |
 
 Decision rules:
 - If a prediction computed last night still drives the same business action, choose **batch**. Roughly 70-80% of first ML use cases in an enterprise are fine as batch.
@@ -96,11 +96,11 @@ Decision rules:
 
 | Component | Buy/managed option | Build/OSS option | Default recommendation |
 |-----------|-------------------|------------------|------------------------|
-| Feature store | SageMaker Feature Store, Tecton | Feast on Redis/DynamoDB | Skip entirely until you have >2 models sharing features (see feature-store skill) |
-| Model registry | SageMaker Model Registry | MLflow Model Registry (3.x, alias-based) | MLflow if self-hosted anything; SageMaker registry if all-in AWS (see model-registry skill) |
+| Feature store | SageMaker Feature Store, Tecton | Feast on Redis/DynamoDB | Skip entirely until you have >2 models sharing features (shared features are out of scope until multiple models share them) |
+| Model registry | SageMaker Model Registry | MLflow Model Registry (3.x, alias-based) | MLflow if self-hosted anything; SageMaker registry if all-in AWS (see ml-registry skill) |
 | Experiment tracking | SageMaker MLflow (managed) | Self-hosted MLflow, W&B | Managed MLflow — tracking servers are annoying to operate (see ml-experiment-tracking) |
 | Orchestration | SageMaker Pipelines, Step Functions | Airflow, Dagster, Argo | Match to team: existing Airflow → keep it (see ml-pipeline-orchestration) |
-| Monitoring | SageMaker Model Monitor, CloudWatch | Evidently + Prometheus/Grafana | Evidently for drift either way (see model-monitoring, model-drift-detection) |
+| Monitoring | SageMaker Model Monitor, CloudWatch | Evidently + Prometheus/Grafana | Evidently for drift either way (see ml-monitoring, ml-monitoring) |
 | LLM guardrails | Bedrock Guardrails | Custom filters + LLM-judge | Bedrock Guardrails if on Bedrock (see llm-guardrails) |
 
 Rule of thumb: build only what differentiates the customer's business. Feature stores, registries,
@@ -135,17 +135,17 @@ Each stage names the repo skill that implements it.
         |
  [data-validation]         Great Expectations checks in pipeline
         |
- [feature-engineering]     SageMaker Processing / Glue jobs
+ [data-feature-engineering]     SageMaker Processing / Glue jobs
         |
- [model-training]          SageMaker ModelTrainer (SDK v3)
+ [ml-training]          SageMaker ModelTrainer (SDK v3)
         |
- [model-registry]          SageMaker Model Registry (approval gates)
+ [ml-registry]          SageMaker Model Registry (approval gates)
         |
- [model-serving]           SageMaker endpoints / Batch Transform
+ [ml-serving]           SageMaker endpoints / Batch Transform
         |
- [model-monitoring]        Model Monitor + CloudWatch -> alerts
+ [ml-monitoring]        Model Monitor + CloudWatch -> alerts
         |
- [model-drift-detection]   scheduled drift jobs -> retrain trigger
+ [ml-monitoring]   scheduled drift jobs -> retrain trigger
 ```
 
 **B. Open-source-on-K8s stack** (platform team exists, portability/residency required):
@@ -157,17 +157,17 @@ Each stage names the repo skill that implements it.
         |
  [data-validation]         Great Expectations / pandera in DAGs
         |
- [feature-engineering]     Spark / dbt;  [feature-store] Feast (only if shared)
+ [data-feature-engineering]     Spark / dbt; shared features only when needed
         |
  [ml-pipeline-orchestration]  Airflow / Argo Workflows drives:
         |
- [model-training]          K8s GPU jobs;  [ml-experiment-tracking] MLflow
+ [ml-training]          K8s GPU jobs;  [ml-experiment-tracking] MLflow
         |
- [model-registry]          MLflow Registry (aliases: models:/name@champion)
+ [ml-registry]          MLflow Registry (aliases: models:/name@champion)
         |
- [model-serving]           KServe / Seldon; vLLM for open-weights LLMs
+ [ml-serving]           KServe / Seldon; vLLM for open-weights LLMs
         |
- [model-monitoring]        Prometheus + Grafana + Evidently
+ [ml-monitoring]        Prometheus + Grafana + Evidently
 ```
 
 **C. Hybrid classical + LLM stack** (document/text workloads with structured scoring):
@@ -175,17 +175,17 @@ Each stage names the repo skill that implements it.
 ```
  documents/text                          tabular features
         |                                       |
- [llm-rag] or [llm-fine-tuning]          [feature-engineering]
+ [llm-rag] or [llm-fine-tuning]          [data-feature-engineering]
         |                                       |
- [llm-evaluation]  eval harness          [model-training] -> [model-registry]
+ [llm-evaluation]  eval harness          [ml-training] -> [ml-registry]
         |                                       |
- [llm-deployment]  Bedrock / vLLM        [model-serving]
+ [llm-deployment]  Bedrock / vLLM        [ml-serving]
         |                                       |
  [llm-guardrails]  I/O filtering                |
         |                                       |
  [llm-observability]  traces/cost  <---- joined application layer
                                                 |
-                                   [model-monitoring] both paths
+                                   [ml-monitoring] both paths
 ```
 
 LLM path ordering: llm-rag / llm-fine-tuning → llm-evaluation → llm-deployment →
@@ -240,4 +240,4 @@ assumptions, and the architecture doc / risk register / acceptance-criteria temp
 ## Related skills
 
 **Upstream:** none — lifecycle entry point (business requirements come in here) · **Downstream:** `data-ingestion` (approved architecture, data-source inventory); for LLM projects, `llm-data-preparation`
-**See also:** `ml-cost-optimization` for budget sizing at design time · `ml-security` for compliance constraints up front · `ml-pipeline-orchestration` when the design calls for automated pipelines
+**See also:** `ml-cost-optimization` for budget sizing at design time · `security-ml` for compliance constraints up front · `ml-pipeline-orchestration` when the design calls for automated pipelines

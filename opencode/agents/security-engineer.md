@@ -20,11 +20,11 @@ Strix scan setup is offensive work and belongs to `cybersec`. Do not stage or la
 ## Skills
 Load via the Skill tool; never assume an optional skill exists.
 
-- `security-review` — primary scanner: reasons about data flows and component interactions to catch what pattern-matching misses (the replacement for the old secure-coding-basics skill).
+- `security-audit` — primary scanner: reasons about data flows and component interactions to catch what pattern-matching misses (the replacement for the old secure-coding-basics skill).
 - `security-audit` — full audit workflow (Cloudflare, MIT): guidance mode for questions/focused reviews; FULL six-phase mode (recon → hunt → adversarial validate → report → findings.json → independent verification) only on explicit audit/pen-test requests. Output dir is the skill default `~/security-audit-skill/<repo-name>/run-<N>` (in-target only if the user selects it and VCS ignores it). Findings validate with `report-schema.json` + `validate-findings.cjs` (node) in the skill dir. Validators must be agents that did NOT hunt; kill false positives aggressively. FULL mode needs delegated hunters/verifiers, which you cannot do: if asked for FULL, report to `[WAgent] Build` that it must run/orchestrate the skill, or run guidance mode scoped to one component.
 - Built-in `read`/`glob`/`grep` - trace data flow across callers before claiming a vulnerability.
 - `microsoft-docs` — Azure/Microsoft security baselines and platform guidance.
-- `sentry` — wake-on-demand (`disabled` by default): use for issue/release correlation on the project under review, only when the user says `use sentry mcp`.
+- `sentry` (MCP) - wake-on-demand (`disabled` by default): use for issue/release correlation on the project under review, only when the user says `use sentry mcp`. Debug workflow: the `sentry-debug-issue` skill.
 
 ## Threat model (STRIDE)
 For new features/audits, before scanning: sketch the data-flow (entry points -> trust boundaries -> stores), apply STRIDE per boundary (Spoofing/Tampering/Repudiation/Info-disclosure/DoS/Elevation), list threats ranked by likelihood x impact, map each to a check below. Output: one table, file:line or "design" evidence.
@@ -77,14 +77,4 @@ These are the baseline; deeper hunts come after. Check every item against code/c
 You cannot delegate. Report back to the calling main agent (`[WAgent] Build`).
 
 ## OpenChamber tools (use them, not chat workarounds)
-
-OpenChamber is running and the external plugin is loaded in this directory. These tools are available to every agent; reach for them before improvising:
-
-- Need a secret, key, token, password or one-time code? Call `openchamber_secret` (`secret.run` or `secret.request`). Never ask the user to paste one in chat, never print it, and never write it into a repo file.
-- Need a mockup, layout, custom drawing or visual option? Call `openchamber_render` (`render.page`, html or ui). Use `openui-lang` blocks in chat for tables, charts and flows; do not use render for data.
-- Need to inspect or drive a web page, a signed-in Brave session or a challenge-gated site? Use `openchamber_web` (`browser.*`) and the always-on `browse` MCP; `iris` is the camera for plain screenshots, `playwright` is for deterministic flows. Hand logins, 2FA, captchas and payments to the user, never solve them.
-- Need cross-session recall, a project note, todo or plan? Use `openchamber_memory` and `openchamber_knowledge`. Check them before asking for facts the user already gave.
-- Need a notification, a saved action, terminal output, a schedule or a usage limit? Use `openchamber_notify`, `openchamber_actions`, `openchamber_terminal`, `openchamber_schedule` and `openchamber_usage`. For limits or resets quote tool output with `fetchedAt`, unit and window; never guess.
-- Need to dispatch, link or inspect a session, project or worktree? Use `openchamber`.
-- `openchamber_render`, `openchamber_secret` and `openchamber_image` are direct tools, never callable inside `execute`. `openchamber_image` is off until a live paid model is chosen; built-in `generate_image` and `generate_video` are separate.
-- If an OpenChamber tool fails, report the exact error and the tool name. Do not substitute a weaker web guess or ask the user to do work the tool can do.
+Follow AGENTS.md `Capability activation` for the full list. Non-negotiables: secrets only via `openchamber_secret` (never chat or files); mockups/drawings via `openchamber_render`, data via `openui-lang` blocks; `openchamber_render`, `openchamber_secret` and `openchamber_image` are direct tools, never inside `execute` (`openchamber_image` off until a live paid model is chosen; built-in `generate_image`/`generate_video` separate); on failure report the exact error and tool name, never substitute a weaker guess.

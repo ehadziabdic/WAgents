@@ -30,15 +30,15 @@ Run commands as `npx hyperframes ...` unless project instructions provide a wrap
 ## Mandatory creator-edit cross-references
 
 - Before authoring or diagnosing a zoom, punch-in/punch-out, reframe, camera
-  move, or any keyframe motion, read `/hyperframes-keyframes` first.
-- Before `hyperframes keyframes`, read `/hyperframes-keyframes`; the command
+  move, or any keyframe motion, read `/hyperframes-animation` first.
+- Before `hyperframes keyframes`, read `/hyperframes-animation`; the command
   surfaces animation trajectories and does not diagnose clip cuts.
 - For a cut, trim, splice, reorder, or source timing edit, read
   `/hyperframes-core` and use its clip/timeline contract.
 - For fade-in/fade-out, crossfade, track gain, volume automation, ducking,
   voiceover carve, or FX on placed audio, read `/hyperframes-audio`. Load core
   alongside it when clip placement or picture timing also changes.
-- Use `/media-use` only to source/generate media or preprocess a derived asset.
+- Use `/hyperframes-media` only to source/generate media or preprocess a derived asset.
   Copy creator edit markup from `/hyperframes-core` → `references/creator-editing-recipes.md`.
 
 ```bash
@@ -144,7 +144,7 @@ The following references and owning skills are mandatory command contracts, not 
 | Google Cloud Run deployment and rendering                                                          | `references/cloudrun.md`              |
 | `info`, `upgrade`, `compositions`, `timeline`, `docs`, `benchmark`, telemetry, media preprocessing | `references/upgrade-info-misc.md`     |
 
-For composition variables, also read `/hyperframes-core` → `references/variables-and-media.md`. For `hyperframes add` and `hyperframes catalog`, use `/hyperframes-registry`. Before `hyperframes present`, read `/slideshow`; before `hyperframes keyframes`, read `/hyperframes-keyframes`. For TTS, transcription, captions, or background removal choices, use `/media-use`.
+For composition variables, also read `/hyperframes-core` → `references/variables-and-media.md`. For `hyperframes add` and `hyperframes catalog`, use `/hyperframes-registry`. Before `hyperframes present`, read `/slideshow`; before `hyperframes keyframes`, read `/hyperframes-animation`. For TTS, transcription, captions, or background removal choices, use `/hyperframes-media`.
 
 The specialized commands are deliberately documented by their owning workflows:
 
@@ -156,7 +156,7 @@ npx hyperframes media-treatment --capabilities
 npx hyperframes figma asset KEY:10-20
 ```
 
-`present` serves a navigable deck with presenter and audience synchronization. `beats` is the standalone Studio beat-grid utility defined in `references/beats.md`. `keyframes` surfaces seek-safe animation and motion-path diagnostics. `media-treatment` discovers, applies, and clears deterministic looks on local footage — start with `--capabilities` for the overview and `--capability <name>` for one family; `/media-use` owns which treatment a brief is asking for. `figma` imports over the REST API with the `asset`, `tokens`, and `component` subcommands and needs `FIGMA_TOKEN`; motion and shader import have no REST endpoint and are agent-only, so `/figma` owns those.
+`present` serves a navigable deck with presenter and audience synchronization. `beats` is the standalone Studio beat-grid utility defined in `references/beats.md`. `keyframes` surfaces seek-safe animation and motion-path diagnostics. `media-treatment` discovers, applies, and clears deterministic looks on local footage — start with `--capabilities` for the overview and `--capability <name>` for one family; `/hyperframes-media` owns which treatment a brief is asking for. `figma` imports over the REST API with the `asset`, `tokens`, and `component` subcommands and needs `FIGMA_TOKEN`; motion and shader import have no REST endpoint and are agent-only, so `/figma` owns those.
 
 ## Commands you should not run
 

@@ -489,6 +489,6 @@ Verify metric names against your Airflow version before shipping alerts —
 
 ## Related skills
 
-**Cross-cutting:** automates the whole MLOps chain — `data-ingestion` → `data-validation` → `feature-engineering` → `model-training` → `model-registry` as DAG steps
+**Cross-cutting:** automates the whole MLOps chain — `data-ingestion` → `data-validation` → `data-feature-engineering` → `ml-training` → `ml-registry` as DAG steps
 **Upstream:** `ml-solution-design` (pipeline architecture decision) · **Downstream:** `ml-cicd` (pipeline definitions are themselves versioned and deployed via CI)
 **See also:** `ml-experiment-tracking` for logging from inside pipeline runs

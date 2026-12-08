@@ -149,7 +149,7 @@ Every criterion measurable, with a dataset/window and a number:
   (load test script in repo).
 - **Pipeline SLA**: daily batch scoring completes by 06:00 local, >= 99% of days
   over a 30-day acceptance window.
-- **Monitoring**: drift and data-quality alarms configured (model-monitoring skill);
+- **Monitoring**: drift and data-quality alarms configured (ml-monitoring skill);
   test alert fires end-to-end to the on-call channel.
 - **Reproducibility**: any registered model version can be retrained from config +
   data snapshot to within 1% of the registered metric.
