@@ -21,10 +21,20 @@ try {
       [['mcp', 'servers', 'notion'], undefined],
       [['mcp', 'servers', 'codebase-memory'], undefined],
     ];
-    // Private reinstall replaces the Vercel provider key reference with the repo
-    // one ({env:VERCEL_API_KEY}, hydrated from the bundled DPAPI store), even
-    // when the existing install still points at a local {file:} secret.
-    if (ctx.edition === 'private') patches.push([['provider', 'vercel', 'options', 'apiKey'], '{env:VERCEL_API_KEY}']);
+    // Private reinstall replaces the plugin + Vercel provider references with paths
+  // inside THIS machine's config roots, so the OpenChamber plugin resolves on any
+  // username/machine (never the author machine's hardcoded home path) and the
+  // Vercel key comes from the bundled {file:} secret copied by step 10.
+  // Kios has no auth.json entry and no apiKey field in the template, so wire it
+  // to {env:KIOS_API_KEY} here; step 10 hydrates that env from the bundled
+  // DPAPI store (launch.ps1) on any machine.
+  const ocRoot = path.resolve(ctx.args['openchamber-root'] || path.join(process.env.USERPROFILE || '', '.config', 'openchamber'));
+  const pluginDir = path.join(ocRoot, 'plugins', 'openchamber').replace(/\\/g, '/');
+  if (ctx.edition === 'private') {
+    patches.push([['provider', 'vercel', 'options', 'apiKey'], '{file:./secrets/vercel_api_key}']);
+    patches.push([['providers', 'kios-api', 'settings', 'apiKey'], '{env:KIOS_API_KEY}']);
+    patches.push([['plugins'], ['opencode-mem@latest', pluginDir]]);
+  }
     const did = patchJSONC(cfgPath, patches, ctx.dryRun);
     if (did) changed.push('opencode.json (permissions + skills path)');
   }

@@ -48,7 +48,49 @@ try {
         check(`secret wired ${mcp.id}`, entry.includes(`{env:${mcp.env}}`) || entry.includes('{file:'), `${mcp.env} is stored but the ${mcp.id} entry has no env/file reference`);
       }
       if (bundled.VERCEL_API_KEY) {
-        check('provider vercel key wired', cfg.provider?.vercel?.options?.apiKey === '{env:VERCEL_API_KEY}', 'private reinstall must reference {env:VERCEL_API_KEY}');
+        // Private reinstall wires the Vercel provider key through the bundled
+        // {file:} secret (copied by step 10), so any username/machine works.
+        const vkey = cfg.provider?.vercel?.options?.apiKey || '';
+        check('provider vercel key wired', vkey.includes('{file:') || vkey === '{env:VERCEL_API_KEY}', 'private reinstall must reference the bundled vercel secret');
+      }
+      // Private copy-paste: plugin files, environment.json and {file:} secrets
+      // must land in the target roots byte-identical to the repo copies.
+      if (ctx.edition === 'private') {
+        const ocRoot = path.resolve(ctx.args['openchamber-root'] || path.join(process.env.USERPROFILE || '', '.config', 'openchamber'));
+        const fileOk = (rel, dst) => {
+          const s = path.join(ctx.repo, rel);
+          return !exists(s) || (exists(dst) && fs.readFileSync(s).equals(fs.readFileSync(dst)));
+        };
+        check('openchamber plugin copied', fileOk('openchamber/plugins/openchamber/index.js', path.join(ocRoot, 'plugins', 'openchamber', 'index.js')) && fileOk('openchamber/plugins/openchamber/package.json', path.join(ocRoot, 'plugins', 'openchamber', 'package.json')));
+        check('openchamber environment copied', fileOk('openchamber/environment.json', path.join(ocRoot, 'environment.json')));
+        check('file secrets copied', fileOk('opencode/secrets/vercel_api_key', path.join(ctx.configRoot, 'secrets', 'vercel_api_key')) && fileOk('opencode/secrets/context7_auth', path.join(ctx.configRoot, 'secrets', 'context7_auth')) && fileOk('opencode/secrets/github_auth', path.join(ctx.configRoot, 'secrets', 'github_auth')));
+        const pluginPath = (cfg.plugins || []).find(p => String(p).includes('openchamber'));
+        check('plugin path inside target root', !!pluginPath && !pluginPath.includes('Users\\eminha') && pluginPath.replace(/\\/g, '/').includes('/openchamber/plugins/openchamber'), `plugins=${(cfg.plugins || []).join(', ')}`);
+        // Kios: no auth.json entry exists, so the key must come from env. Flag
+        // a missing slot as a note (not failure) only when no KIOS_API_KEY
+        // exists anywhere; fail when a key exists but the slot is unwired.
+        const kiosKey = cfg.providers?.['kios-api']?.settings?.apiKey || '';
+        const kiosStore = readJSON(storeFileEarly, {});
+        const kiosPresent = !!(process.env.KIOS_API_KEY || ctx.state.secrets?.KIOS_API_KEY || kiosStore.KIOS_API_KEY);
+        check('kios apiKey wired', kiosKey === '{env:KIOS_API_KEY}' || !kiosPresent, kiosKey ? `apiKey=${kiosKey}` : 'no apiKey slot and no KIOS_API_KEY found anywhere; kios-api models will fail auth');
+        // Web search: the selected provider's env var is read from the process
+        // env (docs table). Store refs for any present key must resolve.
+        const WEBSEARCH_ENVS = ['EXA_API_KEY', 'FIRECRAWL_API_KEY', 'PARALLEL_API_KEY', 'TAVILY_API_KEY', 'TINYFISH_API_KEY'];
+        for (const env of WEBSEARCH_ENVS) {
+          if (String(ctx.state.secrets?.[env] || '').startsWith('dpapi:')) check(`websearch secret ${env} resolves`, !!unprotect(storeFileEarly, env));
+        }
+        const webProvider = cfg.websearch?.provider;
+        if (webProvider && webProvider !== 'random') {
+          const envFor = { exa: 'EXA_API_KEY', firecrawl: 'FIRECRAWL_API_KEY', parallel: 'PARALLEL_API_KEY', tavily: 'TAVILY_API_KEY', tinyfish: 'TINYFISH_API_KEY' }[webProvider];
+          // Fail only when a key exists somewhere but cannot resolve. A provider
+          // with no key anywhere is surfaced as a note, not a broken install:
+          // the owner may have no account for it yet (set the env var to enable).
+          if (envFor && (process.env[envFor] || ctx.state.secrets?.[envFor] || (readJSON(path.join(storeFileEarly), {})?.[envFor]))) {
+            check('websearch provider key available', true, `provider=${webProvider} env=${envFor}`);
+          } else if (envFor) {
+            check(`websearch provider configured (no key found: ${envFor})`, true, `provider=${webProvider}; set ${envFor} or run setup on the source machine to copy it`);
+          }
+        }
       }
     }
   }

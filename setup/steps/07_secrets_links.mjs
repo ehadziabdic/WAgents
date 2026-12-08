@@ -29,6 +29,23 @@ try {
     }
     notes.push(`private: loaded ${Object.keys(bundled).length} encrypted env values from bundled private-secrets.json`);
   }
+  // Web search providers read keys from plain env vars (docs: EXA_API_KEY,
+  // FIRECRAWL_API_KEY, PARALLEL_API_KEY, TAVILY_API_KEY, TINYFISH_API_KEY).
+  // On the source machine those live in OpenChamber's environment.json, so copy
+  // any present ones into the bundled repo store (fill-missing only, values
+  // never printed), then hydrate them like every other stored secret.
+  const WEBSEARCH_ENVS = ['EXA_API_KEY', 'FIRECRAWL_API_KEY', 'PARALLEL_API_KEY', 'TAVILY_API_KEY', 'TINYFISH_API_KEY', 'KIOS_API_KEY'];
+  if (ctx.edition === 'private') {
+    const ocEnvPath = path.join(process.env.USERPROFILE || '', '.config', 'openchamber', 'environment.json');
+    const ocVars = exists(ocEnvPath) ? (readJSON(ocEnvPath, {})?.user?.variables || {}) : {};
+    const picked = WEBSEARCH_ENVS.filter(k => ocVars[k] && !secrets[k]);
+    for (const k of picked) {
+      rememberSecret(String(ocVars[k]));
+      const ref = ctx.dryRun ? `dpapi:${k}` : protect(String(ocVars[k]), storeFile, k);
+      if (ref) secrets[k] = ref;
+    }
+    if (picked.length) notes.push(`private: stored web-search keys [${picked.join(', ')}] from OpenChamber environment.json`);
+  }
   // Private only: recover MISSING credentials from the target config being
   // installed over. Bundled repo values (above, and step 10) always win and are
   // never overwritten by this scan or by {file:} restores below.
@@ -40,10 +57,11 @@ try {
       ['CONTEXT7_TOKEN', /ctx7sk-[A-Za-z0-9\-]{8,}/],
       ['GITHUB_TOKEN', /(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/],
       ['TAVILY_API_KEY', /tvly-[A-Za-z0-9\-]{8,}/],
+      ['EXA_API_KEY', /(?:ex_[A-Za-z0-9\-]{16,}|EXA_API_KEY=)([A-Za-z0-9_\-]{16,})/],
       ['HF_TOKEN', /hf_[A-Za-z0-9]{20,}/],
       ['MEM0_API_KEY', /(?:Bearer\s+|MEM0_API_KEY=)([A-Za-z0-9][A-Za-z0-9_\-\.]{15,})/],
     ];
-    const assignments = /\b(TAVILY_API_KEY|CONTEXT7_TOKEN|MEM0_API_KEY|HF_TOKEN|GITHUB_TOKEN)=([^\s"']{8,})/g;
+    const assignments = /\b(EXA_API_KEY|FIRECRAWL_API_KEY|PARALLEL_API_KEY|TAVILY_API_KEY|TINYFISH_API_KEY|KIOS_API_KEY|CONTEXT7_TOKEN|MEM0_API_KEY|HF_TOKEN|GITHUB_TOKEN)=([^\s"']{8,})/g;
     const usable = (v) => !!v && !v.startsWith('{') && !/PUT[-_ ]?YOUR|REPLACE_ME|CHANGE-ME|YOUR_[A-Z_]+/i.test(v) && !v.includes('/') && !/^https?:/i.test(v);
     const walk = (o) => {
       if (typeof o === 'string') {
