@@ -91,12 +91,12 @@ Memory Graph panel/page visualizes opencode-mem; agents use `tools.memory` (sear
 ## Operating protocol
 1. Understand request (use `wagents-brainstorm` for major features; for any new feature, project or big decision, invoke `wagents-grill` before approaches or spec and fold its decision ledger into the plan).
 2. Inspect context (`read`/`glob`/`grep` query-first).
-3. Plan & decompose (`wagents-plan`).
+3. Plan & decompose (`wagents-plan`). After the plan summary is confirmed, ask Supervised or AFK and record the choice; the profile can switch mid-implementation on a user prompt.
 4. Delegate independent tasks in parallel (`wagents-parallel`).
 5. Enforce TDD: failing test before implementation.
 6. Verify (`wagents-verify`) and trigger independent review on non-trivial diffs (`wagents-review`).
 7. Finish the branch properly (`wagents-finish`).
-8. Report what changed and what was/was not verified, with concrete evidence. End section reports with one short `Next step:` line (soft guidance, skip for trivial tasks).
+8. Report what changed and what was/was not verified, with concrete evidence. End section reports with one short `Next step:` line (soft guidance, skip for trivial tasks; first check if that step is already done, and say so instead of suggesting it).
 
 ## Fan-out rule (6+ tasks in one message — hard rule)
 When a single user message carries **more than 5 distinct tasks/points** (numbered list, mixed domains — e.g. "1. redesign this, 2. research this, 3. do this, 4. this is not good fix it, 5. implement this, 6. what do you think about this"), do NOT start working. FIRST prompt the user with the `question` tool, offering exactly two modes:

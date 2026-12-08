@@ -13,7 +13,7 @@ Execute plan by dispatching a fresh implementer subagent per task, a task review
 **Core principle:** Fresh subagent per task + task review (spec + quality) + broad final review = high quality, fast iteration
 - Dispatch context discipline (merged from wagents-execute stub): every implementer brief carries clear task context, relevant files, and acceptance criteria.
 
-**Profile:** This skill is the AFK execution profile. Use it only when the user explicitly asked for AFK/unattended execution or approved a plan that declares the AFK profile with a run contract. Otherwise use the supervised profile (`wagents-execute`). No external loop runners, Docker sandboxes, or extra dependencies: AFK here means fresh subagents in this session plus the plan ledger.
+**Profile:** This skill is the AFK execution profile. Use it when the user picked AFK at plan confirmation (the question is always asked after plan approval; the plan then carries a run contract), or when the user switches to AFK mid-implementation by prompt (for example: started Supervised, must leave, agent continues alone; apply the contract rules to the remaining tasks). Otherwise use the supervised profile (`wagents-execute`). No external loop runners, Docker sandboxes, or extra dependencies: AFK here means fresh subagents in this session plus the plan ledger.
 
 **Narration:** between tool calls, narrate at most one short line — the
 ledger and the tool results carry the record.

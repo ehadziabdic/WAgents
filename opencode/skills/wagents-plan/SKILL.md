@@ -163,7 +163,7 @@ Map each task to the optimal specialist in its task brief: `frontend-designer` f
 
 ## Execution Handoff
 
-After saving the plan, offer execution choice. Defaults are soft: scale ceremony by task class, skip this choice for trivial tasks.
+After saving the plan and the user confirms the summary, always ask the execution profile (one short question). Scale ceremony by task class; skip only for trivial tasks.
 **Plan summary for approval:** 3-5 lines: goal, tasks and dependencies, frozen seams, main risks. The user approves the summary, not the whole document.
 Drafting the plan itself may be delegated AFK to a subagent (`documentation-specialist` or `architecture-reviewer`); approval of the summary never is.
 
@@ -171,11 +171,11 @@ Drafting the plan itself may be delegated AFK to a subagent (`documentation-spec
 
 **1. Supervised (default)** - execute in this session with `wagents-execute`, stop-and-ask on ambiguity, checkpoints for review
 
-**2. AFK (`wagents-delegate`)** - only if you explicitly want unattended execution: fresh implementer per task, controller rulings instead of stalls, frozen test seams
+**2. AFK (`wagents-delegate`)** - unattended execution from the confirmed plan: fresh implementer per task, controller rulings instead of stalls, frozen test seams
 
 **Which profile?"**
 
-**If AFK chosen:** the plan must carry an AFK run contract before dispatch (add it under Global Constraints): scope, task cap (default 25), frozen seams/tests, evidence paths, human gates for irreversible actions, rollback/kill line. No AFK without the contract.
+**If AFK chosen:** the plan must carry an AFK run contract before dispatch (add it under Global Constraints): scope, task cap (default 25), frozen seams/tests, evidence paths, human gates for irreversible actions, rollback/kill line. No AFK without the contract. The profile can also switch mid-implementation on a user prompt (Supervised to AFK when the user must leave, AFK back to Supervised when the user returns); a switch applies to remaining tasks only.
 
 **If Supervised chosen:**
 - **REQUIRED SUB-SKILL:** Use `wagents-execute`

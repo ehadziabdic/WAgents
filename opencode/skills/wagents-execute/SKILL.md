@@ -10,11 +10,11 @@ opencode/autoinvoke: false
 
 Load plan, review critically, execute all tasks, report when complete.
 
-**Profile:** This skill is the supervised execution profile (stop-and-ask). The AFK counterpart is `wagents-delegate` (rulings-not-stalls), used only on explicit opt-in. If the plan declares AFK, use `wagents-delegate` instead.
+**Profile:** This skill is the supervised execution profile (stop-and-ask). The profile is picked by asking the user after plan confirmation (Supervised is the suggested default). If the user picks AFK, use `wagents-delegate` instead. Mid-implementation switch: if the user prompts to switch (for example they must leave and say to go AFK), continue the remaining frontier under `wagents-delegate` rules from that point; if the user returns and wants supervision again, resume this profile. Finished tasks stay as done.
 
 **Announce at start:** "I'm using the wagents-execute skill to implement this plan."
 
-**Note:** Tell your human partner that Think works much better with access to subagents (Claude Code, Codex CLI, Codex App, Copilot CLI, and Gemini CLI all qualify; see the per-platform tool refs in `../wagents-start/references/`). If subagents are available, use `wagents-delegate` instead of this skill only when the user opted into AFK.
+**Note:** Tell your human partner that Think works much better with access to subagents (Claude Code, Codex CLI, Codex App, Copilot CLI, and Gemini CLI all qualify; see the per-platform tool refs in `../wagents-start/references/`). If subagents are available, use `wagents-delegate` instead of this skill when the user picked AFK at plan confirmation or switched to AFK mid-implementation.
 
 ## The Process
 
