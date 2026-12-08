@@ -21,7 +21,7 @@ try {
   });
   const skillFilter = (entry) => {
     const name = entry.name;
-    if (excluded(name) || name.includes('brag') && entry.isDirectory()) return false;
+    if (excluded(name)) return false;
     const item = ctx.manifest.skills.find(s => s.id === name) || { id: name, editions: ['public', 'private'] };
     return allowed(ctx, item);
   };

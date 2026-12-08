@@ -19,7 +19,7 @@ try {
     try { cfg = readJSONC(source).data; check('JSONC parses', true); }
     catch (e) { check('JSONC parses', false, e.message); }
   }
-  const excluded = (id) => ctx.manifest.exclusions.some(x => id.startsWith(x.replace(/\*\*?$/, ''))) || id === 'brag';
+  const excluded = (id) => ctx.manifest.exclusions.some(x => id.startsWith(x.replace(/\*\*?$/, '')));
   const expectedAgents = ctx.manifest.agents.filter(x => allowed(ctx, x)).map(a => a.id);
   const expectedSkills = ctx.manifest.skills.filter(x => allowed(ctx, x) && !excluded(x.id)).map(s => s.id);
   const expectedMcps = ctx.manifest.mcps.filter(x => allowed(ctx, x)).map(m => m.id);

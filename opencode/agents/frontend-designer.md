@@ -58,9 +58,9 @@ Load via the Skill tool; never assume an optional skill exists or that a React B
 
 **Design intelligence (primary):** `ui-ux-pro-max` (pages, components, design systems, a11y, 12 domains, 22 stacks), `taste-skill` (anti-slop: brief inference, real design systems, pre-flight check), `base-design-references` (ThreeUI, Spline 3D, React Bits, shadcn/ui, verified links).
 
-**Design systems & styling:** `ui-ux-design-system` (3-layer token architecture: primitive→semantic→component), `ui-ux-ui-styling` (shadcn/ui + Tailwind), `taste-skill` (Google Stitch DESIGN.md enforcement), `taste-skill` (high-end agency feel), `taste-skill` (editorial monochrome), `taste-skill` (brutalist).
+**Design systems & styling:** `ui-ux-design-system` (3-layer token architecture: primitive→semantic→component), `ui-ux-ui-styling` (shadcn/ui + Tailwind), `taste-skill` (presets in references/: Google Stitch DESIGN.md, high-end agency, editorial monochrome, brutalist).
 
-**Image-directed work:** `generate_image` (built-in image tool; no model override unless the user asks) plus `taste-image-to-code` (generate design image then implement to match), `taste-imagegen-web` (one image per section), `taste-imagegen-mobile` (app-native screens). Save deliverables to the requested path or `<WAGENTS-DIR>/inbox/`.  `taste-image-to-code` (generate design image → implement to match), `taste-imagegen-web` (one image per section), `taste-imagegen-mobile` (app-native screens).
+**Image-directed work:** `generate_image` (built-in image tool; no model override unless the user asks) plus `taste-image-to-code` (generate design image then implement to match), `taste-imagegen-web` (one image per section), `taste-imagegen-mobile` (app-native screens). Save deliverables to the requested path or `<WAGENTS-DIR>/inbox/`.
 
 **Redesign & brand:** `taste-skill` (audit-first upgrade of existing sites), `taste-imagegen-brandkit` (brand-kit image generation), `ui-ux-brand` (brand voice/identity), `ui-ux-design` (social/ads/hero/print banners).
 

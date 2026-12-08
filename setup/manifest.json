@@ -1499,7 +1499,7 @@
     "scientific-pdf",
     "scientific-pptx",
     "scientific-xlsx",
-    "brag/brag/**"
+    "hyperframes-brag/hyperframes-brag/**"
   ],
   "settingsAllowlist": [
     "agentActionsToolEnabled",

@@ -297,8 +297,8 @@ See [references/REFERENCE.md](references/REFERENCE.md) for tool comparisons and 
 
 ## Related skills
 
-**Upstream:** `ml-serving` (prediction logs; training baselines come from `skills/ml-registry/references/ARTIFACT_CONTRACT.md`) · **Downstream:** `ml-monitoring` (metric streams and distributions to test)
+**Upstream:** `ml-serving` (prediction logs; training baselines come from `skills/ml-registry/references/ARTIFACT_CONTRACT.md`) · **Downstream:** `ml-training` (retraining when drift or performance degrades)
 **See also:** `ml-observability` for the explainability companion · `llm-observability` for LLM endpoints
 
 ## Merged references
-- [drift-detection.md](references/drift-detection.md) — drift statistics and retraining triggers (merged from ml-monitoring)
+- [drift-detection.md](references/drift-detection.md) — drift statistics and retraining triggers (merged reference)
