@@ -10,7 +10,6 @@ import fs from 'node:fs';
 const ctx = context('secrets_links');
 try {
   const storeFile = path.join(path.dirname(ctx.statePath), 'secrets.json');
-  const liveCfg = path.join(process.env.USERPROFILE || '', '.config', 'opencode', 'opencode.json');
   const secrets = { ...(ctx.state.secrets || {}) };
   const notes = [];
   const bundledSecrets = path.join(ctx.repo, 'setup', 'private-secrets.json');
@@ -22,30 +21,51 @@ try {
     if (!ctx.dryRun) {
       const dest = exists(storeFile) ? readJSON(storeFile, {}) : {};
       for (const [env, entry] of Object.entries(bundled)) {
-        if (entry && entry.scope === 'dpapi-current-user' && entry.value && !dest[env]) dest[env] = entry;
+        // Repo-bundled values are the source of truth: on a reinstall they replace
+        // whatever value is already stored for that env.
+        if (entry && entry.scope === 'dpapi-current-user' && entry.value) dest[env] = entry;
       }
       writeJSONAtomic(storeFile, dest);
     }
     notes.push(`private: loaded ${Object.keys(bundled).length} encrypted env values from bundled private-secrets.json`);
   }
-  if (ctx.edition === 'private' && exists(liveCfg)) {
-    const { data } = readJSONC(liveCfg);
-    const found = [];
+  // Private only: recover MISSING credentials from the target config being
+  // installed over. Bundled repo values (above, and step 10) always win and are
+  // never overwritten by this scan or by {file:} restores below.
+  const targetCfg = path.join(ctx.configRoot, 'opencode.json');
+  if (ctx.edition === 'private' && exists(targetCfg)) {
+    const { data } = readJSONC(targetCfg);
+    const found = new Map();
+    const perKey = [
+      ['CONTEXT7_TOKEN', /ctx7sk-[A-Za-z0-9\-]{8,}/],
+      ['GITHUB_TOKEN', /(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/],
+      ['TAVILY_API_KEY', /tvly-[A-Za-z0-9\-]{8,}/],
+      ['HF_TOKEN', /hf_[A-Za-z0-9]{20,}/],
+      ['MEM0_API_KEY', /(?:Bearer\s+|MEM0_API_KEY=)([A-Za-z0-9][A-Za-z0-9_\-\.]{15,})/],
+    ];
+    const assignments = /\b(TAVILY_API_KEY|CONTEXT7_TOKEN|MEM0_API_KEY|HF_TOKEN|GITHUB_TOKEN)=([^\s"']{8,})/g;
+    const usable = (v) => !!v && !v.startsWith('{') && !/PUT[-_ ]?YOUR|REPLACE_ME|CHANGE-ME|YOUR_[A-Z_]+/i.test(v) && !v.includes('/') && !/^https?:/i.test(v);
     const walk = (o) => {
       if (typeof o === 'string') {
-        for (const key of ['TAVILY_API_KEY', 'CONTEXT7_TOKEN', 'MEM0_API_KEY', 'HF_TOKEN', 'GITHUB_TOKEN']) {
-          const m = o.match(new RegExp(`(?:Bearer\\s+)?(${key}=)?([A-Za-z0-9_\\-]{16,})`));
-          if (m && m[2] && !m[2].startsWith('PUT-YOUR')) found.push({ key, value: m[2] });
+        for (const [key, re] of perKey) {
+          if (found.has(key) || secrets[key]) continue;
+          const m = o.match(re);
+          const v = m && (m[1] || m[0]);
+          if (usable(v)) found.set(key, v);
+        }
+        for (const m of o.matchAll(assignments)) {
+          const [, key, v] = m;
+          if (!found.has(key) && !secrets[key] && usable(v)) found.set(key, v);
         }
       } else if (o && typeof o === 'object') Object.values(o).forEach(walk);
     };
     walk(data);
-    for (const f of found.slice(0, 8)) {
-      rememberSecret(f.value);
-      const ref = ctx.dryRun ? `dpapi:${f.key}` : protect(f.value, storeFile, f.key);
-      if (ref) secrets[f.key] = ref;
+    for (const [key, value] of found) {
+      rememberSecret(value);
+      const ref = ctx.dryRun ? `dpapi:${key}` : protect(value, storeFile, key);
+      if (ref) secrets[key] = ref;
     }
-    notes.push(`private: detected ${found.length} existing credential-like values by read-only config scan (never printed)`);
+    notes.push(`private: recovered ${found.size} missing credential(s) from existing config; bundled values kept`);
     const fileRefs = [];
     const walkFiles = (o) => {
       if (typeof o === 'string') {
@@ -59,14 +79,14 @@ try {
       const name = path.basename(rel).replace(/\.[^.]+$/, '');
       const env = fileMap[name];
       if (!env || secrets[env]) continue;
-      const p = path.resolve(path.dirname(liveCfg), rel.replace(/^\.\//, ''));
+      const p = path.resolve(path.dirname(targetCfg), rel.replace(/^\.\//, ''));
       if (!exists(p)) continue;
       let value = fs.readFileSync(p, 'utf8').trim();
       if (name.endsWith('_auth') && /^Bearer\s+/i.test(value)) value = value.replace(/^Bearer\s+/i, '');
       rememberSecret(value);
       const ref = ctx.dryRun ? `dpapi:${env}` : protect(value, storeFile, env);
       if (ref) secrets[env] = ref;
-      notes.push(`private: restored ${env} from live {file:} secret`);
+      notes.push(`private: restored ${env} from existing {file:} secret (bundled values kept)`);
     }
   }
   const linksPath = path.join(ctx.configRoot, 'personal-links.json');

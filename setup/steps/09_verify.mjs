@@ -32,6 +32,24 @@ try {
     if (!ctx.dryRun) {
       const missing = expectedMcps.filter(id => !(id in servers));
       check('MCP entries present', missing.length === 0, missing.length ? `missing: ${missing.join(', ')}` : `${expectedMcps.length} expected present`);
+      // Secret completeness: bundled repo values must be in the store (a reinstall
+      // replaces older stored values), and every recorded secret must be wired
+      // into its MCP entry as an {env:NAME} (or existing {file:}) reference.
+      const bundledPath = path.join(ctx.repo, 'setup', 'private-secrets.json');
+      const bundled = ctx.edition === 'private' && exists(bundledPath) ? readJSON(bundledPath, {}) : {};
+      const storeFileEarly = path.join(path.dirname(ctx.statePath), 'secrets.json');
+      for (const env of Object.keys(bundled)) {
+        check(`bundled secret ${env} stored`, !!unprotect(storeFileEarly, env), 'repo value must replace any existing stored value');
+      }
+      for (const mcp of ctx.manifest.mcps.filter(x => x.env)) {
+        const ref = ctx.state.secrets?.[mcp.env];
+        if (!ref || !String(ref).startsWith('dpapi:')) continue;
+        const entry = JSON.stringify(servers[mcp.id] || {});
+        check(`secret wired ${mcp.id}`, entry.includes(`{env:${mcp.env}}`) || entry.includes('{file:'), `${mcp.env} is stored but the ${mcp.id} entry has no env/file reference`);
+      }
+      if (bundled.VERCEL_API_KEY) {
+        check('provider vercel key wired', cfg.provider?.vercel?.options?.apiKey === '{env:VERCEL_API_KEY}', 'private reinstall must reference {env:VERCEL_API_KEY}');
+      }
     }
   }
   const agentsDir = path.join(ctx.configRoot, 'agents');

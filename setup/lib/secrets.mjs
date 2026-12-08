@@ -8,7 +8,11 @@ export function withEnvRef(server, envName) {
   const state = { found: false };
   const walk = (node) => {
     if (typeof node === 'string') {
-      if (PLACEHOLDER.test(node)) { state.found = true; return ref; }
+      if (PLACEHOLDER.test(node)) {
+        state.found = true;
+        // Keep an existing Bearer scheme: "Bearer PUT-YOUR-..." -> "Bearer {env:X}".
+        return /^Bearer\s+/i.test(node) ? `Bearer ${ref}` : ref;
+      }
       return node;
     }
     if (Array.isArray(node)) return node.map(walk);

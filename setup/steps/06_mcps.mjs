@@ -9,8 +9,9 @@ import { withEnvRef } from '../lib/secrets.mjs';
 const ctx = context('mcps');
 try {
   const cfgPath = path.join(ctx.configRoot, 'opencode.json');
-  const sourcePath = exists(cfgPath) ? cfgPath : path.join(ctx.repo, 'opencode', 'opencode.json');
-  readJSONC(sourcePath);
+  const repoCfgPath = path.join(ctx.repo, 'opencode', 'opencode.json');
+  const repoServers = exists(repoCfgPath) ? (readJSONC(repoCfgPath).data?.mcp?.servers || {}) : {};
+  const isPrivate = ctx.edition === 'private';
   const defaults = ctx.manifest.mcps.filter(m => m.enabledByDefault).map(m => m.id);
   const picked = await askCheckbox('mcp.pick', {
     message: 'Which MCP servers should be installed?',
@@ -45,7 +46,11 @@ try {
       }
     }
     if (mode === 'later') deferred.push({ id, reason: needsKey ? 'credential' : 'oauth', auth: m.auth });
-    let server = { ...m.template, disabled: mode === 'later' };
+    // Private edition rewrites entries from the private repo config (not from the
+    // existing install), so a reinstall over WAgents replaces old entries and
+    // keys with the repo ones. Public uses the manifest template as before.
+    const template = isPrivate ? (repoServers[id] || m.template) : m.template;
+    let server = { ...template, disabled: mode === 'later' };
     if (secretRefs[envName] || ctx.state.secrets?.[envName]) server = withEnvRef(server, envName);
     if (!ctx.dryRun) patchJSONC(cfgPath, [[['mcp', 'servers', id], server]]);
     changed.push(`${id}:${mode}`);

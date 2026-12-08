@@ -21,6 +21,10 @@ try {
       [['mcp', 'servers', 'notion'], undefined],
       [['mcp', 'servers', 'codebase-memory'], undefined],
     ];
+    // Private reinstall replaces the Vercel provider key reference with the repo
+    // one ({env:VERCEL_API_KEY}, hydrated from the bundled DPAPI store), even
+    // when the existing install still points at a local {file:} secret.
+    if (ctx.edition === 'private') patches.push([['provider', 'vercel', 'options', 'apiKey'], '{env:VERCEL_API_KEY}']);
     const did = patchJSONC(cfgPath, patches, ctx.dryRun);
     if (did) changed.push('opencode.json (permissions + skills path)');
   }
