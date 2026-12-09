@@ -47,7 +47,7 @@
   "plugins": [
     "opencode-mem@latest"
   ],
-  "warming": true,
+  "warming": false,
   "websearch": {
     "provider": "exa"
   },
@@ -293,5 +293,9 @@
         "disabled": true
       }
     }
+  },
+  "tool_output": {
+    "max_lines": 1000,
+    "max_bytes": 25600
   }
 }

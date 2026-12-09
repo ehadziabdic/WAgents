@@ -14,9 +14,11 @@ Mechanism (merged from wagents-review stub): invoke the `code-reviewer` agent wi
 ## When to Request Review
 
 **Mandatory:**
-- After each task in AFK (`wagents-delegate`) runs
-- After completing major feature
-- Before merge to main
+- Before merge to main when the diff is high-risk: auth or security-sensitive code, data-loss or migration risk, secrets handling, or more than ~10 files changed
+
+**Sampled (deterministic gates pass first, then LLM review on a sample):**
+- AFK (`wagents-delegate`) task runs: review a sample of completed tasks, not every task
+- Major features with routine risk profile: sample-based review plus full deterministic gates (tests, typecheck, lint, build)
 
 **Optional but valuable:**
 - When stuck (fresh perspective)

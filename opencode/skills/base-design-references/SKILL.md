@@ -1,6 +1,6 @@
 ---
 name: base-design-references
-description: Curated design references and component ecosystems for high-end web applications. Includes direct guidance and verified links for ThreeUI, Spline 3D, React Bits components, shadcn/ui, and modern styling libraries.
+description: Curated design references for high-end web apps: ThreeUI, Spline 3D, React Bits, shadcn/ui, styling libraries.
 license: MIT
 ---
 

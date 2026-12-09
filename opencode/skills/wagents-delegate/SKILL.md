@@ -55,7 +55,7 @@ digraph when_to_use {
 **vs. Executing Plans (parallel session):**
 - Same session (no context switch)
 - Fresh subagent per task (no context pollution)
-- Review after each task (spec compliance + code quality), broad review at the end
+- Sampled task review (spec compliance + code quality; deterministic gates first, LLM review on high-risk or sampled tasks per wagents-review), broad review at the end
 - Faster iteration (no human-in-loop between tasks)
 
 ## The Process
@@ -314,11 +314,12 @@ rush it into implementation.
 
 ### 3. Review the task
 
-Per-task reviews are task-scoped gates. The broad review happens once, at the
-final whole-branch review. Never skip the task review, and never accept a
-report missing either verdict — spec compliance AND task quality are both
-required. Implementer self-review never replaces the task review; both are
-needed.
+Per-task reviews are sampled gates (deterministic gates run on every task;
+LLM review on high-risk tasks and a sample of routine tasks, per
+wagents-review). A triggered or sampled review must never be skipped, and a
+reviewed task missing either verdict (spec compliance AND task quality) is
+not accepted. The broad review happens once, at the final whole-branch
+review. Implementer self-review never replaces a triggered task review.
 
 - Hand the reviewer its diff as a file: run this skill's
   `scripts/review-package PLAN_FILE BASE HEAD` and pass the reviewer the file path

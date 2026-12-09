@@ -35,7 +35,7 @@ code they govern. Project instructions extend, and override, the global wagents 
 
 ## User global rules
 
-- Feature workflow (global): research first (how others did it, real sources/images, options), write a PLAN, review and tailor it, then implement. Never skip research or the plan. For new features, projects or big decisions, invoke `wagents-grill` with `wagents-brainstorm` after research and fold its ledger into the plan. Spine: parallel current-state + research subagents, gap list, separate backend/frontend plans where relevant, independent plan validation, implementation from the validated plan, QA for function and design, verify and push.
+- Feature workflow (global): research first (how others did it, real sources/images, options), write a PLAN, review and tailor it, then implement. Never skip research or the plan. For new features, projects or big decisions, invoke `wagents-grill` with `wagents-brainstorm` after research and fold its ledger into the plan. Spine: single-agent default (current-state + research inline by the main agent; subagents only for context-boundary extraction, breadth facets, or black-box verification), gap list, separate backend/frontend plans where relevant, independent plan validation, implementation from the validated plan, QA for function and design, verify and push.
 - Execution profiles (soft defaults, scale by task class; never a rigid gate): **Supervised** (`wagents-execute`, stop-and-ask on ambiguity) is the suggested default. **AFK** (`wagents-delegate`, rulings-not-stalls) runs unattended from a confirmed plan. After the plan summary is confirmed, always ask the user: implement Supervised or AFK? Record the picked profile in the plan; AFK needs the run contract below before dispatch. The profile can switch mid-implementation on a user prompt either way (start Supervised, user must leave and says so: switch remaining work to AFK; user returns: can switch back to Supervised). A switch applies from that point on; finished work stays as is. Planning and grill decisions always stay human. An AFK plan carries a run contract: scope, task cap (default 25), frozen test seams, evidence paths, human gates for irreversible actions. A wrong test or spec in AFK gets flagged and parked, never weakened to pass. After each workflow section report, end with one short `Next step:` line (soft guidance, skip for trivial tasks). Before writing it, check whether that step is already done (git log/status, file state, test output); if done, say so instead of suggesting it as next. After finish, `wagents-retro` proposes environment fixes: project-env (`.wagents/AGENTS.md`) by default, global only on your per-item decision.
 - Stage map (soft defaults, scale by class): Research AFK (idea-driven subagents) -> Grill HITL (user decides) -> Spec HITL (alignment vs idea, prep for plan) -> Plan (drafting may run AFK, summary approved HITL) -> Execute (profile asked at Plan approval, switchable mid-flight on user prompt) -> Verify AFK (specialist audits + AutoQA) -> QA HITL loop back to Plan until passed -> Finish (AFK structuring/deep modules, HITL git decision) -> Retro optional HITL.
 
@@ -93,14 +93,14 @@ OpenChamber tools (all 12; need OpenChamber + external plugin; use before workar
 
 | Lane | MCPs | Hidden skills to invoke by ID |
 |---|---|---|
-| Design and frontend | always-on `browse`; wake-on-demand `vgpu`; local `playwright`, `iris`, `excalidraw`; explicit `21st`, `figma` | `taste-skill`, `taste-imagegen-*`, `output-completeness`, `ui-ux-*`, `web-design-guidelines`, `ui-ux-dashboard-design`, `hyperframes-creative`, `ui-ux-design`, `drawio`, `react-best-practices`, `vgpu`, `vgpu-agent-flow`, `visual-explainer` |
-| Documents and office | wake-on-demand `wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft` (ArtCraft office, local); explicit `markitdown`, `canva` | `docx`, `xlsx`, `pptx`, `pdf`, `doc-coauthoring`, `documentation-writer` |
-| Research and web | always-on `browse`; local `scrapling`, `playwright`; explicit `figma` | `microsoft-docs`, `scrapling`, `figma`, `sentry-debug-issue`, `gh-fix-ci` |
-| Security | always-on `browse`; local `scrapling`; wake-only `strix` (cybersec only) | `security-audit`, `security-ml`, `strix-pentest-setup` |
-| ML and data | explicit `huggingface` | `llm-*`, `ml-*`, `data-*`, `llm-post-training`, `ml-trackio`, `data-duckdb-query`, `python-testing` |
-| Ops and deploy | wake-only `vercel` | `devops-*`, `vercel-deploy`, `vercel-optimize` |
-| Media | none | `hyperframes-brag`, `hyperframes-media`, `hyperframes-*` |
-| Architecture and review | none | `base-architecture-blueprint` is visible; `security-audit` on demand |
+| Design and frontend | always-on `browse`; wake-on-demand `vgpu`; local `playwright`, `iris`, `excalidraw`; explicit `21st`, `figma` | see `skills-catalog.md` (Design taste + UI/UX groups) |
+| Documents and office | wake-on-demand `wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft` (ArtCraft office, local); explicit `markitdown`, `canva` | `docx`, `xlsx`, `pptx`, `pdf` visible; rest in `skills-catalog.md` |
+| Research and web | always-on `browse`; local `scrapling`, `playwright`; explicit `figma` | see `skills-catalog.md` (Web and research group) |
+| Security | always-on `browse`; local `scrapling`; wake-only `strix` (cybersec only) | `security-audit`, `security-ml`, `strix-pentest-setup` (hidden, by ID) |
+| ML and data | explicit `huggingface` | see `skills-catalog.md` (ML and data group) |
+| Ops and deploy | wake-only `vercel` | see `skills-catalog.md` (Ops and deploy group) |
+| Media | none | see `skills-catalog.md` (Media group) |
+| Architecture and review | none | `base-architecture-blueprint` visible; `security-audit` on demand |
 
 Rules:
 - One task, one lane. Do not wake unrelated servers or load unrelated skills.
@@ -125,12 +125,10 @@ Rules:
 
 ## Toolbox notes
 
-- Source code: built-in `read`/`glob`/`grep` plus shell ripgrep. `mem0` + OpenChamber memory plugin cover cross-session memory; `codebase-memory` MCP was removed 2026-11-29.
-- `browse` (0.0.16, Anomaly): real Brave with user logins/extensions, background tab groups, handoffs for login/2FA/captcha/payment (never solve them), per-session domain allowlists, redacted HAR/MP4. Signed-in tasks only.
-- `scrapling`: `make_request` first, escalate to `fetch`/`stealthy_fetch` for JS or protected pages; narrow with `css_selector`.
-- `playwright`: deterministic browser flows against fresh contexts; never use it just for a screenshot.
-- `iris`: Brave-driven screenshots; the camera for plain page capture.
-- Diagrams: `mermaid-chart` for workflow/flow/sequence graphs; `excalidraw` for every other diagram; `drawio` skill for file-based .drawio deliverables. Never mix.
-- Antigravity CLI and VS Code extension are signed in and load the WAgents mirror at `~/.gemini/config/` (AGENTS.md, skills, agents, rules). The OpenCode `opencode-agy` plugin is removed; Antigravity is driven directly, with Gemini 4 Hydrogen as the available tier on Plus.
+Short pointer index (full detail lives in the lane guides and skills named):
+- Source: `read`/`glob`/`grep` + shell ripgrep. Memory: `mem0` + OpenChamber memory plugin.
+- Browser: `browse` signed-in Brave only; `playwright` deterministic flows, never for screenshots; `iris` screenshots.
+- Scraping: `scrapling` `make_request` first, escalate `fetch`/`stealthy_fetch`, narrow with `css_selector`.
+- Diagrams: `mermaid-chart` workflow/flow/sequence; `excalidraw` all other; `drawio` skill for .drawio files. Never mix.
+- Antigravity and VS Code load the WAgents mirror at `~/.gemini/config/`; Gemini 4 Hydrogen is the available tier on Plus.
 - Memory Graph UI visualizes opencode-mem; agents use `tools.memory` (search/list/profile) and `mem0`. Limits: `tools.openchamber_usage` when exposed (quote `fetchedAt`, unit, window, reset); else ask user to read Settings > Usage; never guess limits/resets/trends. App series: wake `vercel` observability (`get_observability_schema` first) or `data-duckdb-query`; recurring checks via automation tools, never sleep loops.
-- `Hex` dictation (optional, manual install), `opencode-mem` plugin + `mem0` + Memory Graph UI (cross-session memory), pinned PC commands (above), `scripts/tg-send.ps1` (Telegram rule above).

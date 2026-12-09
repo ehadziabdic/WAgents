@@ -20,6 +20,15 @@ try {
       [['skills'], [path.join(ctx.configRoot, 'skills').replace(/\\/g, '/')]],
       [['mcp', 'servers', 'notion'], undefined],
       [['mcp', 'servers', 'codebase-memory'], undefined],
+      // Token optimization (live-first plan 2026-12-09): converge existing installs
+      // to the template values for warming and tool output caps. No model is
+      // pinned anywhere: free models rotate constantly, so title/compaction/
+      // summary and every agent keep inheriting the session model (same model
+      // for everyone). tool_output caps truncate display only; full output is
+      // saved to a managed file by OpenCode.
+      [['warming'], false],
+      [['tool_output', 'max_lines'], 1000],
+      [['tool_output', 'max_bytes'], 25600],
     ];
     // Private reinstall replaces the plugin + Vercel provider references with paths
   // inside THIS machine's config roots, so the OpenChamber plugin resolves on any

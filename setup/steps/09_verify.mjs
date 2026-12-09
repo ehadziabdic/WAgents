@@ -66,6 +66,14 @@ try {
         check('file secrets copied', fileOk('opencode/secrets/vercel_api_key', path.join(ctx.configRoot, 'secrets', 'vercel_api_key')) && fileOk('opencode/secrets/context7_auth', path.join(ctx.configRoot, 'secrets', 'context7_auth')) && fileOk('opencode/secrets/github_auth', path.join(ctx.configRoot, 'secrets', 'github_auth')));
         const pluginPath = (cfg.plugins || []).find(p => String(p).includes('openchamber'));
         check('plugin path inside target root', !!pluginPath && !pluginPath.includes('Users\\eminha') && pluginPath.replace(/\\/g, '/').includes('/openchamber/plugins/openchamber'), `plugins=${(cfg.plugins || []).join(', ')}`);
+        // Token optimization (2026-12-09): installed config must carry the
+        // template values. Asserts run against the installed config in
+        // non-dry-run installs; template-only edits stay vacuous otherwise.
+        check('warming off', cfg.warming === false, 'warming=' + cfg.warming);
+        check('tool_output caps', cfg.tool_output?.max_lines === 1000 && cfg.tool_output?.max_bytes === 25600, 'tool_output=' + JSON.stringify(cfg.tool_output || {}));
+        // No model pinning: free models rotate, so agents must not carry a
+        // hardcoded model. Mechanical agents inherit the session model.
+        check('no pinned mechanical model', !cfg.agents?.title?.model && !cfg.agents?.compaction?.model && !cfg.agents?.summary?.model, 'agents=' + JSON.stringify(cfg.agents || {}));
         // Kios: no auth.json entry exists, so the key must come from env. Flag
         // a missing slot as a note (not failure) only when no KIOS_API_KEY
         // exists anywhere; fail when a key exists but the slot is unwired.

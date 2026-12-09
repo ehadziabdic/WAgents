@@ -1,6 +1,6 @@
 ---
 name: vgpu-agent-flow
-description: Lead workflow for developing vgpu features and Blender assets with the repository's subharness specialists. Use for agent-based research, API design, implementation, shaders, materials, simulations, or ImageGen-guided asset iteration, and when the human mentions the agent flow or subharness team.
+description: Lead workflow for vgpu features and Blender assets with subharness specialists (research, API design, implementation, shaders, materials, simulations).
 ---
 
 # vgpu agent flow
