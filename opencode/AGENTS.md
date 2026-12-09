@@ -132,3 +132,5 @@ Short pointer index (full detail lives in the lane guides and skills named):
 - Diagrams: `mermaid-chart` workflow/flow/sequence; `excalidraw` all other; `drawio` skill for .drawio files. Never mix.
 - Antigravity and VS Code load the WAgents mirror at `~/.gemini/config/`; Gemini 4 Hydrogen is the available tier on Plus.
 - Memory Graph UI visualizes opencode-mem; agents use `tools.memory` (search/list/profile) and `mem0`. Limits: `tools.openchamber_usage` when exposed (quote `fetchedAt`, unit, window, reset); else ask user to read Settings > Usage; never guess limits/resets/trends. App series: wake `vercel` observability (`get_observability_schema` first) or `data-duckdb-query`; recurring checks via automation tools, never sleep loops.
+
+- Stremio server: when the user says run/start the Stremio server, run `powershell -ExecutionPolicy Bypass -File "C:\Users\eminha\Documents\scripts\stremio-control.ps1" --start`; when the user says stop the Stremio server, run `powershell -ExecutionPolicy Bypass -File "C:\Users\eminha\Documents\scripts\stremio-control.ps1" --stop` via the shell tool. No other Stremio steps.
