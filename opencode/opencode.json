@@ -49,7 +49,7 @@
   ],
   "warming": false,
   "websearch": {
-    "provider": "exa"
+    "provider": "tavily"
   },
 
   // Keep long implementation sessions usable: retain a larger recent tail and
@@ -102,11 +102,6 @@
         "headers": {
           "Authorization": "Bearer {env:CONTEXT7_TOKEN}"
         },
-        "disabled": false
-      },
-      "tavily": {
-        "type": "remote",
-        "url": "https://mcp.tavily.com/mcp",
         "disabled": false
       },
       "playwright": {
@@ -232,11 +227,6 @@
       "mermaid-chart": {
         "type": "remote",
         "url": "https://chatgpt.mermaid.ai/anthropic/mcp",
-        "disabled": false
-      },
-      "mem0": {
-        "type": "remote",
-        "url": "https://mcp.mem0.ai/mcp",
         "disabled": false
       },
       "vgpu": {

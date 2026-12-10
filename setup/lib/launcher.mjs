@@ -38,7 +38,7 @@ export function unprotect(storeFile, name) {
 }
 
 export function hydrateLauncher(storeFile, outFile, targets) {
-  // targets: [{ env: 'TAVILY_API_KEY', ref: 'dpapi:tavily' }]
+  // targets: [{ env: 'EXA_API_KEY', ref: 'dpapi:exa' }]
   const lines = ['# WAgents setup launcher: hydrate env before starting OpenCode',
     '$ErrorActionPreference = "Stop"',
     ` $store = '${storeFile.replace(/'/g, "''")}'`,

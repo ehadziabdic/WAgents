@@ -9,7 +9,7 @@ const state = path.join(root, 'state.json');
 const configRoot = path.join(root, 'opencode');
 const repo = path.resolve(import.meta.dirname, '..', '..');
 const steps = fs.readdirSync(path.join(import.meta.dirname, '..', 'steps')).filter(f => f.endsWith('.mjs')).sort();
-const answers = { edition: 'public', safeOnly: true, configRoot, 'mcp.pick': ['context7', 'mem0'], 'links.new': '' };
+const answers = { edition: 'public', safeOnly: true, configRoot, 'mcp.pick': ['context7'], 'links.new': '' };
 const env = { ...process.env, WAGENTS_ANSWERS: JSON.stringify(answers), WAGENTS_NON_INTERACTIVE: '1' };
 let failures = 0;
 for (const f of steps) {

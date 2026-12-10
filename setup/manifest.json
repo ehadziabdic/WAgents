@@ -1312,19 +1312,6 @@
       }
     },
     {
-      "id": "tavily",
-      "type": "remote",
-      "auth": "token-or-url",
-      "env": "TAVILY_API_KEY",
-      "offensive": false,
-      "enabledByDefault": true,
-      "template": {
-        "type": "remote",
-        "url": "https://mcp.tavily.com/mcp",
-        "disabled": false
-      }
-    },
-    {
       "id": "vercel",
       "type": "remote",
       "auth": "oauth",
@@ -1335,19 +1322,6 @@
         "type": "remote",
         "url": "https://mcp.vercel.com",
         "disabled": true
-      }
-    },
-    {
-      "id": "mem0",
-      "type": "remote",
-      "auth": "none",
-      "env": null,
-      "offensive": false,
-      "enabledByDefault": true,
-      "template": {
-        "type": "remote",
-        "url": "https://mcp.mem0.ai/mcp",
-        "disabled": false
       }
     },
     {

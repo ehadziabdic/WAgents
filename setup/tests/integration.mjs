@@ -18,7 +18,7 @@ const runStep = (file, answers, extra = []) => {
   catch { return { status: 'no-json', error: `code=${r.status} stdout=${(r.stdout || '').slice(-300)} stderr=${(r.stderr || '').slice(-300)}` }; }
 };
 
-const base = { edition: 'public', safeOnly: true, configRoot: cfgRoot, 'mcp.pick': ['context7', 'tavily'], 'links.new': '' };
+const base = { edition: 'public', safeOnly: true, configRoot: cfgRoot, 'mcp.pick': ['context7'], 'links.new': '' };
 for (const f of fs.readdirSync(path.join(setup, 'steps')).filter(x => x.endsWith('.mjs')).sort()) {
   if (f === '06_mcps.mjs' || f === '07_secrets_links.mjs') continue;
   // CI runners have no OpenCode CLI and cannot reliably do a global npm install.
@@ -31,11 +31,11 @@ check('offensive agents excluded in safe-only', !fs.existsSync(path.join(cfgRoot
 check('no Notion or codebase-memory in config', !/notion|codebase-memory/.test(cfg));
 
 const secret = 'fake-token-1234567890abcdef';
-const withSecret = { ...base, 'mcp.tavily.secret': secret, 'mcp.tavily.mode': 'now', 'mcp.context7.mode': 'enabled' };
+const withSecret = { ...base, 'mcp.context7.secret': secret, 'mcp.context7.mode': 'now' };
 const mcps = runStep('06_mcps.mjs', withSecret);
 check('mcp step completes', ['done', 'needs-config'].includes(mcps.status), mcps.status);
 cfg = fs.readFileSync(path.join(cfgRoot, 'opencode.json'), 'utf8');
-check('key wired as env reference', cfg.includes('{env:TAVILY_API_KEY}'), cfg.match(/\{env:[A-Z_]+\}/g)?.join(' ') || 'none');
+check('key wired as env reference', cfg.includes('{env:CONTEXT7_TOKEN}'), cfg.match(/\{env:[A-Z_]+\}/g)?.join(' ') || 'none');
 check('no plaintext secret in config', !cfg.includes(secret));
 const stateText = fs.readFileSync(state, 'utf8');
 check('no plaintext secret in state', !stateText.includes(secret));

@@ -60,7 +60,7 @@ code they govern. Project instructions extend, and override, the global wagents 
 - PC autostart: Telegram bot is ON at login (`plugins/pc-daemons-autostart.js` spawns `scripts/telegram-pc-bot.py` when `scripts/.autostart.json` has `telegramBot: true`); Hermes/OmniRoute stay parked in `scripts\parked-startup`. Control: `autostart-control.ps1 -Enable -TelegramOnly` / `-Disable -TelegramOnly`, inspect `-Status`; plain `-Enable` also restores Hermes/OmniRoute; OpenChamber untouched.
 
 - Personal info (CV, portfolio, profile facts): check `aboutme.md` first, then `personal-links.json` (LinkedIn, portfolio, GitHub, CV Drive folder, dashboard). Main agents answer from those links directly; there is no CV lane.
-- Fast-moving facts (spec versions, releases, survey stats, tool limits, prices, law dates/thresholds) are never memorized in agent files or AGENTS.md. Fetch at runtime (context7/tavily/official docs), pin version + accessed date in output.
+- Fast-moving facts (spec versions, releases, survey stats, tool limits, prices, law dates/thresholds) are never memorized in agent files or AGENTS.md. Fetch at runtime (context7, built-in `websearch`/`webfetch`, official docs), pin version + accessed date in output.
 - NEVER remove, rewrite, or "clean up" code the user added themselves unless they explicitly tell you to. If their code conflicts with a requested behavior, stop and ask first instead of silently changing it.
 - NEVER use em dashes (—) in any report text, thesis text, or other text meant to be copy/pasted into a report — use commas, colons, parentheses, or hyphens (-) instead. Em dashes are fine in casual chat outputs to the user.
 - Permissions: fully trusted setup. Every session (TUI, `opencode run`, Telegram, MCP runs) executes read/edit/shell/skill/subagent/webfetch/websearch/MCP tools without approval prompts. Blocked-access reports mean misconfiguration: check global `opencode.json` permissions and that `telegram-pc-bot.py` passes `--auto`. Never ask permission for covered commands.
@@ -70,7 +70,7 @@ code they govern. Project instructions extend, and override, the global wagents 
 
 ### MCP tiers
 
-Always on (five, no wake step): `context7` current docs, `tavily` web search, `mem0` cross-session memory, `mermaid-chart` workflow/flow/sequence diagrams, `browse` signed-in Brave sessions and login or 2FA handoffs (local, one small process).
+Always on (three, no wake step): `context7` current docs, `mermaid-chart` workflow/flow/sequence diagrams, `browse` signed-in Brave sessions and login or 2FA handoffs (local, one small process). Web search = built-in `websearch` tool only (OpenChamber-configured provider (tavily key present; exa needs EXA_API_KEY env)); never an MCP search server. Memory = `tools.memory` (opencode-mem) + `openchamber_memory`; never a memory MCP server.
 
 On demand (disabled at rest; connect before use, disconnect after):
 - Remote: `airtable` faculty dashboard (retired `airtable-faculty` skill 2026-11-30; `manage_automation_sections` manages Automations panel sections and assignments, never hand-edit base metadata), `vgpu` WebGPU docs and verified examples (2 tools; wake for WebGPU tasks).
@@ -127,12 +127,12 @@ Rules:
 ## Toolbox notes
 
 Short pointer index (full detail lives in the lane guides and skills named):
-- Source: `read`/`glob`/`grep` + shell ripgrep. Memory: `mem0` + OpenChamber memory plugin.
+- Source: `read`/`glob`/`grep` + shell ripgrep. Memory: `tools.memory` (opencode-mem plugin) + `openchamber_memory` tool.
 - Browser: `browse` signed-in Brave only; `playwright` deterministic flows, never for screenshots; `iris` screenshots.
 - Scraping: `scrapling` `make_request` first, escalate `fetch`/`stealthy_fetch`, narrow with `css_selector`.
 - Diagrams: `mermaid-chart` workflow/flow/sequence; `excalidraw` all other; `drawio` skill for .drawio files. Never mix.
 - Antigravity and VS Code load the WAgents mirror at `~/.gemini/config/`; Gemini 4 Hydrogen is the available tier on Plus.
-- Memory Graph UI visualizes opencode-mem; agents use `tools.memory` (search/list/profile) and `mem0`. Limits: `tools.openchamber_usage` when exposed (quote `fetchedAt`, unit, window, reset); else ask user to read Settings > Usage; never guess limits/resets/trends. App series: wake `vercel` observability (`get_observability_schema` first) or `data-duckdb-query`; recurring checks via automation tools, never sleep loops.
+- Memory Graph UI visualizes opencode-mem; agents use `tools.memory` (search/list/profile); semantic recall via `openchamber_memory`. Limits: `tools.openchamber_usage` when exposed (quote `fetchedAt`, unit, window, reset); else ask user to read Settings > Usage; never guess limits/resets/trends. App series: wake `vercel` observability (`get_observability_schema` first) or `data-duckdb-query`; recurring checks via automation tools, never sleep loops.
 
 - Stremio server: when the user says run/start the Stremio server, run `powershell -ExecutionPolicy Bypass -File "C:\Users\eminha\Documents\scripts\stremio-control.ps1" --start`; when the user says stop the Stremio server, run `powershell -ExecutionPolicy Bypass -File "C:\Users\eminha\Documents\scripts\stremio-control.ps1" --stop` via the shell tool. No other Stremio steps.
 

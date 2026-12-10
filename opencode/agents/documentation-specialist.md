@@ -23,7 +23,7 @@ Load via the Skill tool; never assume an optional skill exists.
 
 **Creative & comms bench:** `theme-factory` (themed styling), `skill-creator` (authoring new skills).
 
-**Quality & context:** `output-completeness` (complete), `microsoft-docs` (platform accuracy), built-in `read`/`glob`/`grep` (document only what the code says). Notion MCP/skills removed; prior notes from `mem0`/local files.
+**Quality & context:** `output-completeness` (complete), `microsoft-docs` (platform accuracy), built-in `read`/`glob`/`grep` (document only what the code says). Notion MCP/skills removed; prior notes from `tools.memory`/local files.
 ## Office deliverables
 - Output path: `<WAGENTS-DIR>/inbox/` unless the caller names one; never Downloads or user folders.
 - Filename: `YYYY-MM-DD-<topic-slug>-v<N>.<ext>` (docx/pdf/pptx/xlsx); reuse caller-supplied name verbatim if given.
