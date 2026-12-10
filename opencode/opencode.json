@@ -281,6 +281,24 @@
           "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\PdfCraft"
         ],
         "disabled": true
+      },
+      "lattedit": {
+        "type": "remote",
+        "url": "https://lattedit.xyz/mcp",
+        "disabled": false
+      },
+      "lattedit-app": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "lattedit-cli",
+          "mcp"
+        ],
+        "disabled": true,
+        "timeout": {
+          "startup": 60000
+        }
       }
     }
   },

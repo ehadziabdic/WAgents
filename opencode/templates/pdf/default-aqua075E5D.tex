@@ -1,0 +1,100 @@
+% Default aquamarine LaTeX document template (WAgents templates/latex).
+% Accent color #075E5D family. Keep structure real: sections, TOC from headings,
+% figure/table captions via \caption, references via \ref (never typed numbers).
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+% Aquamarine palette (matches Project_Reports_Aqua075E5D.dotx theme)
+\definecolor{AquaDeep}{HTML}{04302E}
+\definecolor{AquaMain}{HTML}{075E5D}
+\definecolor{AquaMid}{HTML}{0E7C7B}
+\definecolor{AquaLight}{HTML}{3DBDB4}
+
+\hypersetup{colorlinks=true, linkcolor=AquaMain, citecolor=AquaMain, urlcolor=AquaMain}
+\titleformat{\section}{\normalfont\Large\bfseries\color{AquaMain}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{AquaMid}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{AquaDeep}}{\thesubsubsection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\title{\textbf{\color{AquaMain} Document Title}}
+\author{Author Name}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Write the abstract here: purpose, method, main result, in one short paragraph.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+State the problem, goal, and scope. Reference later parts with real
+cross-references, for example Table~\ref{tab:example} and Figure~\ref{fig:example}.
+
+\section{Background}
+\subsection{First topic}
+Body text here. Keep one heading idea per section; do not skip levels
+(no \texttt{\textbackslash subsection} directly under the title without a section).
+
+\begin{figure}[htbp]
+  \centering
+  % \includegraphics[width=0.8\linewidth]{figure.png}
+  \caption{Example figure caption. Numbers come from \textbackslash caption, never typed.}
+  \label{fig:example}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Example table caption (above the table).}
+  \label{tab:example}
+  \begin{tabular}{lcr}
+    \toprule
+    Item & Value & Unit \\
+    \midrule
+    Example row & 1.0 & kg \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Method}
+Describe the procedure so it can be repeated. Lists use real list environments:
+
+\begin{itemize}
+  \item First step or item.
+  \item Second step or item.
+\end{itemize}
+
+\begin{enumerate}
+  \item Numbered step one.
+  \item Numbered step two.
+\end{enumerate}
+
+\section{Results}
+Report results from files and measurements, never from memory. Separate
+observed facts from interpretation.
+
+\section{Conclusion}
+Summarize what was shown, what remains open, and the next step.
+
+\end{document}

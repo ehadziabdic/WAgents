@@ -1437,6 +1437,37 @@
         ],
         "disabled": true
       }
+    },
+    {
+      "id": "lattedit",
+      "type": "remote",
+      "auth": "none",
+      "env": null,
+      "offensive": false,
+      "enabledByDefault": true,
+      "template": {
+        "type": "remote",
+        "url": "https://lattedit.xyz/mcp",
+        "disabled": false
+      }
+    },
+    {
+      "id": "lattedit-app",
+      "type": "local",
+      "auth": "none",
+      "env": null,
+      "offensive": false,
+      "enabledByDefault": false,
+      "template": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "lattedit-cli",
+          "mcp"
+        ],
+        "disabled": true
+      }
     }
   ],
   "extensions": [
