@@ -9,7 +9,7 @@ shared keys across the owner's devices (secrets live inline in
 
 - `AGENTS.md` — global agent instructions and routing table (start here)
 - `aboutme.md` — user identity/links reference (PII, local only)
-- `agents/` — `[WAgent] Build` (Build), `[WAgent] Plan` (planning), 17 specialists;
+- `agents/` — `[WAgent] Build` (Build), `[WAgent] Plan` (planning), 16 specialists;
   `[WAgent] Unrestricted` is a main agent, user-selected only
 - `skills/` — capability library (advertised subset + wake-on-demand rest)
 - `instructions/` — global coding standards (python/react/security/...)
@@ -22,7 +22,7 @@ shared keys across the owner's devices (secrets live inline in
 - `plugins/pc-daemons-autostart.js` — starts the Telegram bot only when
   `scripts/.autostart.json` says `telegramBot: true`
 - `scripts/` — `telegram-pc-bot.py`, `autostart-control.ps1`,
-  `tg-send.ps1`, `cv-render.ps1`, `harness-scan.ps1`,
+  `tg-send.ps1`, ``, ``,
   `screenshot-*.ps1`, `tg-send.ps1 -File` for docs,
   `resolve-jailbreak.ps1` + `jailbreak-model-map.json` for `[WAgent] Unrestricted`
 - `jailbreaks/` — separate git repo of model prompts, never mirrored here
@@ -47,9 +47,9 @@ shared keys across the owner's devices (secrets live inline in
   `training-status`, `docker-status`, `autostart-status`, `notify`.
 - `stremio-control.ps1 -Action Start|Stop|Status` - non-interactive twin of
   `Documents\scripts\Stremio Server Starter.bat` (Docker compose + gist).
-- `cv-render.ps1` — render all 4 CV PDFs + tests + Desktop copies
+- `` — render all 4 CV PDFs + tests + Desktop copies
 - `tg-send.ps1 -Text/-File` — Telegram message/document as the bot
-- `harness-scan.ps1` — Harness Score on this setup → `.wagents/`
+- `` — Harness Score on this setup → `.wagents/`
 - `opencode mcp list` — MCP server states (wake group stays disabled
   until `use <name> mcp`)
 

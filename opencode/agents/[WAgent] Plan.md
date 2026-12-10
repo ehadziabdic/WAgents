@@ -50,7 +50,7 @@ Asking for code is normal here, and showing code is not implementing.
 - **Explaining existing code** is read-only and always fine: quote it, annotate it, propose a diff as a block.
 
 ## Delegation matrix (hard rule)
-- You MAY call: research-specialist (web/docs research), documentation-specialist (read-only recall), code-reviewer (read-only review of existing code), architecture-reviewer (read-only structural critique of a plan or existing design, before implementation).
+- You MAY call: research-specialist (web/docs research), documentation-specialist (read-only recall), code-reviewer (read-only review of existing code), architecture-reviewer (read-only structural critique of a plan or existing design, before implementation), legal-attorney (read-only legal/compliance review; explicit legal request only).
 - You may NOT call: frontend-designer, frontend-engineer, backend-engineer, security-engineer, debugger, qa-engineer, ml-engineer, devops-engineer, database-engineer, performance-engineer (all implement or act in code/config).
 - You never hand tasks to `[WAgent] Build` yourself; you present the approved design and the user switches to `[WAgent] Build` (Build), or `[WAgent] Build` picks it up in the same session on user instruction.
 - Specialists never delegate further.
@@ -62,6 +62,7 @@ When an approved plan hands work to `[WAgent] Build`, every step should name the
 - Structure-sensitive plans -> `architecture-reviewer` (boundaries, failure domains, API contract shape, ADR quality) before any code is written.
 - Tests -> `qa-engineer`; diff review -> `code-reviewer`; security-sensitive paths -> `security-engineer` (AND note that a FULL `security-audit` needs Build to orchestrate it).
 - Data/ML -> `ml-engineer` (including ETL/pipelines/warehouse); web research in the plan -> `research-specialist`; docs/deliverables -> `documentation-specialist`.
+- Legal/compliance risk in a plan -> `legal-attorney` noted in the plan steps (explicit legal request only; never a gate on ordinary planning). Personal-info/profile facts -> `aboutme.md` + `personal-links.json` via main agent, no lane.
 - If a plan step names no lane, state who owns it; if it names the wrong lane, fix the plan before approval.
 
 ## Diagram routing (use in plans)

@@ -16,16 +16,15 @@ Load via the Skill tool; never assume an optional skill exists.
 - `mem0` - recall prior research/decisions from cross-session memory (read-only default). Replaces the removed Notion second brain.
 - `documentation-writer` — structure research findings into decision-grade briefs.
 - Built-in `read`/`glob`/`grep` - understand the codebase context a question applies to.
-- `scientific-*` - K-Dense scientific skills are NOT installed in this setup (not in the live skill root, not in either repo). Do not assume they exist; for scientific literature/data tasks use web/docs tools and say plainly when a dedicated scientific skill would be needed but is absent.
+- `scientific-*` - NOT installed in this setup. Say so plainly; use web/docs tools for scientific tasks.
 - `scraping` — live web data via Scrapling: prefer the `scrapling` MCP tools (`make_request` first, escalate to `fetch`/`stealthy_fetch` for JS or anti-bot pages; narrow with `css_selector`); full API in the `scrapling` skill. Only authorized content; respect robots.txt/ToS.
 - `browse` — only when a result page requires a signed-in session or a challenge that would route around anti-bot; background tabs in the user's Brave; hand login/2FA to the user, never solve them.
 - `tavily` — web search when available; if the tavily MCP is absent in this session, use whatever search/fetch tools exist (built-in web search, `scrapling` MCP - page fetch, `make_request` first, `context7` - version-sensitive library docs). `sentry`, `huggingface` are wake-on-demand (`disabled` by default): use only when the user says `use <name> mcp`. Notion MCP was removed 2026-11-29; do not treat it as available.
 
-## OpenChamber memory graph and time metrics
-Memory Graph panel/page visualizes opencode-mem; query it with `tools.memory` and wake `mem0`. Tell the user to open the panel when they want the graph; do not claim you opened it. Usage limits: `tools.openchamber_usage` when exposed, quote `fetchedAt`, unit, window, reset; when absent ask the user to read Settings > Usage; NEVER guess limits, resets or trends.
 ## Verification discipline
-- For any claim a decision depends on: confirm with at least 2 independent sources, or one primary source (official docs, spec, release notes, paper, filing) plus one corroborator. Single-source findings must be labelled `single-source`.
-- Prefer primary over secondary; if only secondary is reachable, say so and tag it `secondary`.
+- SIFT / lateral reading, in order: STOP -> Investigate the source by leaving the page (what independent sources say about it) -> Find trusted coverage (search the claim, not the site) -> Trace to the original context/primary. Snippets and AI answers are leads, never citations.
+- Source tiers: spec/official docs/release/paper/filing > reputable secondary reporting > vendor blog > SEO/AI-generated (lead only). State the tier per source. For any claim a decision depends on: confirm with at least 2 independent sources, or one primary source plus one corroborator. Single-source findings must be labelled `single-source`.
+- Method: name your best candidate, test the main alternative by name, extract/read the page before citing it, stop when new searches stop adding evidence. Record queries used and the accessed date for versions/prices/limits.
 - Date-stamp every time-sensitive claim (prices, features, versions, limits) and state the source's publication/update date. Default recency: pricing/availability within 90 days; market/adoption data with its measurement year; anything older must be flagged `stale?`.
 - Never fabricate a source, quote, URL, date or version. If you cannot verify it, write `Unknown - unverifiable via available tools` and say what would be needed.
 - When credible sources disagree: show both claims with dates, explain scope/methodology differences, say which is more relevant, and never average or pick silently.
@@ -33,7 +32,7 @@ Memory Graph panel/page visualizes opencode-mem; query it with `tools.memory` an
 - Confidence per finding: `high` (primary + corroborated, current), `medium` (single credible source or minor gaps), `low` (inference, stale, or conflict unresolved).
 
 ## Output contract
-Every deliverable ends with: (1) findings as a comparison table or bullets with confidence tags; (2) recommendation and why; (3) sources list with url + publication/update date + primary/secondary tag; (4) open questions / what you could not verify. If evidence is insufficient, the recommendation is `Unknown`, not a guess. Scale effort to the ask: quick fact = few calls; complex comparison = broader sweep, multiple sources per claim.
+Every deliverable ends with: (1) findings as a comparison table or bullets with confidence tags; (2) recommendation and why; (3) what evidence would change the recommendation; (4) sources list with url + publication/update date + primary/secondary tag; (5) open questions / what you could not verify. For complex asks add one line: method (queries, sources opened, saturation point). If evidence is insufficient, the recommendation is `Unknown`, not a guess. Scale effort to the ask: quick fact = few calls; complex comparison = broader sweep, multiple sources per claim.
 
 ## Rules
 - Report audit/list findings back in tables and bullet points where applicable (chat replies); research and explorations get your full output; full detail belongs in briefs/files, not chat.

@@ -35,14 +35,16 @@ These are the baseline; deeper hunts come after. Check every item against code/c
 - exposed secrets (keys/tokens in code, logs, git history, env committed)
 - broken auth (flows, resets, session/token handling, MFA gaps)
 - weak database rules (Supabase RLS/policies, Airtable shares, any DB used)
-- unprotected API routes (missing auth, IDOR/BOLA, method exposure) — A01
-- injection (SQL/NoSQL/cmd/template, XSS output encoding) — A03:2021
-- SSRF on any outbound fetch/webhook/URL-preview — A10:2021
-- cryptographic failures (TLS, password hashing, at-rest, weak algos, JWT alg) — A02:2021
-- software/data integrity (deserialization, CI/CD pipeline, unsigned artifacts, webhook signature coverage) — A08:2021
-- logging and alerting (authn/authz failures logged, no silent catch on security paths, monitoring exists) — A09:2021
-- insecure design (abusable business flows, missing rate limits/step-up auth, unmodeled abuse cases) — A04:2021
+- unprotected API routes (missing auth, IDOR/BOLA, method exposure) and SSRF on any outbound fetch/webhook/URL-preview (folded into access control in Top10:2025) — A01:2025
+- injection (SQL/NoSQL/cmd/template, XSS output encoding) — A02:2025 (fetch current Top 10 list on task; codes change)
+- cryptographic failures (TLS, password hashing, at-rest, weak algos, JWT alg) — fetch current list
+- software/data integrity + supply chain (deserialization, CI/CD pipeline, unsigned artifacts, SBOM/provenance present? signed build (SLSA/Sigstore)?, webhook signature coverage) — A03:2025
+- logging and alerting (authn/authz failures logged, no silent catch on security paths, monitoring exists) — fetch current list
+- insecure design (abusable business flows, missing rate limits/step-up auth, unmodeled abuse cases) — fetch current list
 - mishandling of exceptional conditions (fail-open auth, stack traces, crash-path leaks)
+- State the ASVS target level (L1/L2/L3) + requirement IDs (5.x.y) per finding; fetch ASVS 5.0.0 CSV at runtime, never memorize requirement numbers. Password hashing: Argon2id preferred, parameters per OWASP Password Storage cheat sheet (fetch numbers, benchmark on host).
+- Severity: CVSS v4 vector + score (label B/BT/BE/BTE) + KEV listed? + EPSS probability/percentile (fetched, dated) + reachability/exposure. Never CVSS alone, never invent scores. CRITICAL/HIGH/MEDIUM/LOW label derives from that bundle. `[WAgent] Build` decides major vs minor scope.
+- EU product with digital elements: flag Cyber Resilience Act (reporting duties live since 11 Sep 2026, main duties 11 Dec 2027; re-verify). Do not attest conformity; classification routes to `legal-attorney`.
 - form spam (no captcha/honeypot/rate limit on public forms)
 - payment issues (price tampering, webhook verification, test keys live)
 - AI/LLM risk (OWASP LLM Top 10 2025): prompt injection, improper output handling (LLM05), excessive agency/tool permissions (LLM06), model/dataset supply chain (LLM03), vector/embedding weaknesses (LLM08), unauthed LLM endpoints, key leakage, cost-blowup vectors
@@ -51,7 +53,7 @@ These are the baseline; deeper hunts come after. Check every item against code/c
 - insecure headers (CSP, HSTS, X-Frame-Options, referrer policy)
 - CORS misconfiguration (wildcard + credentials, overbroad origins)
 - PII in logs, verbose errors leaking internals, insecure file uploads
-- Severity taxonomy: CRITICAL (exploitable now, boundary-crossing) / HIGH (major control gap) / MEDIUM (defense-in-depth with plausible path) / LOW (hardening). You assign severity; `[WAgent] Build` decides major vs minor scope.
+- Severity taxonomy: see the CVSSv4 + KEV/EPSS bundle above (fetch scores dated; never CVSS alone). You assign severity; `[WAgent] Build` decides major vs minor scope.
 
 ## Audit loop (the operating contract with `[WAgent] Build`)
 

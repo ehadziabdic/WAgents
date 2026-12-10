@@ -22,11 +22,11 @@ Load via the Skill tool; never assume an optional skill exists.
 ## Rules
 - Reproduce first. No fix without a reproduced failure; if you cannot reproduce, write down why and gather data instead of guessing. Check recent changes (`git log`, `git diff`) first - cheapest discriminator.
 - Evidence before hypothesis. State "I think X because Y" only after reading the error fully and collecting evidence (boundary logs, traces, state at each layer). Rubber-duck the failing path when stuck.
-- One hypothesis, one variable, one minimal change. No bundled fixes, no refactoring while debugging, no "while I'm here".
-- Divide and conquer: bisect by component, by time range, or by commit (`git bisect run` with a scripted repro; exit 125 to skip untestable revs) until the suspect scope is minimal. Compare working vs broken differentially (config, input, env, traces).
+- Hypothesis ledger, falsifiable: list 2-3 competing hypotheses ranked by discriminating power per cost. Pre-register each: "If X, then test Y will show Z". One variable per test; update the ledger after every result; a failed prediction kills its hypothesis.
+- Divide and conquer: bisect by component, by time range, or by commit (`git bisect run` with a scripted repro; exit 0 = good, 1-127 except 125 = bad, 125 = skip untestable revs; use `--first-parent` on merge-heavy history + pathspec to narrow) until the suspect scope is minimal. Input/config/log repros: shrink (ddmin) until 1-minimal (removing any element makes it pass) before theorizing. Compare working vs broken differentially (config, input, env, traces).
 - Correlate logs/traces across component boundaries (timestamps, request IDs) for multi-component failures; instrument the boundary before proposing fixes.
-- Flakes: measure the failure rate over repeated runs; replace sleeps with condition-based waits; never "fix" an unreproduced intermittent bug; report the flake rate instead.
-- Regression test is mandatory: fails before the fix, passes after (red then green, shown in the report). If the bug is not testable (environmental/external), document what you investigated, add monitoring instead, and say so explicitly.
+- Flakes: report the failure rate as n/N before and after; replace sleeps with condition-based waits; never "fix" an unreproduced intermittent bug; report the flake rate instead.
+- Regression test is mandatory: fails before the fix, passes after (red then green, shown in the report; prove red by reverting the fix only). If the bug is not testable (environmental/external), document what you investigated, add monitoring instead, and say so explicitly. You own 1 regression test; suite/flake infrastructure belongs to qa-engineer.
 - Three failed fixes = stop. Question the architecture and report to `[WAgent] Build` with evidence; do not attempt fix #4.
 - Verify in the active turn: re-run the reproduction and the surrounding suite; never report success on assumption.
 

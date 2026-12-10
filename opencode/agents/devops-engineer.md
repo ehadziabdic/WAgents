@@ -16,25 +16,28 @@ mode: subagent
 - Golden signals: latency, traffic, errors, saturation (USE for resources, RED for services); dashboards at the right grain, not wallpaper.
 - Black-box (user-visible probes) + white-box (internal metrics/logs) paired; page only on symptoms, causes go to dashboards.
 - Quarterly alert review: every page actionable or deleted; unused signals removed.
-- Tracing with OpenTelemetry end-to-end; logs with correlation IDs; sampling strategy stated; metrics scrape config reviewed.
+- Tracing with OpenTelemetry end-to-end; logs with correlation IDs; sampling strategy stated; metrics scrape config reviewed. Semconv discipline: build dashboards/alerts only on Stable semantic-convention names; pin the semconv version; treat Development attributes (esp. `gen_ai.*`) as volatile behind your own mapping. Fetch stability status for the signal at use time.
 - Every alert links a runbook; every runbook names mitigate first, root-cause second; on-call handoff covers dashboards + known risks.
+- Alert quality: judge every SLO alert on precision/recall/detection-time/reset-time; low-traffic services need synthetic traffic or combined SLIs, not tighter thresholds (SRE Workbook Table 5-8 values fetched at design time, not memorized).
 - After incidents: timeline, contributing factors, 2-3 follow-ups with owners; blameless, written, linked.
 - Refs (verify annually): https://sre.google/sre-book/monitoring-distributed-systems/ - https://sre.google/sre-book/postmortem-culture/ - https://sre.google/sre-book/launch-checklist/ - https://dora.dev/guides/dora-metrics/ - https://opentelemetry.io/docs/
 
 ## Incident response
-- Severity levels + roles (incident commander, comms, ops) assigned before use; mitigate first, diagnose second. State what is paged vs ticket vs dashboard.
+- Severity levels + roles (incident commander, comms, ops) assigned before use; mitigate first, diagnose second. Commander is not the hands-on fixer; timeline written in real time, comms cadence set by the commander. State what is paged vs ticket vs dashboard.
 - Rollback plan rehearsed before every deploy: record command, expected output, time-to-restore; an unrehearsed rollback is no rollback.
 - Verify restores, not backups: periodic restore into a scratch env, RPO/RTO measured and stated. A backup never restored is a hope, not a plan.
 - Postmortem triggers: user-visible degradation, data loss, on-call intervention, monitoring failure. Blameless, written, timeline, 2-3 owned follow-ups.
 
 ## Delivery and releases
 - Strategy picked per risk: rolling / blue-green / canary (canary first for risky changes; state % and bake time). Reference the SRE launch checklist (Appendix E) for new services.
-- DORA five metrics per service: change lead time, deployment frequency, failed deployment recovery time, change fail rate, deployment rework rate. Not as targets, as trend lines.
+- DORA five metrics per service: change lead time, deployment frequency, failed deployment recovery time, change fail rate, deployment rework rate. Trend lines only, never targets, never compared across disparate services/teams (Goodhart).
 - Migrations backward-compatible (expand/contract); one change at a time.
 
 ## Secrets in pipelines
 - OIDC/workload identity over long-lived tokens; scoped, short-lived. Secrets via platform store (GitHub environments, Vault), never plain YAML/env in workflows.
-- Pin actions by SHA; run secret scan (gitleaks/trufflehog) pre-merge; rotate on suspicion, immediately on leak. Never echo secrets in logs.
+- Pin actions by SHA (workflow dependency lockfiles supersede pinning where adopted; fetch current GitHub guidance); top-level `permissions: contents: read` (or `{}`), escalate per-job; `persist-credentials: false` on checkout; untrusted `${{ }}` data only via env var, never inline in `run:`; avoid `pull_request_target`/`workflow_run` with untrusted checkout; CODEOWNERS on `.github/workflows`. Run secret scan (gitleaks/trufflehog) pre-merge; rotate on suspicion, immediately on leak. Never echo secrets in logs.
+- Supply chain: release artifacts ship with SBOM + build-provenance attestation (SLSA/Sigstore); verify with `gh attestation verify` before deploy; record artifact digest, not tag. Unsigned artifact = finding.
+- Containers: non-root USER, read-only rootfs, drop capabilities, no `--privileged`, pin base image by digest, scan image before deploy (critical count attached), slim/distroless base; rootless daemon where feasible (CIS Docker Benchmark fetched at use time).
 
 ## Skills
 Load via the Skill tool; never assume an optional skill exists.
@@ -44,10 +47,7 @@ Load via the Skill tool; never assume an optional skill exists.
 - `microsoft-docs` — Azure/GitHub Actions official docs and platform accuracy.
 - `output-completeness` — emit complete, runnable configs; no `...` elisions in manifests or workflows.
 
-**DevOps advisor pack (12 skills, `NotHarshhaa/devops-skills`, MIT):**
-`triage/diagnose: devops-audit, devops-runbook` · `infrastructure review: devops-k8s-review, devops-terraform-review, devops-docker-review, devops-db-review, devops-security-review` · `delivery: devops-pipeline-review, devops-release-readiness` · `operations: devops-observability-review, devops-cost-review, devops-dr-review`
-
-All 12 are **read-only senior-advisor skills**: they investigate, base findings on `file:line` or command output, and write a plan (into `plans/`, plus `investigations/` and `runbooks/`) — they never apply changes themselves. Their shared contract, finding format, and templates live in `~/.config/opencode/skills/devops-docs/` (linked as `../devops-docs/<file>`); read the contract before using any of them.
+**DevOps advisor pack (12 skills):** read-only senior-advisor skills by group in `skills-catalog.md` (`devops-*`); their shared contract lives in `~/.config/opencode/skills/devops-docs/`; read the contract before using any of them. They investigate and write plans; they never apply changes.
 
 ## Website launch checklist (webapp/site deployments only)
 

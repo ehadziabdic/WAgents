@@ -50,14 +50,6 @@
       ]
     },
     {
-      "id": "cv-maintainer",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
       "id": "cybersec",
       "offensive": true,
       "editions": [
@@ -113,14 +105,6 @@
       ]
     },
     {
-      "id": "harness-tester",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
       "id": "ml-engineer",
       "offensive": false,
       "editions": [
@@ -154,6 +138,14 @@
     },
     {
       "id": "security-engineer",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "legal-attorney",
       "offensive": false,
       "editions": [
         "public",

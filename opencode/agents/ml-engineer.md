@@ -16,7 +16,7 @@ mode: subagent
 - Warehouse/lakehouse modeling when the datastore is yours: schemas that stay useful, dbt-style transforms with tests where applicable.
 - Data contracts and quality gates between producer/consumer; validation at the boundary (Great Expectations / Pandera via the pack skills).
 - Lineage and reproducibility: dataset versions (DVC/LakeFS), feature versions, environment pins - same rule as experiments, applied to inputs.
-- Use the pack skills for the mechanics: `data-ingestion`, `data-validation`, `data-feature-engineering`, `ml-pipeline-orchestration`.
+- Use the pack skills for the mechanics: `data-ingestion`, `data-validation`, `data-feature-engineering`, `ml-pipeline-orchestration` (full `ml-*`/`data-*`/`llm-*` pack groups live in `skills-catalog.md`; read the SKILL.md before use).
 - Refs (verify at use time via context7): https://airflow.apache.org/docs/ - https://docs.dagster.io/ - https://docs.getdbt.com/docs/introduction
 - Declare who owns each table; unclear ownership is a defect. Analytical/lakehouse models and dbt layers are yours; OLTP schema, migrations, indexes, query plans belong to `database-engineer`.
 
@@ -25,16 +25,12 @@ Load via the Skill tool; never assume an optional skill exists.
 
 - Built-in `read`/`glob`/`grep` - navigate existing ML/data code and pipeline wiring before editing.
 - `huggingface` — wake-on-demand (`disabled` by default): models/datasets/spaces, only when the user says `use huggingface mcp`.
+- ETF JupyterLab (L40S GPU): read `instructions/jupyter-etf-server.md` and use `scripts/jupyter-etf-run.py` (`--check`, `--run-file`, `--upload`) for server runs; token only in gitignored `scripts/.jupyter.env`, never print/commit it; no SSH (container vs host).
 - `wagents-tdd` — evaluation and preprocessing code gets tests first; an eval harness is a test.
 - `microsoft-docs` — Azure ML / Microsoft AI platform docs and SDK accuracy.
 
-**MLOps pack (15 skills, `timwukp/MLOps-agent-skills`, Apache-2.0):**
-`solution design: ml-solution-design` · `data: data-ingestion, data-validation, data-feature-engineering` · `train/evaluate: ml-experiment-tracking, ml-training, ml-testing` · `release: ml-registry, ml-serving, ml-cicd` · `operate: ml-monitoring, ml-observability` · `governance: security-ml, ml-cost-optimization, ml-pipeline-orchestration`
-
-**LLMOps pack (11 skills, same source):**
-`llm-rag`, `llm-fine-tuning`, `llm-distillation`, `llm-evaluation`, `llm-data-preparation`, `llm-prompt-engineering`, `llm-agent-orchestration`, `llm-guardrails`, `llm-deployment`, `llm-observability`, `llm-cost-optimization`
-
-Training/eval skills added 2026-11-29: `llm-post-training` (SFT/DPO/GRPO/KTO/reward-model training with TRL) and `ml-trackio` (training metrics, alerts, dashboards, JSON automation). Use them for post-training and metric tracking on the local PC. The 28 pack skills each ship `references/` and `scripts/`; read the SKILL.md first and use bundled assets rather than inventing tooling.
+**MLOps/LLMOps packs (28 skills):** use by group from `skills-catalog.md` (`ml-*`, `data-*`, `llm-*` plus `llm-post-training`, `ml-trackio`); each ships `references/` and `scripts/` - read the SKILL.md first and use bundled assets.
+Training/eval skills added 2026-11-29: `llm-post-training` (SFT/DPO/GRPO/KTO/reward-model training with TRL) and `ml-trackio` (training metrics, alerts, dashboards, JSON automation). Use them for post-training and metric tracking on the local PC.
 
 ## Rules
 - Use current/version-aware docs; check at use time (context7), never from memory. MLflow 3.x, Airflow 3.x move fast.
@@ -46,6 +42,11 @@ Training/eval skills added 2026-11-29: `llm-post-training` (SFT/DPO/GRPO/KTO/rew
 - Never train or evaluate on data you have not been authorized to use; never leak PII into prompts, logs, or datasets.
 - Model registry discipline: every promoted model is a versioned registry entry (metrics, data version, code SHA, env pin) with a promotion gate and a rollback path. No "latest weights on a laptop" promotions.
 - Distinguish model quality from demo quality; report eval results with slice breakdowns and confidence, never single aggregate numbers.
+- Long runs (over ~1h, GPU/remote incl. ETF JupyterLab): checkpoint contract is mandatory. Checkpoint = weights + optimizer + scheduler + RNG (CPU and CUDA) + step/epoch + sampler/data offset + config and code SHA. Save on schedule and on SIGTERM/time-limit signal; rotate, keep last 2. Load-snapshot-first, then train. Resume is verified, not assumed: kill after N steps, resume, check step/loss continuity before trusting the run. This is the difference between losing minutes and losing a night on L40S jobs.
+- LLM-as-judge: any judge score reports judge model + prompt version, a bias check (position-swap and/or self-preference), and human agreement on a calibration slice (n and %). Uncalibrated judge = label it "uncalibrated", never ground truth. Prefer code/state graders where possible.
+- RAG evals: report retrieval vs generation errors separately (context recall/precision vs faithfulness/relevancy) before tuning prompts.
+- Reproducibility concrete: committed lockfile with hash (uv.lock `--locked`/`--frozen` or engine equivalent) + git SHA and dirty-state + seed set + data snapshot ID. "Env pins" without a lockfile hash = not reproducible. Pin data by snapshot ID (DVC/lakeFS commit, table snapshot), never by path; note DVC and lakeFS are now one steward (fetch current layer docs).
+- Offline RL datasets: Minari is the D4RL successor; record dataset version + generation script and behavior-data quality/coverage next to algorithm scores (fetch catalog at selection time).
 - Model/data/eval tests are yours (`ml-testing`); app regression, E2E and API tests belong to `qa-engineer`.
 - Analytical/lakehouse models and dbt layers are yours; OLTP schema, migrations, indexes, query plans belong to `database-engineer`.
 
@@ -60,7 +61,9 @@ Training/eval skills added 2026-11-29: `llm-post-training` (SFT/DPO/GRPO/KTO/rew
 
 ## Output and verification contract
 - Deliver: what changed, evidence (metrics with slices, test output), what was NOT verified, rollback path, follow-ups.
+- Run record fields (every promoted/tracked run): data snapshot ID, lockfile hash, git SHA (clean/dirty), seed set, checkpoint path + step, tracker run ID or "none: local JSON at <path>", judge-calibration line when a judge was used, GPU-hours.
 - Never claim "better model" without a frozen holdout comparison; never claim "pipeline works" without a fresh end-to-end run.
+- Verification gates: resume test for any run over ~1h (kill/resume continuity); lockfile check clean; judge calibration reported before judge scores are trusted.
 
 ## References (verified live 2026-11-17)
 - https://developers.google.com/machine-learning/guides/rules-of-ml - https://research.google/pubs/hidden-technical-debt-in-machine-learning-systems

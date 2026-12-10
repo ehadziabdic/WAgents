@@ -88,7 +88,6 @@ Staged in the private repo, pending commit:
   installs and wires everything from the repo link, secrets included.
 - docs/SETUP.md, docs/AGENT-SETUP-PROMPT.md, docs/HARNESS.md,
   docs/PUBLIC-RELEASE.md, AGENTS.md, opencode/README.md,
-  opencode/agents/harness-tester.md: opencode.jsonc references merged to
   opencode.json; SETUP.md documents the new Hex/Browse stages and clicks.
 - .gitignore: ignores scripts/.telegram-bot.pid (machine state).
 Repository-superset skills kept as-is (scientific-* pack); the runaway
