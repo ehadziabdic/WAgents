@@ -70,7 +70,7 @@ code they govern. Project instructions extend, and override, the global wagents 
 
 ### MCP tiers
 
-Always on (three, no wake step): `context7` current docs, `mermaid-chart` workflow/flow/sequence diagrams, `browse` signed-in Brave sessions and login or 2FA handoffs (local, one small process). Web search = built-in `websearch` tool only (OpenChamber-configured provider (tavily key present; exa needs EXA_API_KEY env)); never an MCP search server. Memory = `tools.memory` (opencode-mem) + `openchamber_memory`; never a memory MCP server.
+Always on (three, no wake step): `context7` current docs, `mermaid-chart` workflow/flow/sequence diagrams, `browse` signed-in Brave sessions and login or 2FA handoffs (local, one small process). Web search = built-in `websearch` tool only (OpenChamber-configured provider (exa; EXA_API_KEY in environment.json)); never an MCP search server. Memory = `tools.memory` (opencode-mem) + `openchamber_memory`; never a memory MCP server.
 
 On demand (disabled at rest; connect before use, disconnect after):
 - Remote: `airtable` faculty dashboard (retired `airtable-faculty` skill 2026-11-30; `manage_automation_sections` manages Automations panel sections and assignments, never hand-edit base metadata), `vgpu` WebGPU docs and verified examples (2 tools; wake for WebGPU tasks).
@@ -135,4 +135,3 @@ Short pointer index (full detail lives in the lane guides and skills named):
 - Memory Graph UI visualizes opencode-mem; agents use `tools.memory` (search/list/profile); semantic recall via `openchamber_memory`. Limits: `tools.openchamber_usage` when exposed (quote `fetchedAt`, unit, window, reset); else ask user to read Settings > Usage; never guess limits/resets/trends. App series: wake `vercel` observability (`get_observability_schema` first) or `data-duckdb-query`; recurring checks via automation tools, never sleep loops.
 
 - Stremio server: when the user says run/start the Stremio server, run `powershell -ExecutionPolicy Bypass -File "C:\Users\eminha\Documents\scripts\stremio-control.ps1" --start`; when the user says stop the Stremio server, run `powershell -ExecutionPolicy Bypass -File "C:\Users\eminha\Documents\scripts\stremio-control.ps1" --stop` via the shell tool. No other Stremio steps.
-

@@ -29,7 +29,7 @@ try {
       [['warming'], false],
       [['tool_output', 'max_lines'], 1000],
       [['tool_output', 'max_bytes'], 25600],
-      [['websearch', 'provider'], 'tavily'],
+      [['websearch', 'provider'], 'exa'],
     ];
     // Private reinstall replaces the plugin + Vercel provider references with paths
   // inside THIS machine's config roots, so the OpenChamber plugin resolves on any

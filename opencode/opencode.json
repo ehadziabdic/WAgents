@@ -49,7 +49,7 @@
   ],
   "warming": false,
   "websearch": {
-    "provider": "tavily"
+    "provider": "exa"
   },
 
   // Keep long implementation sessions usable: retain a larger recent tail and
