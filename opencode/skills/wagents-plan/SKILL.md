@@ -170,7 +170,7 @@ Drafting the plan itself may be delegated AFK to a subagent (`documentation-spec
 
 **"Plan complete and saved to `<WAGENTS-DIR>/docs/plans/<filename>.md`. Execution profile:**
 
-**1. Supervised (default)** - execute in this session with `wagents-execute`, stop-and-ask on ambiguity, checkpoints for review
+**1. Supervised (default)** - execute in this session with `wagents-execute`, stop-and-ask on ambiguity, checkpoints for review (human approval + deterministic gates; LLM review per AGENTS review tiers)
 
 **2. AFK (`wagents-delegate`)** - unattended execution from the confirmed plan: fresh implementer per task, controller rulings instead of stalls, frozen test seams
 
@@ -180,6 +180,6 @@ Drafting the plan itself may be delegated AFK to a subagent (`documentation-spec
 
 **If Supervised chosen:**
 - **REQUIRED SUB-SKILL:** Use `wagents-execute`
-- Batch execution with checkpoints for review
+- Batch execution with checkpoints for review (human approval + deterministic gates; LLM review per AGENTS review tiers)
 
 End the handoff message with one `Next step:` line naming the chosen profile and first task.

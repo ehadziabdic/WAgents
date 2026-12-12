@@ -1,6 +1,6 @@
 ---
 name: docx
-description: "Use when the user wants to create, read, edit, or manipulate Word documents (.docx/.dotx): professional documents with tables of contents, headings, page numbers, or letterheads; extracting or reorganizing content; inserting or replacing images; find-and-replace; tracked changes or comments; polished Word output. Also for 'report', 'memo', 'letter', or 'template' deliverables as Word/.docx. Do NOT use for PDFs, spreadsheets, Google Docs, or general coding unrelated to document generation."
+description: "Use when the user wants to create, read, edit, or manipulate Word documents (.docx/.dotx), including any mention of 'Word doc' or 'word document': professional documents with tables of contents, headings, page numbers, or letterheads; extracting or reorganizing content; inserting or replacing images; find-and-replace; tracked changes or comments; polished Word output. Also for 'report', 'memo', 'letter', or 'template' deliverables as Word/.docx. Do NOT use for PDFs, spreadsheets, Google Docs, or general coding unrelated to document generation."
 license: Complete terms in LICENSE.txt
 ---
 <!-- Modified locally from anthropics/skills@c82f95bc9d46711013adb11f692bcd915f559ce0 (Apache-2.0): frontmatter description quoting normalized 2026-12-12; see LICENSE.txt. -->

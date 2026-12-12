@@ -71,6 +71,7 @@ digraph process {
         "Implementer asks questions?" [shape=diamond];
         "Answer questions, provide context" [shape=box];
         "Implementer implements, tests, commits, self-reviews" [shape=box];
+        "LLM review triggered or sampled? (AGENTS review tiers)" [shape=diamond];
         "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)" [shape=box];
         "Spec ✅ and quality approved?" [shape=diamond];
         "Finding conflicts with plan text?" [shape=diamond];
@@ -98,7 +99,9 @@ digraph process {
     "Implementer asks questions?" -> "Answer questions, provide context" [label="yes"];
     "Answer questions, provide context" -> "Implementer implements, tests, commits, self-reviews";
     "Implementer asks questions?" -> "Implementer implements, tests, commits, self-reviews" [label="no"];
-    "Implementer implements, tests, commits, self-reviews" -> "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)";
+    "Implementer implements, tests, commits, self-reviews" -> "LLM review triggered or sampled? (AGENTS review tiers)";
+    "LLM review triggered or sampled? (AGENTS review tiers)" -> "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)" [label="yes"];
+    "LLM review triggered or sampled? (AGENTS review tiers)" -> "Append completion to ledger, mark todo complete" [label="no - deterministic gates only"];
     "Generate review package, dispatch task reviewer (./task-reviewer-prompt.md)" -> "Spec ✅ and quality approved?";
     "Spec ✅ and quality approved?" -> "Append completion to ledger, mark todo complete" [label="yes"];
     "Spec ✅ and quality approved?" -> "Finding conflicts with plan text?" [label="no"];
@@ -126,7 +129,7 @@ digraph process {
 
 ## Fan-out / fan-in (parallel frontier)
 
-- **Fan-out:** maintain the ready frontier: tasks whose Blocked-by tasks are done. Dispatch independent frontier tasks in parallel (fresh implementer subagent per task, own brief and report files). Isolation follows AGENTS.md precedence: parallel writers on the same repo need worktrees or sequential merge points; never two writers on the same files at once. Parallel rules follow AGENTS.md (single source): read-only fan-out unrestricted, writers only on disjoint files or isolation, when in doubt sequential.
+- **Fan-out:** maintain the ready frontier: tasks whose Blocked-by tasks are done. Dispatch independent frontier tasks in parallel (fresh implementer subagent per task, own brief and report files). Isolation follows AGENTS.md precedence: parallel writers that commit run only in isolated worktrees (disjoint files are necessary but not sufficient; one checkout has one git index); never two writers on the same files at once. Parallel rules follow AGENTS.md (single source): read-only fan-out unrestricted, committing writers worktree-only, non-committing editors disjoint-files only, when in doubt sequential.
 - **Fan-in:** collect reports as tasks finish, run sampled/high-risk task review (AGENTS review policy), merge/commit in dependency order, run the full suite at integration points (not after every task), then launch the next frontier. Repeat until the frontier is empty or the run cap hits.
 - **Cap:** parallel batch size follows the plan contract and tool limits; when in doubt dispatch sequentially. The 5-round breaker still applies per task.
 
@@ -287,7 +290,7 @@ and fix-round diffs need it.
   a pointer to that ledger entry in the dispatch.
 - Record the implementer's agent identity from the dispatch result —
   fix-loop rounds 1-3 resume this agent.
-- Never dispatch multiple implementation writers in parallel on the same files or shared state (conflicts); disjoint-file writers may run in parallel per the AGENTS parallelism rule.
+- Never dispatch multiple committing implementation writers in parallel in the same worktree (git index races, lost commits); parallel committing writers require isolated worktrees per the AGENTS parallelism rule.
 
 Template: [implementer-prompt.md](implementer-prompt.md)
 
@@ -364,7 +367,7 @@ Template: [task-reviewer-prompt.md](task-reviewer-prompt.md)
 ### 4. The fix loop
 
 The loop triggers when the review reports spec ❌, any Critical or Important
-finding, or a ⚠️ item you confirmed as a real gap.
+finding, or a ⚠️ item you confirmed as a real gap. Blocking means Critical or Important (severity mapping in the task-reviewer prompt).
 
 Before the loop starts, three routes leave it immediately:
 

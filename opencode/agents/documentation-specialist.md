@@ -26,7 +26,7 @@ Load via the Skill tool; never assume an optional skill exists.
 
 **Long-form co-authoring (vendored from anthropics/skills):** `doc-coauthoring` — structured multi-turn document co-authoring workflow for large or sensitive documents.
 
-**Creative & comms bench:** `theme-factory` (themed styling), `skill-creator` (authoring new skills).
+**Creative & comms bench:** `theme-factory` (themed styling), `wagents-forge` (authoring new skills).
 
 **Quality & context:** `output-completeness` (complete), `microsoft-docs` (platform accuracy), built-in `read`/`glob`/`grep` (document only what the code says). Notion MCP/skills removed; prior notes from `tools.memory`/local files.
 

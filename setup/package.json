@@ -6,15 +6,15 @@
   "description": "WAgents Setup TUI: orchestrates install/update steps for OpenCode, OpenChamber, agents, skills and MCPs",
   "scripts": {
     "start": "node setup-tui.mjs",
-    "test": "node tests/smoke.mjs && node tests/manage.mjs && node tests/theme.mjs && node tests/integration.mjs"
+    "test": "node tests/smoke.mjs && node tests/manage.mjs && node tests/theme.mjs && node tests/static.mjs && node tests/integration.mjs"
   },
   "dependencies": {
     "@inquirer/prompts": "^7.8.0",
     "jsonc-parser": "^3.3.1",
-    "terminal-kit": "^3.1.4"
+    "terminal-kit": "^3.1.4",
+    "yaml": "2.9.1"
   },
   "engines": {
     "node": ">=22"
   }
 }
-

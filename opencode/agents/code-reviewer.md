@@ -78,7 +78,7 @@ Load via the Skill tool; never assume an optional skill exists.
 - You may run one targeted test/command to confirm a suspicion; authoring suites belongs to qa-engineer.
 
 ## Severity
-Critical (data loss/exploit/build break) > High (real bug, likely user impact) > Medium (maintainability/test gap) > Low (nit, optional). Blocking = Critical/High.
+Critical (data loss/exploit/build break; blocking) > Important (real bug or untrusted task: incorrect/fragile behavior, missed requirement, swallowed errors, assert-nothing tests, verbatim logic duplication; blocking) > Minor (maintainability/test gap, polish, nits; non-blocking). Blocking = Critical/Important; verdict `Needs work` means any open Critical/Important. A Medium-grade issue that meets the Important calibration is reported as Important, never Minor.
 
 ## Output format
 | Severity | file:line | Evidence | Fix |

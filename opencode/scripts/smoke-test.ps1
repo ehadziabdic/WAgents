@@ -66,7 +66,7 @@ Write-Host ""
 Write-Host "2. Agents" -ForegroundColor Cyan
 try {
     $agents = @(((& opencode api get /api/agent 2>&1 | Out-String) | ConvertFrom-Json).data)
-    Check "agent registry" ($agents.Count -ge 19) ("$($agents.Count) agents")
+    Check "agent registry" ($agents.Count -ge 19) ("$($agents.Count) agents" + $(if ($agents.Count -lt 19) { " - if agent files exist on disk, the running server snapshot is stale: restart OpenCode and re-run" } else { "" }))
     $files = @(Get-ChildItem (Join-Path $Config "agents") -Filter *.md -File -ErrorAction SilentlyContinue)
     $missing = @()
     foreach ($f in $files) {
@@ -150,8 +150,20 @@ try {
     $catPath = Join-Path $Config "skills-catalog.md"
     if (Test-Path $catPath) {
         $cat = Get-Content -LiteralPath $catPath -Raw
-        $missingCat = @($dirs | Where-Object { $cat -notmatch [regex]::Escape(('`' + $_.Name + '`')) })
-        Check "skills-catalog covers all skill dirs" ($missingCat.Count -eq 0) $(if ($missingCat.Count) { "missing: " + ($missingCat.Name -join ', ') } else { "$($dirs.Count) dirs indexed" })
+        $catDirs = @($dirs | Where-Object { $_.Name -notlike '*.disabled' })
+        $missingCat = @($catDirs | Where-Object { $cat -notmatch [regex]::Escape(('`' + $_.Name + '`')) })
+        $catIds = @([regex]::Matches($cat, '(?m)^- `([^`]+)`') | ForEach-Object { $_.Groups[1].Value })
+        $extraCat = @($catIds | Where-Object { $catDirs.Name -notcontains $_ })
+        Check "all catalog entries have skill dirs" ($extraCat.Count -eq 0) $(if ($extraCat.Count) { "stale: " + ($extraCat -join ', ') } else { "$($catIds.Count) entries valid" })
+        Check "skills-catalog covers all skill dirs" ($missingCat.Count -eq 0) $(if ($missingCat.Count) { "missing: " + ($missingCat.Name -join ', ') } else { "$($catDirs.Count) dirs indexed" })
+    }
+    $mirrorBuild = Join-Path $env:USERPROFILE ".gemini\config\agents\[WAgent] Build.md"
+    $liveBuild = Join-Path $Config "agents\[WAgent] Build.md"
+    if ((Test-Path $mirrorBuild) -and (Test-Path $liveBuild)) {
+        $footOf = { param($p) $txt = Get-Content -LiteralPath $p -Raw; $i = $txt.IndexOf('## OpenChamber tools'); if ($i -ge 0) { $txt.Substring($i) } else { '' } }
+        $liveFoot = & $footOf $liveBuild
+        $mirFoot = & $footOf $mirrorBuild
+        Check "mirror footer parity (Gemini Build.md)" ($liveFoot -eq $mirFoot) $(if ($liveFoot -eq $mirFoot) { "identical" } else { "DRIFTED - refresh mirror footer from live" })
     }
     $py = Get-Command python -ErrorAction SilentlyContinue
     if ($py) {
@@ -170,50 +182,66 @@ for p in glob.glob(r'$Config\agents\*.md')+glob.glob(r'$Config\skills\*\SKILL.md
     except Exception: bad+=1
 print(bad)" 2>$null
         if ($badYaml -eq 'SKIP') {
-            Write-Host "        (YAML check skipped: pyyaml absent)" -ForegroundColor DarkGray
-        } else {
+            Warn "frontmatter YAML valid (agents+skills)" "skipped: pyyaml absent, CI static test is authoritative"
+        } elseif ($badYaml -match '^\d+$') {
             Check "frontmatter YAML valid (agents+skills)" ([int]$badYaml -eq 0) "$badYaml invalid"
+        } else {
+            Check "frontmatter YAML valid (agents+skills)" $false "python produced no count"
         }
+    } else {
+        Warn "frontmatter YAML valid (agents+skills)" "skipped: python absent, CI static test is authoritative"
     }
 } catch {
     Check "parity section" $false $_.Exception.Message
 }
 
-# -------------------------------------------------------------- 3c. byte budgets (Pass4 P4-9)
+# -------------------------------------------------------------- 3c. char budgets (Pass4 P4-9, hardened Pass5 P5-6)
 Write-Host ""
-Write-Host "3c. Byte budgets (ratchet: raise consciously, never silently)" -ForegroundColor Cyan
+Write-Host "3c. Char budgets (ratchet: raise consciously, never silently)" -ForegroundColor Cyan
 try {
-    $agentsRaw = Get-Content -LiteralPath (Join-Path $Config "AGENTS.md") -Raw
-    Check "AGENTS.md byte budget" ($agentsRaw.Length -le 23200) "$($agentsRaw.Length) chars (ceiling 23200, post-Pass4 baseline 22067)"
+    $agentsPath = Join-Path $Config "AGENTS.md"
+    if (Test-Path $agentsPath) {
+        $agentsRaw = Get-Content -LiteralPath $agentsPath -Raw
+        Check "AGENTS.md char budget" ($agentsRaw.Length -le 23200) "$($agentsRaw.Length) chars (ceiling 23200, post-Pass5 baseline 22579)"
+    } else {
+        Check "AGENTS.md char budget" $false "AGENTS.md missing (length 0 would false-PASS)"
+    }
     $delPath = Join-Path $Config "skills\wagents-delegate\SKILL.md"
     if (Test-Path $delPath) {
         $delRaw = Get-Content -LiteralPath $delPath -Raw
-        Check "wagents-delegate byte budget" ($delRaw.Length -le 38900) "$($delRaw.Length) chars (ceiling 38900, baseline 37036)"
+        Check "wagents-delegate char budget" ($delRaw.Length -le 38900) "$($delRaw.Length) chars (ceiling 38900, post-Pass5 baseline 37627)"
+    } else {
+        Check "wagents-delegate char budget" $false "wagents-delegate SKILL.md missing"
     }
     $py2 = Get-Command python -ErrorAction SilentlyContinue
     if ($py2) {
-        $metrics = & python -c "import glob,yaml
+        $metrics = (& python -c "import glob,re,yaml
 vis=0; tot=0
 for p in glob.glob(r'$Config\skills\*\SKILL.md'):
     t=open(p,encoding='utf-8',errors='ignore').read()
-    parts=t.split('---')
-    if len(parts)<3: continue
-    try: fm=yaml.safe_load(parts[1]) or {}
+    m=re.match(r'\A\ufeff?---\r?\n(.*?)\r?\n---', t, re.S)
+    if not m: continue
+    try: fm=yaml.safe_load(m.group(1))
     except Exception: continue
+    if not isinstance(fm, dict): continue
     meta=fm.get('metadata') or {}
-    if str(meta.get('opencode/autoinvoke','')).lower()=='false': continue
+    if not isinstance(meta, dict): meta={}
+    v=meta.get('opencode/autoinvoke')
+    if v is False or str(v).lower()=='false': continue
     vis+=1; tot+=len(str(fm.get('description') or ''))
-print(str(vis)+' '+str(tot))" 2>$null
+print(str(vis)+' '+str(tot))" 2>$null | Out-String).Trim()
         if ($metrics -match '^(\d+) (\d+)$') {
             $vc = [int]$Matches[1]; $dc = [int]$Matches[2]
             Check "visible skill count budget" ($vc -le 16) "$vc visible (ceiling 16)"
-            Check "visible description byte budget" ($dc -le 4350) "$dc chars (ceiling 4350, post-Pass4 baseline 4135)"
+            Check "visible description char budget" ($dc -le 4350) "$dc chars (ceiling 4350, post-Pass5 baseline 4302)"
         } else {
-            Write-Host "        (visible-skill metrics skipped: python/yaml unavailable)" -ForegroundColor DarkGray
+            Warn "visible-skill metrics" "python produced no count; CI static test is authoritative"
         }
+    } else {
+        Warn "visible-skill metrics" "skipped: python absent; CI static test is authoritative"
     }
 } catch {
-    Check "byte budget section" $false $_.Exception.Message
+    Check "char budget section" $false $_.Exception.Message
 }
 
 # -------------------------------------------------------------- 4. plugins
@@ -250,9 +278,9 @@ try {
     $active = @("context7", "mermaid-chart", "browse")
     $notUp = @()
     foreach ($s in $active) {
-        if (-not ($connected | Where-Object { $_ -match [regex]::Escape($s) })) { $notUp += $s }
+        if (-not ($connected | Where-Object { $_ -match ('\b' + [regex]::Escape($s) + '\b') })) { $notUp += $s }
     }
-    $lattState = if ($connected | Where-Object { $_ -match 'lattedit-app' }) { "connected" } elseif ($disabled | Where-Object { $_ -match 'lattedit-app' }) { "disabled (on-demand)" } else { "MISSING" }
+    $lattState = if ($connected | Where-Object { $_ -match '\blattedit-app\b' }) { "connected" } elseif ($disabled | Where-Object { $_ -match '\blattedit-app\b' }) { "disabled (on-demand)" } else { "MISSING" }
     Check "always-on servers connected" ($notUp.Count -eq 0 -and $lattState -ne "MISSING") $(if ($notUp.Count) { "not connected: " + ($notUp -join ', ') } else { "$($active.Count) servers; lattedit-app: $lattState" })
 } catch {
     Check "MCP list" $false $_.Exception.Message

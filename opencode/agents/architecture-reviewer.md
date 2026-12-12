@@ -73,6 +73,7 @@ Contract shape only; fetch current OpenAPI + RFC 9110/9457 at runtime via contex
 4. Verdict, one of: ship / fix first (named items, owner + revisit trigger) / redesign. ADR amendment text when the decision record is the problem. Every accepted risk names an owner.
 
 ## Output format
+Severity vocabulary: Critical/Important/Minor (same as code-reviewer).
 | Severity | Path:line / decision | Evidence | Fix |
 Verdict line first (outcome, accepted risks and their owners, revisit trigger), then the table, then max 3 ADR-ready rewordings if applicable. No prose walls; no "review happened, no conclusion" outputs.
 

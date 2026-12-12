@@ -32,10 +32,32 @@ for (const name of fs.readdirSync(skillsDir).filter(n => fs.existsSync(path.join
 }
 const vis = rows.filter(r => !r.hidden);
 const hid = rows.filter(r => r.hidden);
+const GROUPS = [
+  ['WAgents workflow core', n => n.startsWith('wagents-')],
+  ['Ops and deploy', n => n.startsWith('devops-')],
+  ['ML and data', n => n.startsWith('llm-') || n.startsWith('ml-') || n.startsWith('data-')],
+  ['Design taste and UI/UX', n => n.startsWith('ui-ux-') || n.startsWith('taste-')],
+  ['Media', n => n.startsWith('hyperframes-')],
+  ['Security', n => n.startsWith('security-') || n.startsWith('strix-')],
+];
+const grouped = new Map(GROUPS.map(([label]) => [label, []]));
+const other = [];
+for (const r of hid) {
+  const g = GROUPS.find(([, test]) => test(r.name));
+  if (g) grouped.get(g[0]).push(r); else other.push(r);
+}
+const hiddenLines = [];
+for (const [label, list] of grouped) {
+  if (!list.length) continue;
+  hiddenLines.push(`### ${label} (${list.length})`, '', ...list.map(r => `- \`${r.name}\` - ${r.desc}`), '');
+}
+if (other.length) {
+  hiddenLines.push(`### Hidden (other, A-Z) (${other.length})`, '', ...other.map(r => `- \`${r.name}\` - ${r.desc}`), '');
+}
 const catalog = [
   '# Skill catalog',
   '',
-  'On-demand index of every installed skill. OpenCode advertises only ID, name and description at each model step, then loads the SKILL.md body with the `skill` tool when it is selected. A hidden skill (`opencode/autoinvoke: false`) is still registered: it is not advertised, but it loads by exact ID. You can also load one by mentioning `@skill-id` in a prompt.',
+  'On-demand index of every installed skill. OpenCode advertises only ID, name and description at each model step, then loads the SKILL.md body with the `skill` tool when it is selected. A hidden skill (`opencode/autoinvoke: false`) is still registered: it is not advertised, but it loads by exact ID. You can also load one by mentioning `@skill-id` in a prompt. Hidden entries are grouped by domain; read only the group your task matches.',
   '',
   `Visible (${vis.length}) are advertised automatically; hidden (${hid.length}) need this catalog to be found.`,
   '',
@@ -43,8 +65,7 @@ const catalog = [
   ...vis.map(r => `- \`${r.name}\` - ${r.desc}`),
   '',
   '## Hidden',
-  ...hid.map(r => `- \`${r.name}\` - ${r.desc}`),
-  '',
+  ...hiddenLines,
 ].join('\n');
 const out = path.join(root, 'skills-catalog.md');
 fs.writeFileSync(out, catalog);

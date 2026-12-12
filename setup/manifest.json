@@ -739,14 +739,6 @@
       ]
     },
     {
-      "id": "skill-creator",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
       "id": "strix-pentest-setup",
       "offensive": true,
       "editions": [

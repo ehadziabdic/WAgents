@@ -125,8 +125,8 @@ Skip any step = lying, not verifying
 
 ## Pipeline checklist (merged from wagents-verify stub)
 
-1. **Test execution:** run the full project test runner (`npm test`, `pytest`, etc.). Confirm zero failures.
-2. **Type check:** run compiler static checks (`tsc --noEmit`, `mypy`). Ensure zero errors.
-3. **Build check:** validate production bundling/compilation where applicable.
+1. **Tier check:** run the gate tier the AGENTS.md review policy assigns to this point (focused checks per task; full suite/typecheck/lint/build at integration/finish). Confirm zero failures at the assigned tier.
+2. **Type check:** run compiler static checks (`tsc --noEmit`, `mypy`) at the assigned tier. Ensure zero errors.
+3. **Build check:** validate production bundling/compilation where the assigned tier or applicability requires it.
 4. **Diff inspection:** check `git status` and `git diff` for stray files, debug logs, or exposed keys.
 5. **Report:** summarize passed checks and evidence in the completion message.

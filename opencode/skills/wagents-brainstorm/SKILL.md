@@ -15,8 +15,8 @@ design, and get your human partner's approval.
 Do NOT invoke any implementation skill, write any code, scaffold any
 project, or take any implementation action until you have told your
 human partner what you intend and they have approved it. This applies
-to EVERY task on EVERY path below — the ceremony scales with the task;
-the approval gate never does.
+to every Bounded and Architectural task below; Trivial tasks are exempt (see the Trivial exemption) — the ceremony scales with the task;
+the approval gate never does where it applies.
 </HARD-GATE>
 
 ## Three Paths

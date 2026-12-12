@@ -11,9 +11,9 @@ references only (see Privacy below).
 - `agents/` — `[WAgents] Build` (Build, default), `[WAgent] Plan` (planning),
   16 specialists; `[WAgent] Unrestricted` is a main agent, user-selected only
   (private edition only; absent from the public tree)
-- `skills/` — 117 skills: 16 advertised, 101 hidden but loadable by exact ID
+- `skills/` — 116 skills: 16 advertised, 100 hidden but loadable by exact ID
   (see `skills-catalog.md`)
-- `instructions/` — `wagents-global.md` (always loaded) + `jupyter-etf-server.md`
+- `instructions/` — `wagents-global.md` (always loaded), `deliverables-and-releases.md`, `stremio-server.md`
 - `commands/` — 7 thin slash wrappers over the `wagents-*` workflow skills
 - `templates/docx/` — Word templates (drop custom `.dotx` files here; agents list this folder)
 - `templates/pdf/` — LaTeX templates for PDF deliverables (default aqua; compile via lattedit)
@@ -26,8 +26,7 @@ references only (see Privacy below).
 - `.wagents/secrets/opencode-accounts.json` — private-edition account backup
   (gitignored in public installs)
 - `scripts/` — `pc-commands.ps1` (pinned PC surface: stremio-*, health, training-status,
-  docker-status), `stremio-control.ps1` (local copy; canonical script lives in
-  `Documents/scripts/`), `jupyter-etf-run.py`, `smoke-test.ps1`,
+  docker-status), `stremio-control.ps1` (bundled `-Action Start|Stop` control), `jupyter-etf-run.py`, `smoke-test.ps1`,
   `resolve-jailbreak.ps1` + `jailbreak-model-map.json` (private edition only)
 - `jailbreaks/` — separate git repo of model prompts, never mirrored here (ignored);
   `[WAgent] Unrestricted` loads exactly one model-matched file from it
@@ -46,8 +45,7 @@ report them to the parent agent, never work around them via shell.
 
 - `pc-commands.ps1 <verb>` — pinned PC surface: `stremio-start|stop|status`, `health`,
   `training-status`, `docker-status`
-- `C:\Users\eminha\Documents\scripts\stremio-control.ps1 --start|--stop` — Stremio server
-  (canonical script lives outside this repo; see AGENTS.md)
+- `scripts\stremio-control.ps1 -Action Start|Stop` (from opencode/scripts) — Stremio server control (owner Documents copy accepts `--start|--stop` if installed; see AGENTS.md)
 - `smoke-test.ps1` — live config health (agents, skills, MCPs, policies)
 - `opencode mcp list` — MCP server states (wake group stays disabled until `use <name> mcp`)
 

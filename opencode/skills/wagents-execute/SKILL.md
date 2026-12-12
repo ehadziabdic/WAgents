@@ -9,7 +9,7 @@ metadata:
 
 ## Overview
 
-Load plan, review critically, execute all tasks, report when complete.
+Load plan, review critically, execute all tasks, report when complete. Checkpoints here mean human approval plus deterministic gates; LLM review only per the AGENTS review tiers.
 
 **Profile:** This skill is the supervised execution profile (stop-and-ask). The profile is picked by asking the user after plan confirmation (Supervised is the suggested default). If the user picks AFK, use `wagents-delegate` instead. Mid-implementation switch: if the user prompts to switch (for example they must leave and say to go AFK), continue the remaining frontier under `wagents-delegate` rules from that point; if the user returns and wants supervision again, resume this profile. Finished tasks stay as done.
 
@@ -31,7 +31,7 @@ Load plan, review critically, execute all tasks, report when complete.
 For each task:
 1. Mark as in_progress
 2. Follow each step exactly (plan has bite-sized steps)
-3. Run verifications as specified
+3. Run verifications as specified (focused checks per task; full gates at integration/finish per AGENTS review tiers)
 4. Mark as completed
 5. Check off completed items in the plan task list after verification passes (folded from wagents-execute stub).
 

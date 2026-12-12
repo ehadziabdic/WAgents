@@ -1,6 +1,6 @@
 ---
 name: xlsx
-description: "Use any time a spreadsheet file is the primary input or output (.xlsx, .xlsm, .xltx, .csv, .tsv): opening, reading, editing, or fixing spreadsheets; adding columns or formulas; formatting, charting, cleaning or restructuring messy data; converting between tabular formats. Trigger especially on a spreadsheet filename or path and on messy-data cleanup. The deliverable must be a spreadsheet file. Do NOT trigger for Word documents, HTML reports, standalone scripts, database pipelines, or Google Sheets API work."
+description: "Use any time a spreadsheet file is the primary input or output (.xlsx, .xlsm, .xltx, .csv, .tsv): creating new spreadsheets from scratch or from other data sources, opening, reading, editing, or fixing spreadsheets; adding columns or formulas; formatting, charting, cleaning or restructuring messy data; converting between tabular formats. Trigger especially on a spreadsheet filename or path and on messy-data cleanup. The deliverable must be a spreadsheet file. Do NOT trigger for Word documents, HTML reports, standalone scripts, database pipelines, or Google Sheets API work."
 license: Complete terms in LICENSE.txt
 ---
 <!-- Modified locally from anthropics/skills@c82f95bc9d46711013adb11f692bcd915f559ce0 (Apache-2.0): frontmatter description quoting normalized 2026-12-12; see LICENSE.txt. -->

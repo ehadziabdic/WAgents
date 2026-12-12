@@ -1,6 +1,6 @@
 ---
 name: visual-explainer
-description: "Use when the user asks to explain a problem, issue, PR, or feature as an infographic: a step-by-step visual explanation starting from user code or actions, with a clear problem/solution boundary, syntax-highlighted snippets, and focused diagrams; supports standalone educational PDFs and Markdown-first PR explanations. Also apply when explicitly invoked by the repository PR writer."
+description: "Use when the user asks to explain a problem, issue, PR, or feature as an infographic: a step-by-step visual explanation starting from user code or actions, with a clear problem/solution boundary, syntax-highlighted snippets, and focused diagrams (optional images only for complex diagrams); supports standalone educational PDFs and Markdown-first PR explanations. Also apply when explicitly invoked by the repository PR writer."
 ---
 
 # Visual explainer

@@ -49,7 +49,7 @@ keeps the same layout without the secrets.
 |---|---|
 | **3 main agents** | Build (implements, default), Plan (chat/plan only), Unrestricted (user-selected only, private edition) |
 | **16 specialists** | architecture-reviewer, backend-engineer, code-reviewer, cybersec, database-engineer, debugger, devops-engineer, documentation-specialist, frontend-designer, frontend-engineer, legal-attorney, ml-engineer, performance-engineer, qa-engineer, research-specialist, security-engineer |
-| **117 skills** | `wagents-*` workflow family, design (taste, ui-ux, hallmark, hairline), documents, LLM/ML/DevOps packs; 16 advertised, 101 hidden but loadable by ID |
+| **116 skills** | `wagents-*` workflow family, design (taste, ui-ux, hallmark, hairline), documents, LLM/ML/DevOps packs; 16 advertised, 100 hidden but loadable by ID |
 | **MCP stack** | always-on: context7, browse, mermaid-chart, lattedit-app; wake-on-demand: shadcn, playwright, scrapling, iris, excalidraw, github, figma, sentry, airtable, huggingface, markitdown, canva, rea, vercel, strix, nordic office apps (wordcraft/gridcraft/deckcraft/pdfcraft), vgpu. Web search = built-in tool (Exa provider). Memory = opencode-mem + OpenChamber memory. |
 | **Documents** | Word from `templates/docx/` (aqua `#075E5D` default, real styles/TOC/fields), PDF from `templates/pdf/` LaTeX compiled via lattedit (editor bridge or REST) |
 | **Legal lane** | `legal-attorney` checks EU AI Act / GDPR / CRA / DSA on explicit request only, fetches law fresh every run |
@@ -135,7 +135,7 @@ enabled per session (`use <name> mcp`, or `scripts/mcp-toggle.ps1`).
 ## Repository structure
 
 - `opencode/agents/` - 3 main agents + 16 specialists + (private edition only) Unrestricted loader
-- `opencode/skills/` - 117 skills (16 advertised, 101 hidden-by-ID)
+- `opencode/skills/` - 116 skills (16 advertised, 100 hidden-by-ID)
 - `opencode/commands/` - 7 thin slash-command wrappers over workflow skills
 - `opencode/templates/docx/` + `opencode/templates/pdf/` - document templates
 - `opencode/scripts/` - pinned PC command surface (`pc-commands.ps1`), Stremio control, Jupyter runner, smoke test
@@ -144,4 +144,4 @@ enabled per session (`use <name> mcp`, or `scripts/mcp-toggle.ps1`).
 - `.github/workflows/verify.yml` - public CI (setup tests + syntax + release gate)
 
 The complete, private, ready-to-clone WAgents home setup: 3 main agents, 16 specialists,
-117 skills, Brave browser lane, LaTeX pipeline, MCP stack, training watchers.
+116 skills, Brave browser lane, LaTeX pipeline, MCP stack, training watchers.

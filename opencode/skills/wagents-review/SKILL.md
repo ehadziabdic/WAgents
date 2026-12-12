@@ -10,7 +10,7 @@ metadata:
 Dispatch a code reviewer subagent to catch issues before they cascade. The reviewer gets precisely crafted context for evaluation — never your session's history.
 
 **Core principle:** Review early, review often.
-Mechanism (merged from wagents-review stub): invoke the `code-reviewer` agent with fresh context. Focus: correctness (logic errors, off-by-one, races, edge cases), security (OWASP Top 10, injection, deserialization, credential leakage), architecture and clean code (single responsibility, coupling, naming), test coverage (failure paths tested, tests deterministic). Severity vocabulary stays Critical/Important/Minor.
+Mechanism (merged from wagents-review stub): invoke the `code-reviewer` agent with fresh context. Focus: correctness (logic errors, off-by-one, races, edge cases), security (OWASP Top 10, injection, deserialization, credential leakage), architecture and clean code (single responsibility, coupling, naming), test coverage (failure paths tested, tests deterministic). Severity vocabulary stays Critical/Important/Minor (definitions and the blocking escalation rule live in the code-reviewer agent).
 
 ## When to Request Review
 
@@ -30,13 +30,13 @@ Mechanism (merged from wagents-review stub): invoke the `code-reviewer` agent wi
 
 **1. Get git SHAs:**
 ```bash
-BASE_SHA=$(git rev-parse HEAD~1)  # or origin/main
+BASE_SHA=$(git merge-base HEAD origin/main)  # task reviews: the SHA recorded before dispatch; never HEAD~1 (truncates multi-commit work)
 HEAD_SHA=$(git rev-parse HEAD)
 ```
 
 **2. Dispatch code reviewer subagent:**
 
-Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md](code-reviewer.md)
+Dispatch the named `code-reviewer` agent (read-only lane), filling the template at [code-reviewer.md](code-reviewer.md) as the prompt body. Never a general-purpose subagent: that lane can edit the code under review.
 
 **Placeholders:**
 - `{DESCRIPTION}` - Brief summary of what you built
@@ -58,7 +58,7 @@ Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md
 
 You: Let me request code review before proceeding.
 
-BASE_SHA=$(git log --oneline | grep "Task 1" | head -1 | awk '{print $1}')
+BASE_SHA=$(git merge-base HEAD origin/main)  # or the SHA recorded before Task 2 dispatch
 HEAD_SHA=$(git rev-parse HEAD)
 
 [Dispatch code reviewer subagent]
