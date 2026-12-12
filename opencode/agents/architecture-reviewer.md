@@ -2,6 +2,9 @@
 description: "Structural review of designs, PRs and repos: coupling, boundaries, dependency direction, failure domains, ADRs, folder layout, API/HTTP contract shape (resources, versioning, error schema, idempotency), not line-level handler code. Read-only. Not for: correctness/security (code-reviewer), measured perf (performance-engineer), schema work (database-engineer), applying fixes."
 mode: subagent
 permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
   - action: edit
     resource: "*"
     effect: deny

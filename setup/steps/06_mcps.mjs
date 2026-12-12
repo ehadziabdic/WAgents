@@ -19,6 +19,7 @@ try {
     default: defaults,
   }, defaults);
   const changed = [];
+  const modes = {};
   const deferred = [];
   const secretRefs = {};
   const storeFile = path.join(path.dirname(ctx.statePath), 'secrets.json');
@@ -36,6 +37,7 @@ try {
       ],
       default: defaultMode,
     }, defaultMode);
+    modes[id] = mode;
     const envName = m.env || `${id.toUpperCase()}_TOKEN`;
     if (mode === 'now') {
       const secret = await askPassword(`mcp.${id}.secret`, { message: `${id}: ${envName}` }, '');
@@ -57,7 +59,7 @@ try {
   }
   ctx.state.secrets = { ...(ctx.state.secrets || {}), ...secretRefs };
   ctx.state.deferred = deferred;
-  ctx.state.steps.mcps = { status: deferred.length ? 'needs-config' : 'done', hash: null, attempts: 1, changed };
+  ctx.state.steps.mcps = { status: deferred.length ? 'needs-config' : 'done', hash: null, attempts: 1, changed, modes };
   ctx.save();
   finish('mcps', deferred.length ? 'needs-config' : 'done', changed.length > 0, { changed, deferred, secretRefs: Object.keys(secretRefs), note: 'OAuth servers need `opencode mcp auth <id>` in a real terminal.' });
 } catch (e) { failStep(ctx, 'mcps', e); }

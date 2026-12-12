@@ -18,7 +18,7 @@ try {
   if (exists(cfgPath)) {
     const patches = [
             [['permissions'], [
-        ...(ctx.answers.allowAllConsent === false ? [] : [{ action: '*', resource: '*', effect: 'allow' }]),
+        ...(ctx.answers.allowAllConsent === true ? [{ action: '*', resource: '*', effect: 'allow' }] : []),
         { action: 'read', resource: '*.env', effect: 'deny' },
         { action: 'read', resource: '*.env.*', effect: 'deny' },
         { action: 'read', resource: '*.env.example', effect: 'allow' },
@@ -39,6 +39,7 @@ try {
       // summary and every agent keep inheriting the session model (same model
       // for everyone). tool_output caps truncate display only; full output is
       // saved to a managed file by OpenCode.
+      [['default_agent'], '[WAgent] Build'],
       [['warming'], false],
       [['tool_output', 'max_lines'], 1000],
       [['tool_output', 'max_bytes'], 25600],
@@ -111,6 +112,7 @@ try {
   if (exists(path.join(ctx.repo, 'opencode', 'agents')))
     changed.push(...copyDirFiltered(path.join(ctx.repo, 'opencode', 'agents'), path.join(ctx.configRoot, 'agents'), agentFilter, ctx.dryRun).map(x => `agents/${x}`));
   ctx.state.steps.opencode_config = { status: 'done', hash: null, attempts: 1, changed };
+  ctx.state.consent = { allowAll: ctx.answers.allowAllConsent === true, edition: ctx.edition, at: new Date().toISOString() };
   ctx.save();
   finish('opencode_config', 'done', changed.length > 0, { changed, configRoot: ctx.configRoot });
 } catch (e) { failStep(ctx, 'opencode_config', e); }

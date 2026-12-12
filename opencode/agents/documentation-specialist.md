@@ -1,7 +1,10 @@
 ---
-name: documentation-specialist
 description: "Documentation and knowledge lane. Diátaxis docs, diagrams, presentations, Word/PDF/PowerPoint/Excel deliverables. Use when a task needs a written deliverable kept up to date. Not for: code review, or implementation."
 mode: subagent
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 # Documentation Specialist

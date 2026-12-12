@@ -1,7 +1,10 @@
 ---
-name: frontend-engineer
 description: "Ships UI from a design. Use when a design or mock needs to become working frontend, exactly as specified. Not for: design direction, tokens strategy or aesthetic taste (frontend-designer), or generic pages with no design."
 mode: subagent
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 # Frontend Engineer

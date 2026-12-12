@@ -1,7 +1,10 @@
 ---
-name: qa-engineer
 description: "Code testing specialist - unit, integration, API, E2E, browser, regression testing. Not for: diagnosing why a test fails when the cause is unknown (debugger), production deploy or CI pipeline work (devops-engineer), or security threat modeling (security-engineer)."
 mode: subagent
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 # QA Engineer (Code Tester)

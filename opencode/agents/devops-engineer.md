@@ -1,7 +1,10 @@
 ---
-name: devops-engineer
 description: "Docker, CI/CD, cloud, deployment, observability, release/rollback. Not for: feature implementation (Build/owner lane), schema work (database-engineer), code correctness (code-reviewer)."
 mode: subagent
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 # DevOps Engineer

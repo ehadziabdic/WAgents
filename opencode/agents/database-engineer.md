@@ -1,7 +1,10 @@
 ---
-name: database-engineer
 description: "Data layer work. Use when schema, migrations, indexes, query plans or N+1 are the task (SQLite/node:sqlite, Postgres, Airtable-backed apps). Not for: business logic (backend-engineer), API contracts (architecture-reviewer), production deploys (devops-engineer), profiling beyond the query path (performance-engineer), or UI."
 mode: subagent
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 # Database Engineer

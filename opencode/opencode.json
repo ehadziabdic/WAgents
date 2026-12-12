@@ -187,7 +187,7 @@
   ],
 
   // ---------------------------------------------------------------------------
-  // MCP - 6 active, 12 wake-on-demand. `execution` bounds the default 12h hang.
+  // MCP - 3 active (context7, browse, mermaid-chart), rest wake-on-demand. `execution` bounds the default 12h hang.
   // ---------------------------------------------------------------------------
   "mcp": {
     "timeout": {
@@ -408,5 +408,6 @@
   "tool_output": {
     "max_lines": 1000,
     "max_bytes": 25600
-  }
+  },
+  "default_agent": "[WAgent] Build"
 }

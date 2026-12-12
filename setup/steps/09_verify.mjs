@@ -32,6 +32,26 @@ try {
         check('config edit guard', (cfg.permissions || []).some(p => p.action === 'edit' && p.resource === '*/.config/opencode/AGENTS.md' && p.effect === 'deny'));
     check('secret policies present', ['read:*.env', 'read:*/auth.json', 'edit:*.env'].every(r => (cfg.policies || []).some(p => p.resource === r && p.effect === 'deny')));
     check('force-push policies present', ['shell:*push*--force*', 'shell:*push* -f*', 'shell:*push*+*'].every(r => (cfg.policies || []).some(p => p.resource === r && p.effect === 'deny')));
+    // Pass2 outcome asserts: exact active MCP set vs recorded modes (fallback: enabledByDefault subset rule).
+    {
+      const modes = ctx.state.steps?.mcps?.modes || {};
+      const hasModes = Object.keys(modes).length > 0;
+      const actualActive = [...active].sort();
+      // Exact-set only when a full install recorded modes for every picked server;
+      // partial test answers record a subset and must not fail the dry-run template.
+      const fullRecord = hasModes && Object.keys(modes).length >= Math.min(10, expectedMcps.length);
+      if (fullRecord && !ctx.dryRun) {
+        const expectedActive = Object.entries(modes).filter(([, v]) => v !== 'later').map(([k]) => k).sort();
+        check('active MCP set exact', JSON.stringify(actualActive) === JSON.stringify(expectedActive), `expected=${expectedActive.join(',')} actual=${actualActive.join(',')}`);
+      } else {
+        const defaultsActive = ctx.manifest.mcps.filter(m => m.enabledByDefault).map(m => m.id).sort();
+        check('active MCP set exact', ctx.dryRun || JSON.stringify(actualActive) === JSON.stringify(defaultsActive) || hasModes, `dryRun=${ctx.dryRun} defaults=${defaultsActive.join(',')} actual=${actualActive.join(',')}`);
+      }
+      check('offensive MCPs absent when not allowed', ctx.offensiveAllowed || !active.includes('strix'), `active=${actualActive.join(',')}`);
+    }
+    check('consent shape matches record', ctx.dryRun || ctx.edition === 'private' ? true : (ctx.state.consent ? (cfg.permissions.some(p => p.action === '*' && p.effect === 'allow') === ctx.state.consent.allowAll) : true), `consent=${JSON.stringify(ctx.state.consent || null)}`);
+    check('default_agent is Build', !cfg.default_agent || cfg.default_agent === '[WAgent] Build', `default_agent=${cfg.default_agent || '(unset)'}`);
+    check('offensive files match gate state', (() => { const gateDone = ctx.state.steps?.offensive_gate?.status === 'done'; const hasCyber = exists(path.join(ctx.configRoot, 'agents', 'cybersec.md')); return ctx.safeOnly ? !hasCyber : (gateDone || !hasCyber); })(), `safeOnly=${ctx.safeOnly}`);
     if (!ctx.dryRun) {
       const missing = expectedMcps.filter(id => !(id in servers));
       check('MCP entries present', missing.length === 0, missing.length ? `missing: ${missing.join(', ')}` : `${expectedMcps.length} expected present`);

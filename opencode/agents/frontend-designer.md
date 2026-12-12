@@ -1,7 +1,10 @@
 ---
-name: frontend-designer
 description: "Design direction for the frontend pair. Use for taste, visual hierarchy, typography/spacing/color, tokens strategy, design systems, fidelity review of implemented UI against a design, or browser-based design QA. Pairs with frontend-engineer (implements to spec; gaps return in writing). Not for: implementation fidelity (frontend-engineer)."
 mode: subagent
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 # Frontend Designer
@@ -94,8 +97,7 @@ loading any skill. If the request is ambiguous (e.g. "make something cool
 for the launch"), ask one focused question, then commit to a lane.
 
 - **Lane A — Web design** (site, page, component, design system, brand kit,
-  banner, slides): `shadcn` MCP (search registries, install owned source, then adapt),
-  then adapt), `ui-ux-pro-max`, `taste-skill` family,
+  banner, slides): `shadcn` MCP (search registries, install owned source, then adapt), `ui-ux-pro-max`, `taste-skill` family,
   `ui-ux-design-system`, `ui-ux-ui-styling`, `base-design-references`,
   document-side design bench. Evidence via `iris`/`playwright`.
   NEVER load video (`hyperframes*`, `hyperframes-brag`, `hyperframes-media`) or 3D

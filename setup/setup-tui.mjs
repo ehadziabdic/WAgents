@@ -10,7 +10,7 @@ import { readJSONC } from './lib/config.mjs';
 import { readComponentState, applyComponentChanges } from './lib/manage.mjs';
 import * as ui from './lib/ui.mjs';
 import { satisfies } from './lib/version.mjs';
-import { askInput, askCheckbox, askSelect, askPassword } from './lib/prompt.mjs';
+import { askInput, askCheckbox, askSelect, askPassword, askConfirm } from './lib/prompt.mjs';
 
 const args = parseArgs();
 const here = import.meta.dirname;
@@ -80,7 +80,7 @@ function defaultAnswers() {
     const known = Object.prototype.hasOwnProperty.call(live, id);
     out[`mcp.${id}.mode`] = known
       ? (live[id] ? 'later' : 'enabled')
-      : (isPrivate || !needsKey ? 'enabled' : 'later');
+      : (isPrivate ? (m.enabledByDefault ? 'enabled' : 'later') : (!needsKey ? 'enabled' : 'later'));
   }
   return out;
 }
@@ -94,19 +94,19 @@ function mergeSaved(base) {
   out['offensive.enable'] = isPrivate ? (out.safeOnly ? false : (s['offensive.enable'] !== undefined ? !!s['offensive.enable'] : true)) : false;
   if (!Array.isArray(out['mcp.pick'])) out['mcp.pick'] = base['mcp.pick'];
   out['mcp.pick'] = out['mcp.pick'].filter(id => manifest.mcps.some(m => m.id === id) && (isPrivate || !manifest.mcps.find(m => m.id === id)?.offensive));
-  if (!isPrivate && out.allowAllConsent === undefined) out.allowAllConsent = true;
   if (!out['mcp.pick'].length) out['mcp.pick'] = base['mcp.pick'];
   for (const id of out['mcp.pick']) {
     if (!out[`mcp.${id}.mode`]) {
       const m = manifest.mcps.find(x => x.id === id);
       const needsKey = m?.env && m.auth !== 'oauth' && m.auth !== 'local';
-      out[`mcp.${id}.mode`] = isPrivate || !needsKey ? 'enabled' : 'later';
+      out[`mcp.${id}.mode`] = isPrivate ? (m.enabledByDefault ? 'enabled' : 'later') : (!needsKey ? 'enabled' : 'later');
     }
   }
   return out;
 }
 
 let answers = mergeSaved(defaultAnswers());
+if (isPrivate && args['enable-offensive'] === true) { answers['offensive.enable'] = true; answers.safeOnly = false; }
 if (isPrivate && args['safe-only'] === true) {
   answers.safeOnly = true;
   answers['offensive.enable'] = false;
@@ -232,12 +232,16 @@ async function configure() {
   configRoot = path.resolve(root);
   const defaults = (answers['mcp.pick'] || manifest.mcps.filter(m => (isPrivate || !m.offensive) && m.enabledByDefault).map(m => m.id))
     .filter(id => manifest.mcps.some(m => m.id === id));
+  if (!isPrivate) {
+    ui.note('WARNING: allow-all permissions let agents run commands without prompts. Secret-file denies are still added on top.');
+    answers = { ...answers, allowAllConsent: await askConfirm('allowAllConsent', { message: 'Apply allow-all permissions?', default: false }, false) };
+  }
   const picked = await askCheckbox('mcp.pick', {
     message: 'MCP servers to install (SPACE toggles, arrows move)',
     choices: manifest.mcps.filter(m => isPrivate || !m.offensive).map(m => ({ name: `${m.id} (${m.auth})`, value: m.id })),
     default: defaults,
   }, defaults);
-  const next = { ...answers, edition, safeOnly: true, configRoot, 'mcp.pick': picked, 'offensive.enable': false };
+  const next = { ...answers, edition, safeOnly: true, configRoot, 'mcp.pick': picked, 'offensive.enable': isPrivate };
   for (const id of picked) {
     const m = manifest.mcps.find(x => x.id === id);
     if (!m) continue;
@@ -276,6 +280,8 @@ async function configure() {
 }
 
 function answersForStep(file, opts) {
+  if (file === '03_opencode_config') return { edition: opts.answers.edition, allowAllConsent: opts.answers.allowAllConsent };
+  if (file === '09_verify') return { edition: opts.answers.edition, allowAllConsent: opts.answers.allowAllConsent, 'offensive.enable': opts.answers['offensive.enable'], safeOnly: opts.answers.safeOnly };
   if (file === '06_mcps') return opts.answers;
   if (file === '07_secrets_links') {
     return { edition: opts.answers.edition, configRoot: opts.answers.configRoot, 'links.new': opts.answers['links.new'] || '' };

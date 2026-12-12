@@ -5,6 +5,9 @@ description: "Main Agent (Build), orchestrator and architect #1 (default).
 mode: primary
 color: "#3e63dd"
 permissions:
+  - action: subagent
+    resource: "*"
+    effect: allow
   - action: edit
     resource: "*/.config/opencode/AGENTS.md"
     effect: allow

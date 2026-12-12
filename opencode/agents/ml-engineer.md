@@ -1,7 +1,10 @@
 ---
-name: ml-engineer
 description: "Python/data, ML experiments, evaluation, RAG/LLM, pipelines, reproducibility. Not for: OLTP schema/migrations (database-engineer), app E2E suites (qa-engineer), generic backend APIs (backend-engineer)."
 mode: subagent
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 # ML Engineer

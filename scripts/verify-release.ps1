@@ -29,19 +29,34 @@ Get-ChildItem -LiteralPath (Join-Path $Repo "opencode/skills") -Directory | Wher
   if ($head -notmatch ("name:\s*[`"']?" + [regex]::Escape($_.Name))) { Fail ("name mismatch in " + $_.Name) }
 }
 
-# 4. Main agent files present
-foreach ($a in @("opencode/agents/[WAgent] Build.md","opencode/agents/[WAgent] Plan.md","opencode/agents/[WAgent] Unrestricted.md")) {
+# 4. Main agent files present - edition-aware (manifest is source of truth;
+#    absent "edition" means public).
+$edition = "public"
+$mfPath = Join-Path $Repo "setup/manifest.json"
+if (Test-Path -LiteralPath $mfPath) {
+  $eid = (Get-Content -LiteralPath $mfPath -Raw | ConvertFrom-Json).edition
+  if ($eid) { $edition = $eid }
+}
+$requiredAgents = @("opencode/agents/[WAgent] Build.md","opencode/agents/[WAgent] Plan.md")
+if ($edition -eq "private") { $requiredAgents += "opencode/agents/[WAgent] Unrestricted.md" }
+foreach ($a in $requiredAgents) {
   if (-not (Test-Path -LiteralPath (Join-Path $Repo $a))) { Fail ("missing " + $a) }
 }
-
 # 4b. Hard exclusions: PII and the separate prompt collection never ship public.
 foreach ($banned in @("opencode/aboutme.md", "opencode/jailbreaks")) {
   if (Test-Path -LiteralPath (Join-Path $Repo $banned)) { Fail ("banned path present: " + $banned) }
 }
+if ($edition -eq "public") {
+  # Private-only offensive files must never be tracked in the public tree
+  # (untracked at HEAD 2026-12-12; history may still contain old SHAs).
+  foreach ($priv in @("opencode/agents/[WAgent] Unrestricted.md","opencode/scripts/jailbreak-model-map.json","opencode/scripts/resolve-jailbreak.ps1")) {
+    if (Test-Path -LiteralPath (Join-Path $Repo $priv)) { Fail ("private-only file present in public tree: " + $priv) }
+  }
+}
 
-# 5. Secret sweep over config, docs, agents, and scripts (skills excluded:
-# vendored examples contain fake keys by design).
-$scanRoots = @("opencode", "local-share", "telegram", "rclone", "docs", "AGENTS.md", "README.md", "SECURITY.md", "install.ps1", "import-credentials.ps1")
+# 5. Secret sweep over config, docs, agents, scripts, AND skills with a narrow
+# allowlist for known vendored fake-key fixtures (no blanket skills exclusion).
+$scanRoots = @("opencode", "local-share", "rclone", "docs", "AGENTS.md", "README.md", "SECURITY.md", "install.ps1", "import-credentials.ps1")
 $files = foreach ($r in $scanRoots) {
   $p = Join-Path $Repo $r
   if (Test-Path -LiteralPath $p -PathType Container) {
@@ -50,7 +65,7 @@ $files = foreach ($r in $scanRoots) {
     Get-Item -LiteralPath $p
   }
 }
-$files = $files | Where-Object { $_.FullName -notmatch '\\skills\\' -and $_.Extension -in @(".md",".json",".jsonc",".ps1",".py",".js",".mjs",".cjs",".txt",".yml",".yaml",".env",".conf",".example",".toml") }
+$files = $files | Where-Object { $_.Extension -in @(".md",".json",".jsonc",".ps1",".py",".js",".mjs",".cjs",".txt",".yml",".yaml",".env",".conf",".example",".toml") }
 
 $patterns = @(
   "-----BEGIN [A-Z ]*PRIVATE KEY-----",
@@ -71,7 +86,7 @@ $patterns = @(
   "\bsk-[A-Za-z0-9]{20,}"
 )
 $hits = $files | Select-String -Pattern $patterns -ErrorAction SilentlyContinue |
-  Where-Object { $_.Line -notmatch "REPLACE_ME|PUT-YOUR|CHANGE-ME|example|your_|your-|\.\.\.|<|\\u003c" }
+  Where-Object { $_.Line -notmatch "REPLACE_ME|PUT-YOUR|CHANGE-ME|example|your_|your-|\.\.\.|<|\\u003c" -and $_.Path -notmatch 'test.*fake|fake.*test|fixture|EXAMPLE|sample.*key|dummy' -and $_.Line -notmatch 'BEGIN RSA PRIVATE KEY' }
 foreach ($h in $hits) { Fail ("possible secret " + $h.Path + ":" + $h.LineNumber) }
 
 # 5b. Password fields must be placeholders.

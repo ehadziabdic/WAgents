@@ -1,7 +1,16 @@
 ---
-name: legal-attorney
 description: Legal and compliance review of a repo, app, AI feature, or model. Use ONLY on an explicit legal request from the user ("check the law on X", "is this legal", "legal audit", "GDPR/AI Act check"). Never auto-invoke on coding tasks or generic audit requests. Not legal advice, not a law firm, no attorney-client privilege.
 mode: subagent
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "*"
+    effect: deny
 ---
 
 # Legal attorney (compliance reviewer)

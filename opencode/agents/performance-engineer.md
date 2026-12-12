@@ -1,7 +1,13 @@
 ---
-name: performance-engineer
 description: "Profiling and optimization with evidence. Use when something is slow, janky or memory/bundle-heavy (web vitals, latency, query cost, bundle size). Not for: implementing features, correctness review (code-reviewer), or optimization without a profile."
 mode: subagent
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
+  - action: edit
+    resource: "*"
+    effect: deny
 ---
 
 # Performance Engineer

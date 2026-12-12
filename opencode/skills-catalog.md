@@ -2,7 +2,7 @@
 
 On-demand index of every installed skill. OpenCode advertises only ID, name and description at each model step, then loads the SKILL.md body with the `skill` tool when it is selected. A hidden skill (`opencode/autoinvoke: false`) is still registered: it is not advertised, but it loads by exact ID. You can also load one by mentioning `@skill-id` in a prompt.
 
-Visible (16) are advertised automatically; hidden (100) need this catalog to be found.
+Visible (16): base-architecture-blueprint, base-design-references, base-webapp-testing-basics, docx, hairline-adopt, hairline-create, hallmark, pdf, pptx, unslop, vgpu, vgpu-agent-flow, visual-explainer, wagents-brainstorm, wagents-taste, xlsx.
 
 ## Visible
 - `base-architecture-blueprint` - Architecture decision workflow. Use for system design, boundaries, tradeoffs, ADRs, modernization plans.
@@ -119,3 +119,13 @@ Visible (16) are advertised automatically; hidden (100) need this catalog to be 
 - `wagents-verify` - Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and...
 - `web-design-guidelines` - Review UI code for Web Interface Guidelines compliance. Use when asked to "review my UI", "check accessibility", "audit design", "review UX", or...
 - `webapp-testing` - Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI...
+
+- `hallmark` - Anti-AI-slop design skill: 50 themes, build/redesign/audit by name, sloplint browser gates. Nutlope/hallmark, MIT.
+
+- `hairline-create` - Create isometric pointer-reactive Hairline figure from an idea. lucasmarkes/hairline, MIT.
+
+- `hairline-adopt` - Rebuild an SVG (icon/logo) as a Hairline figure with a pointer gesture. lucasmarkes/hairline, MIT.
+
+- `pdf-latex` - LaTeX PDF procedure: templates/pdf source, lattedit compile (bridge/REST), verify gates. (hidden, by ID)
+
+- `unslop` - Prose AI-tell audit (scanners + cleanup suggestions, audit-only). theclaymethod/unslop (beta).

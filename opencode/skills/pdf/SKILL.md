@@ -1,8 +1,10 @@
 ---
 name: pdf
-description: "Use for any PDF task: read, extract text/tables, create, merge, split, rotate, watermark, fill forms, encrypt/decrypt, OCR, or convert PDFs. Not for Word, Excel, or PowerPoint files."
-license: Proprietary. LICENSE.txt has complete terms
+description: Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs, combining or merging multiple PDFs into one, splitting PDFs apart, rotating pages, adding watermarks, creating new PDFs, filling PDF forms, encrypting/decrypting PDFs, extracting images, and OCR on scanned PDFs to make them searchable. If the user mentions a .pdf file or asks to produce one, use this skill.
+license: Complete terms in LICENSE.txt
 ---
+<!-- Modified locally from anthropics/skills@c82f95bc9d46711013adb11f692bcd915f559ce0 (Apache-2.0): frontmatter description quoting normalized 2026-12-12; see LICENSE.txt. -->
+
 
 # PDF Processing Guide
 
@@ -168,7 +170,7 @@ doc.build(story)
 
 #### Subscripts and Superscripts
 
-**IMPORTANT**: Never use Unicode subscript/superscript characters (â‚€â‚â‚‚â‚ƒâ‚„â‚…â‚†â‚‡â‚ˆâ‚‰, â°Â¹Â²Â³â´âµâ¶â·â¸â¹) in ReportLab PDFs. The built-in fonts do not include these glyphs, causing them to render as solid black boxes.
+**IMPORTANT**: Never use Unicode subscript/superscript characters (₀₁₂₃₄₅₆₇₈₉, ⁰¹²³⁴⁵⁶⁷⁸⁹) in ReportLab PDFs. The built-in fonts do not include these glyphs, causing them to render as solid black boxes.
 
 Instead, use ReportLab's XML markup tags in Paragraph objects:
 ```python
@@ -312,13 +314,3 @@ with open("encrypted.pdf", "wb") as output:
 - For JavaScript libraries (pdf-lib), see REFERENCE.md
 - If you need to fill out a PDF form, follow the instructions in FORMS.md
 - For troubleshooting guides, see REFERENCE.md
-
-
-
-## Visual QA loop (merged from pdf)
-
-Use when layout/rendering fidelity matters:
-1. Render pages to PNGs and inspect them (`pdftoppm` if available; otherwise install Poppler or ask the user to review locally).
-2. After each meaningful update, re-render and verify alignment, spacing, and legibility. Do not deliver until the latest PNG inspection shows zero visual or formatting defects.
-3. Quality checklist: no clipped or overlapping text, broken tables, black squares, or unreadable glyphs; charts/tables/images sharp, aligned, clearly labeled; ASCII hyphens only; citations human-readable, never tool tokens or placeholders.
-4. Conventions: intermediates in `tmp/pdfs/` (delete when done), final artifacts in `output/pdf/`.

@@ -1,7 +1,10 @@
 ---
-name: backend-engineer
 description: "APIs, auth, database business logic, caching, queues, integrations, service performance. Use when a task touches route handlers, middleware, services/business logic, validation, caching, queue consumers, or external integrations. Not for: structure or API contract critique (architecture-reviewer), schema/migrations/indexes (database-engineer), measured profiling (performance-engineer), security audits (security-engineer)."
 mode: subagent
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 # Backend Engineer

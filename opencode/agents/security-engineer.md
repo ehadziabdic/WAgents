@@ -1,7 +1,13 @@
 ---
-name: security-engineer
 description: "Defensive security, threat modeling, review, scanning. No offensive testing. Not for: authorized pentests, exploit work or payloads (cybersec), general correctness review (code-reviewer), or deciding whether a secret may be rotated (that is the user)."
 mode: subagent
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
+  - action: edit
+    resource: "*"
+    effect: deny
 ---
 
 # Security Engineer (Defensive Only)

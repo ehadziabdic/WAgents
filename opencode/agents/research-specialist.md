@@ -3,6 +3,9 @@ description: Web research, docs verification, comparisons, evidence-backed recom
 mode: subagent
 steps: 80
 permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
   - action: shell
     resource: "*"
     effect: deny

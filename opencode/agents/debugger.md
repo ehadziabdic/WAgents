@@ -1,7 +1,10 @@
 ---
-name: debugger
 description: "Systematic root-cause analysis, minimal safe fix, regression test. Not for: building the feature itself (backend-engineer / frontend-designer), authoring test suites from scratch (qa-engineer), or reviewing finished code (code-reviewer)."
 mode: subagent
+permissions:
+  - action: subagent
+    resource: "*"
+    effect: deny
 ---
 
 # Debugger
