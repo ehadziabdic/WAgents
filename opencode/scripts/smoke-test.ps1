@@ -61,13 +61,20 @@ try {
     Check "config documents load" $false $_.Exception.Message
 }
 
+# Location-pin the registry queries: /api/agent and /api/skill are scoped to the
+# client cwd's project (a repo container cwd returns builtins only). Home profile
+# location resolves the global live install this smoke test grades.
+Push-Location $env:USERPROFILE
+
 # ---------------------------------------------------------------- 2. agents
 Write-Host ""
 Write-Host "2. Agents" -ForegroundColor Cyan
 try {
     $agents = @(((& opencode api get /api/agent 2>&1 | Out-String) | ConvertFrom-Json).data)
     Check "agent registry" ($agents.Count -ge 19) ("$($agents.Count) agents" + $(if ($agents.Count -lt 19) { " - if agent files exist on disk, the running server snapshot is stale: restart OpenCode and re-run" } else { "" }))
-    $files = @(Get-ChildItem (Join-Path $Config "agents") -Filter *.md -File -ErrorAction SilentlyContinue)
+    $agentDir = Join-Path $Config "agents"
+    $files = @(Get-ChildItem $agentDir -Filter *.md -File -ErrorAction SilentlyContinue)
+    Check "agents dir and files present" ((Test-Path $agentDir) -and ($files.Count -ge 19)) "$($files.Count) agent files (expected >= 19)"
     $missing = @()
     foreach ($f in $files) {
         $id = $f.BaseName
@@ -96,7 +103,8 @@ try {
     Check "no duplicate skill IDs" ($dupes.Count -eq 0) $(if ($dupes.Count) { ($dupes | ForEach-Object { "$($_.Name)x$($_.Count)" }) -join ', ' } else { "$($ids.Count) unique" })
 
     $skRoot = Join-Path $Config "skills"
-    $dirs = @(Get-ChildItem $skRoot -Directory -ErrorAction SilentlyContinue)
+    $dirs = @(Get-ChildItem $skRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '*.disabled' })
+    Check "skills root present" ((Test-Path $skRoot) -and ($dirs.Count -ge 100)) "$($dirs.Count) skill dirs (expected >= 100)"
     $bad = @()
     $nofm = @()
     $divergent = @()
@@ -128,6 +136,7 @@ try {
 } catch {
     Check "skill registry" $false $_.Exception.Message
 }
+Pop-Location
 
 # -------------------------------------------------------------- 3b. parity
 Write-Host ""
@@ -144,8 +153,10 @@ try {
             $pubStrip = ($a.Count -eq $b.Count + 1) -and (-not ($b -match 'ETF JupyterLab server'))
         }
         Check "AGENTS parity (root == opencode, or public ETF-strip only)" ($same -or $pubStrip) $(if ($same) { "identical" } elseif ($pubStrip) { "public strip only" } else { "DIVERGED" })
-    } else {
+    } elseif (Test-Path $rootAgents) {
         Write-Host "        (single AGENTS copy layout, parity n/a)" -ForegroundColor DarkGray
+    } else {
+        Check "AGENTS.md present" $false "root AGENTS.md missing at $rootAgents"
     }
     $catPath = Join-Path $Config "skills-catalog.md"
     if (Test-Path $catPath) {
@@ -156,6 +167,8 @@ try {
         $extraCat = @($catIds | Where-Object { $catDirs.Name -notcontains $_ })
         Check "all catalog entries have skill dirs" ($extraCat.Count -eq 0) $(if ($extraCat.Count) { "stale: " + ($extraCat -join ', ') } else { "$($catIds.Count) entries valid" })
         Check "skills-catalog covers all skill dirs" ($missingCat.Count -eq 0) $(if ($missingCat.Count) { "missing: " + ($missingCat.Name -join ', ') } else { "$($catDirs.Count) dirs indexed" })
+    } else {
+        Check "skills-catalog present" $false "skills-catalog.md missing at $catPath"
     }
     $mirrorBuild = Join-Path $env:USERPROFILE ".gemini\config\agents\[WAgent] Build.md"
     $liveBuild = Join-Path $Config "agents\[WAgent] Build.md"
@@ -202,7 +215,7 @@ try {
     $agentsPath = Join-Path $Config "AGENTS.md"
     if (Test-Path $agentsPath) {
         $agentsRaw = Get-Content -LiteralPath $agentsPath -Raw
-        Check "AGENTS.md char budget" ($agentsRaw.Length -le 23200) "$($agentsRaw.Length) chars (ceiling 23200, post-Pass5 baseline 22579)"
+        Check "AGENTS.md char budget" ($agentsRaw.Length -le 23200) "$($agentsRaw.Length) chars (ceiling 23200, post-Pass5 baseline 22812)"
     } else {
         Check "AGENTS.md char budget" $false "AGENTS.md missing (length 0 would false-PASS)"
     }
