@@ -21,7 +21,7 @@
 
 WAgents turns a fresh Windows machine into the exact AI coding setup it was
 built on: the same agent team, the same skills, the same disciplined workflow,
-working in your real Brave browser with your real logins.
+setup once and identical every time you install it.
 
 Clone it, run the installer, answer a few questions, and you are not starting
 from a blank chat box anymore. You are starting with a team that knows how to
@@ -38,6 +38,20 @@ should not break when they do.
 ## How it works: the workflow
 
 Every request goes through the same simple pipeline, scaled to its size:
+
+```mermaid
+flowchart TD
+    A[You ask in plain words] --> B[Size the task]
+    B -->|Trivial fix| G[Build with tests first]
+    B -->|Bigger idea| C[Research + grill decisions with you]
+    C --> D[Spec + plan] --> E{You approve?}
+    E -->|No| C
+    E -->|Yes| F[Execute: Supervised or AFK]
+    F --> G
+    G --> H[Verify + independent review]
+    H --> I[Done, with evidence]
+    I --> J[Finish + retro]
+```
 
 1. **You ask in plain words.** "Fix this bug", "add a settings page",
    "make a promo video", "analyze this dataset".
@@ -79,17 +93,13 @@ Two everyday modes and one private extra:
 
 Specialists, grouped by job:
 
-- **Build and ship:** backend-engineer, frontend-engineer, devops-engineer,
-  database-engineer
-- **Design and media:** web-designer, 3d-modeler, video-creator
-- **Data and AI:** mlops-engineer (models, LLMs, RAG, pipelines, serving),
-  data-analyst (exploration, EDA, analysis, dashboards)
-- **Quality and safety:** code-reviewer, code-debugger, qa-engineer,
-  performance-engineer, architecture-reviewer, security-engineer, cybersec,
-  legal-attorney (EU AI Act / GDPR checks on explicit request only)
-- **Knowledge:** research-specialist (evidence-backed web research),
-  documentation-specialist (docs, diagrams, presentations, and office
-  deliverables such as Word, PDF, slides, and spreadsheets)
+| Group | Lanes | What they do |
+|---|---|---|
+| Build and ship | backend-engineer, frontend-engineer, devops-engineer, database-engineer | APIs, interfaces, deploys, data stores |
+| Design and media | web-designer, 3d-modeler, video-creator | Web design, 3D models by code, promo video |
+| Data and AI | mlops-engineer, data-analyst | Models/LLM/RAG/pipelines; exploration, EDA, analysis |
+| Quality and safety | code-reviewer, code-debugger, qa-engineer, performance-engineer, architecture-reviewer, security-engineer, cybersec, legal-attorney | Reviews, debugging, tests, profiling, security, legal checks on request |
+| Knowledge | research-specialist, documentation-specialist | Evidence-backed research; docs, diagrams, presentations, office deliverables |
 
 Reviewers are read-only. Implementers write only inside their lane.
 Only Build may edit the global configuration itself.
@@ -102,6 +112,11 @@ their exact moment: design systems, document formats, ML/data packs,
 DevOps advisors, video production, security audits, and more, all indexed
 in `opencode/skills-catalog.md`.
 
+| Tier | Count | Meaning |
+|---|---|---|
+| Always advertised | 16 | Everyday entry points, visible on every task |
+| On demand by ID | 100 | Specialist packs, loaded only when a task needs them |
+
 The workflow family (`wagents-*`) covers the whole lifecycle above:
 brainstorm, grill the hard decisions, plan, execute supervised or AFK,
 review, verify, finish, retro. Domain skills slot in per lane, so a
@@ -111,30 +126,25 @@ debugging session loads debugging method, not the entire library.
 
 24 tool servers (MCPs) are defined. Only three run all the time:
 
-- **context7**: current library and API documentation, fetched fresh
-- **browse**: your real signed-in Brave browser, for pages that need you
-- **mermaid-chart**: workflow and sequence diagrams
+| Tier | Tools | Purpose |
+|---|---|---|
+| Always on | context7, browse, mermaid-chart | Current docs fetched fresh, live browser access, diagrams |
+| Wake on demand | shadcn, playwright, iris, scrapling, excalidraw, github, figma, sentry, airtable, huggingface, markitdown, canva, rea, vercel, strix, vgpu, lattedit-app, wordcraft, gridcraft, deckcraft, pdfcraft | Components, automation, screenshots, cloud and dev services, office apps, security scans |
 
 Everything else wakes only when a task needs it, so startup stays fast and
-the tool list stays small: component sourcing (shadcn), browser automation
-and screenshots (playwright, iris), anti-bot scraping (scrapling),
-whiteboards (excalidraw), GitHub, Vercel, Sentry, Airtable, Hugging Face,
-Figma, Canva, office-app automation, WebGPU docs, security scanning (strix),
-and more. One command toggles any of them per session.
+the tool list stays small. One command toggles any of them per session.
 
 Web search is a built-in tool (Exa provider), not another server to babysit.
 
 ### Plugins and panels
 
-- **Persistent memory** (opencode-mem): local semantic memory with
-  auto-capture, search, and a generated user profile, visualized in the
-  Memory Graph panel. Plus OpenChamber memory for curated notes.
-- **OpenChamber plugin**: secrets handling on a private card (keys never
-  typed into chat or files), usage limits, scheduler, terminal and browser
-  panels, project knowledge.
-- **Free-model bridge**: community plugin for free-tier model access.
-- **Panels**: Memory Graph, Resource Monitor, and Excalidraw live in
-  OpenChamber, next to your sessions.
+| Plugin / panel | What it gives you |
+|---|---|
+| Persistent memory (opencode-mem) | Local semantic memory with auto-capture, search, and a generated profile, visualized in the Memory Graph panel |
+| OpenChamber memory | Curated notes that persist across sessions |
+| OpenChamber plugin | Secrets on a private card (keys never typed into chat or files), usage limits, scheduler, terminal and browser panels, project knowledge |
+| Free-model bridge | Community plugin for free-tier model access |
+| Panels | Memory Graph, Resource Monitor, and Excalidraw, next to your sessions |
 
 ---
 
