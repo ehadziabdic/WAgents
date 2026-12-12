@@ -1,11 +1,11 @@
 ---
 name: wagents-taste
-description: Calibrate frontend design taste dials (DESIGN_VARIANCE, MOTION_INTENSITY, VISUAL_DENSITY) for the frontend-designer agent.
+description: Calibrate frontend design taste dials (DESIGN_VARIANCE, MOTION_INTENSITY, VISUAL_DENSITY) for the web-designer agent.
 ---
 
 # Taste Command (`/wagents-taste`)
 
-Configure aesthetic dials and design posture for `frontend-designer` based on the project's brand and functional needs.
+Configure aesthetic dials and design posture for `web-designer` based on the project's brand and functional needs.
 
 ## Tunable Dials
 

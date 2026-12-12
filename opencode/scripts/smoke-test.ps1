@@ -71,10 +71,10 @@ Write-Host ""
 Write-Host "2. Agents" -ForegroundColor Cyan
 try {
     $agents = @(((& opencode api get /api/agent 2>&1 | Out-String) | ConvertFrom-Json).data)
-    Check "agent registry" ($agents.Count -ge 19) ("$($agents.Count) agents" + $(if ($agents.Count -lt 19) { " - if agent files exist on disk, the running server snapshot is stale: restart OpenCode and re-run" } else { "" }))
+    Check "agent registry" ($agents.Count -ge 21) ("$($agents.Count) agents" + $(if ($agents.Count -lt 21) { " - if agent files exist on disk, the running server snapshot is stale: restart OpenCode and re-run" } else { "" }))
     $agentDir = Join-Path $Config "agents"
     $files = @(Get-ChildItem $agentDir -Filter *.md -File -ErrorAction SilentlyContinue)
-    Check "agents dir and files present" ((Test-Path $agentDir) -and ($files.Count -ge 19)) "$($files.Count) agent files (expected >= 19)"
+    Check "agents dir and files present" ((Test-Path $agentDir) -and ($files.Count -ge 21)) "$($files.Count) agent files (expected >= 21)"
     $missing = @()
     foreach ($f in $files) {
         $id = $f.BaseName

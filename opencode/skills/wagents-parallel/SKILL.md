@@ -70,9 +70,9 @@ Each agent gets:
 Issue all three subagent dispatches in the same response — they run in parallel:
 
 ```text
-Subagent (debugger): "Fix agent-tool-abort.test.ts failures"
-Subagent (debugger): "Fix batch-completion-behavior.test.ts failures"
-Subagent (debugger): "Fix tool-approval-race-conditions.test.ts failures"
+Subagent (code-debugger): "Fix agent-tool-abort.test.ts failures"
+Subagent (code-debugger): "Fix batch-completion-behavior.test.ts failures"
+Subagent (code-debugger): "Fix tool-approval-race-conditions.test.ts failures"
 # All three run concurrently.
 ```
 

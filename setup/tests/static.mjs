@@ -69,6 +69,9 @@ for (const f of agentFiles) {
 }
 ok('agent frontmatter YAML valid', badAgents.length === 0, badAgents.length ? badAgents.join(', ') : `${agentFiles.length} agents`);
 
+const noFooter = agentFiles.filter(f => !rd(path.join(cfg, 'agents', f)).includes('## OpenChamber tools'));
+ok('every agent carries OpenChamber footer', noFooter.length === 0, noFooter.length ? 'missing: ' + noFooter.join(', ') : `${agentFiles.length} agents`);
+
 // Catalog bidirectional: every skill dir listed, every listed entry exists
 {
   const cat = rd(path.join(cfg, 'skills-catalog.md'));

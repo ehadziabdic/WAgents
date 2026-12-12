@@ -160,7 +160,7 @@ If you find issues, fix them inline. No need to re-review for the self-check ite
 
 ## Specialist Assignment (merged from wagents-plan stub)
 
-Map each task to the optimal specialist in its task brief: `frontend-designer` for UI, styles, interactions, accessibility; `backend-engineer` for endpoints, schemas, database, services; `security-engineer` for threat modeling and authz audits; `qa-engineer` for test suites and browser coverage; `[WAgent] Build` for component boundaries and cross-cutting concerns (handled directly).
+Map each task to the optimal specialist in its task brief: `web-designer` for UI, styles, interactions, accessibility; `backend-engineer` for endpoints, schemas, database, services; `security-engineer` for threat modeling and authz audits; `qa-engineer` for test suites and browser coverage; `[WAgent] Build` for component boundaries and cross-cutting concerns (handled directly).
 
 ## Execution Handoff
 

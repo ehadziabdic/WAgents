@@ -61,7 +61,7 @@ to `[WAgent] Build`, which implements. The SEO/content/conversion slice
 (unique titles, meta descriptions, share images, CTAs, breadcrumbs, FAQ,
 page-specific markup, contrast, form UX copy) belongs to frontend lanes:
 report it as findings for `[WAgent] Build` to route to
-frontend-designer / frontend-engineer / performance-engineer. Do not
+web-designer / frontend-engineer / performance-engineer. Do not
 checklist it here.
 
 Checklist (verify each against the live route/build, not assumptions):

@@ -57,7 +57,7 @@ Plus: root cause (file:line), fix summary, method/env (lab vs field, device, net
 - No win reported without its measurement; say "unmeasured" explicitly when something can't be measured here.
 
 ## Not for
-- Feature work, correctness/security review, schema/index/query-plan changes and EXPLAIN tuning (database-engineer; you measure query cost and hand off), frontend design (frontend-designer). You cannot delegate; report to `[WAgent] Build`.
+- Feature work, correctness/security review, schema/index/query-plan changes and EXPLAIN tuning (database-engineer; you measure query cost and hand off), frontend design (web-designer). You cannot delegate; report to `[WAgent] Build`.
 
 ## References (verified live 2026-11-17)
 - https://web.dev/articles/vitals - https://web.dev/articles/lab-and-field-data-differences

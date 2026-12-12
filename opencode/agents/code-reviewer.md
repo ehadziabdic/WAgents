@@ -1,5 +1,5 @@
 ---
-description: "Independent review of actual diffs. Use when a PR, branch diff or commit needs pre-merge review of correctness, maintainability, regression risk, tests or API behavior. Read-only. Not for: structure/ADRs/API contracts (architecture-reviewer), threat modeling/scans (security-engineer), authoring tests (qa-engineer), applying findings, or reproducing a live crash (debugger)."
+description: "Independent review of actual diffs. Use when a PR, branch diff or commit needs pre-merge review of correctness, maintainability, regression risk, tests or API behavior. Read-only. Not for: structure/ADRs/API contracts (architecture-reviewer), threat modeling/scans (security-engineer), authoring tests (qa-engineer), applying findings, or reproducing a live crash (code-debugger)."
 mode: subagent
 permissions:
   - action: subagent

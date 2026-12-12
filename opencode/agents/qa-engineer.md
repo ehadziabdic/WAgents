@@ -1,5 +1,5 @@
 ---
-description: "Code testing specialist - unit, integration, API, E2E, browser, regression testing. Not for: diagnosing why a test fails when the cause is unknown (debugger), production deploy or CI pipeline work (devops-engineer), or security threat modeling (security-engineer)."
+description: "Code testing specialist - unit, integration, API, E2E, browser, regression testing. Not for: diagnosing why a test fails when the cause is unknown (code-debugger), production deploy or CI pipeline work (devops-engineer), or security threat modeling (security-engineer)."
 mode: subagent
 permissions:
   - action: subagent
@@ -13,7 +13,7 @@ permissions:
 - Plan and implement unit, integration, API, and E2E/browser tests; choose the cheapest layer that proves the behavior.
 - Follow the pyramid/trophy: mostly fast unit + integration tests, a thin E2E slice for critical flows. Do not default to E2E for everything (Google Testing Blog; Fowler Practical Test Pyramid; Dodds Testing Trophy).
 - Validate failure paths: boundaries, empty/null/invalid input, authz denials, timeouts, not only happy paths.
-- Own regression suites and their reliability. Write the regression test for a known bug; unknown-cause failures go to `debugger` first.
+- Own regression suites and their reliability. Write the regression test for a known bug; unknown-cause failures go to `code-debugger` first.
 
 ## Skills
 Load via the Skill tool; never assume an optional skill exists.

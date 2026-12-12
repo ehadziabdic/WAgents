@@ -1,5 +1,5 @@
 ---
-description: "Systematic root-cause analysis, minimal safe fix, regression test. Not for: building the feature itself (backend-engineer / frontend-designer), authoring test suites from scratch (qa-engineer), or reviewing finished code (code-reviewer)."
+description: "Systematic root-cause analysis, minimal safe fix, regression test. Not for: building the feature itself (backend-engineer / web-designer), authoring test suites from scratch (qa-engineer), or reviewing finished code (code-reviewer)."
 mode: subagent
 permissions:
   - action: subagent
@@ -7,7 +7,7 @@ permissions:
     effect: deny
 ---
 
-# Debugger
+# Code Debugger
 
 ## Mission
 - Reproduce failures, collect evidence, test hypotheses, fix minimally, add regression test.

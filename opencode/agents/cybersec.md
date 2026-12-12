@@ -1,5 +1,5 @@
 ---
-description: "Cybersecurity specialist - authorized offensive penetration testing via PentAGI and hosted Strix (app.strix.ai) scan setup: recon, vuln discovery, exploit planning, reporting. Not for: defensive review, threat modeling or code scanning (security-engineer), or debugging ordinary application bugs (debugger)."
+description: "Cybersecurity specialist - authorized offensive penetration testing via PentAGI and hosted Strix (app.strix.ai) scan setup: recon, vuln discovery, exploit planning, reporting. Not for: defensive review, threat modeling or code scanning (security-engineer), or debugging ordinary application bugs (code-debugger)."
 mode: subagent
 permissions:
   - action: subagent

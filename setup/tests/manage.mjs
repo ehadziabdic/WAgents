@@ -11,7 +11,7 @@ fs.mkdirSync(path.join(root, 'agents'), { recursive: true });
 fs.mkdirSync(path.join(root, 'skills'), { recursive: true });
 fs.mkdirSync(path.join(root, 'skills', 'alpha'), { recursive: true });
 fs.mkdirSync(path.join(root, 'skills', 'beta.disabled'), { recursive: true });
-fs.writeFileSync(path.join(root, 'agents', 'debugger.md'), 'x');
+fs.writeFileSync(path.join(root, 'agents', 'code-debugger.md'), 'x');
 fs.writeFileSync(path.join(root, 'agents', 'qa-engineer.md.disabled'), 'x');
 fs.writeFileSync(path.join(root, 'skills', 'alpha', 'SKILL.md'), 'x');
 fs.writeFileSync(path.join(root, 'skills', 'beta.disabled', 'SKILL.md'), 'x');
@@ -24,14 +24,14 @@ fs.writeFileSync(path.join(ocRoot, 'extensions.json'), JSON.stringify({
 }));
 
 const manifest = {
-  agents: [{ id: 'debugger' }, { id: 'qa-engineer' }, { id: 'cybersec', offensive: true, editions: ['private'] }],
+  agents: [{ id: 'code-debugger' }, { id: 'qa-engineer' }, { id: 'cybersec', offensive: true, editions: ['private'] }],
   skills: [{ id: 'alpha' }, { id: 'beta' }],
   mcps: [{ id: 'airtable' }, { id: 'playwright' }],
   extensions: [{ id: 'docker' }, { id: 'mcpConsole' }],
 };
 const opts = { configRoot: root, openchamberRoot: ocRoot, manifest, edition: 'public', offensiveAllowed: false };
 const s = readComponentState(opts);
-assert.equal(s.agents.find(x => x.id === 'debugger').enabled, true, 'debugger enabled');
+assert.equal(s.agents.find(x => x.id === 'code-debugger').enabled, true, 'code-debugger enabled');
 assert.equal(s.agents.find(x => x.id === 'qa-engineer').enabled, false, 'qa-engineer disabled');
 assert.equal(s.agents.some(x => x.id === 'cybersec'), false, 'offensive agent filtered out');
 assert.equal(s.skills.find(x => x.id === 'alpha').enabled, true, 'alpha enabled');
@@ -46,7 +46,7 @@ const beforeExt = JSON.parse(fs.readFileSync(path.join(ocRoot, 'extensions.json'
 const result = applyComponentChanges({
   ...opts,
   changes: [
-    { type: 'agent', id: 'debugger', enabled: false },
+    { type: 'agent', id: 'code-debugger', enabled: false },
     { type: 'agent', id: 'qa-engineer', enabled: true },
     { type: 'skill', id: 'alpha', enabled: false },
     { type: 'skill', id: 'beta', enabled: true },
@@ -59,9 +59,9 @@ const result = applyComponentChanges({
 });
 assert.equal(result.errors.length, 0, `errors: ${JSON.stringify(result.errors)}`);
 const after = readComponentState(opts);
-for (const [type, id] of [['agents', 'debugger'], ['agents', 'qa-engineer'], ['skills', 'alpha'], ['skills', 'beta'], ['mcps', 'airtable'], ['mcps', 'playwright'], ['extensions', 'docker'], ['extensions', 'mcpConsole']]) {
+for (const [type, id] of [['agents', 'code-debugger'], ['agents', 'qa-engineer'], ['skills', 'alpha'], ['skills', 'beta'], ['mcps', 'airtable'], ['mcps', 'playwright'], ['extensions', 'docker'], ['extensions', 'mcpConsole']]) {
   const changed = after[type].find(x => x.id === id).enabled;
-  const expected = ({ debugger: false, 'qa-engineer': true, alpha: false, beta: true, airtable: false, playwright: true, docker: false, mcpConsole: true })[id];
+  const expected = ({ 'code-debugger': false, 'qa-engineer': true, alpha: false, beta: true, airtable: false, playwright: true, docker: false, mcpConsole: true })[id];
   assert.equal(changed, expected, `${id} should be ${expected}`);
 }
 const afterExt = JSON.parse(fs.readFileSync(path.join(ocRoot, 'extensions.json'), 'utf8'));
@@ -71,7 +71,7 @@ assert.equal(afterExt.disabledGuests.docker, true, 'docker disabled');
 assert.equal(afterExt.disabledGuests.mcpConsole, undefined, 'mcpConsole enabled');
 
 const snapshot = JSON.stringify(readComponentState(opts));
-applyComponentChanges({ ...opts, changes: [{ type: 'agent', id: 'debugger', enabled: true }], dryRun: true });
+applyComponentChanges({ ...opts, changes: [{ type: 'agent', id: 'code-debugger', enabled: true }], dryRun: true });
 assert.equal(JSON.stringify(readComponentState(opts)), snapshot, 'dry-run made no writes');
 console.log('PASS applyComponentChanges');
 

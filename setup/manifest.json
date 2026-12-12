@@ -26,6 +26,14 @@
       ]
     },
     {
+      "id": "3d-modeler",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
       "id": "architecture-reviewer",
       "offensive": false,
       "editions": [
@@ -35,6 +43,14 @@
     },
     {
       "id": "backend-engineer",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "code-debugger",
       "offensive": false,
       "editions": [
         "public",
@@ -57,7 +73,7 @@
       ]
     },
     {
-      "id": "database-engineer",
+      "id": "data-analyst",
       "offensive": false,
       "editions": [
         "public",
@@ -65,7 +81,7 @@
       ]
     },
     {
-      "id": "debugger",
+      "id": "database-engineer",
       "offensive": false,
       "editions": [
         "public",
@@ -89,14 +105,6 @@
       ]
     },
     {
-      "id": "frontend-designer",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
       "id": "frontend-engineer",
       "offensive": false,
       "editions": [
@@ -105,7 +113,15 @@
       ]
     },
     {
-      "id": "ml-engineer",
+      "id": "legal-attorney",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "mlops-engineer",
       "offensive": false,
       "editions": [
         "public",
@@ -145,7 +161,15 @@
       ]
     },
     {
-      "id": "legal-attorney",
+      "id": "video-creator",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
+      "id": "web-designer",
       "offensive": false,
       "editions": [
         "public",

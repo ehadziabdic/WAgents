@@ -292,4 +292,4 @@ These techniques are part of systematic debugging and available in this director
 Symptom -> Reproduce -> Collect Evidence -> Form Hypothesis -> Test Hypothesis -> Root Cause -> Minimal Safe Fix -> Regression Test
 ```
 
-Dispatch: invoke the `debugger` specialist for runtime tracing; gather evidence from logs, stack traces, AST call paths, and variable states. The regression test is committed permanently.
+Dispatch: invoke the `code-debugger` specialist for runtime tracing; gather evidence from logs, stack traces, AST call paths, and variable states. The regression test is committed permanently.

@@ -16,16 +16,19 @@ code they govern. Project instructions extend, and override, the global wagents 
 | `[WAgent] Build` (default main) | intent, architecture, routing, integration, validation |
 | `[WAgent] Plan` (planning) | chat-only design, specs, plans; never writes or runs code, code answers come back as snippets |
 | `legal-attorney` | legal/compliance review of repo, app, AI feature (explicit legal request only; never auto-invoked) |
-| `frontend-designer` | UI/UX, design direction, tokens, design QA; pairs with frontend-engineer |
+| `web-designer` | Web UI/UX, design direction, tokens, design QA; pairs with frontend-engineer |
+| `3d-modeler` | 3D models by code: Hunyuan3D draft + Blender bpy pipeline |
+| `video-creator` | Promo/launch/explainer video by code (hyperframes/Remotion) |
 | `backend-engineer` | APIs, business logic, validation, caching, integrations |
 | `security-engineer` | defensive security, threat modeling, scanning |
 | `cybersec` | offensive penetration testing (PentAGI and hosted Strix scan drafts), authorized targets only |
 | `code-reviewer` | independent review (read-only) |
-| `debugger` | root-cause analysis, minimal fixes |
+| `code-debugger` | root-cause analysis, minimal fixes |
 | `qa-engineer` | unit/integration/E2E/browser testing |
 | `research-specialist` | web research, docs verification (read-only) |
 | `documentation-specialist` | docs, diagrams, slides, vaults, office formats |
-| `ml-engineer` | Python/data, ML/RAG/LLM, evaluation, ETL/pipelines |
+| `mlops-engineer` | Models, LLM/RAG, ML methods, pipelines, registry, serving |
+| `data-analyst` | Data exploration, EDA, analysis, dashboards/BI findings |
 | `devops-engineer` | Docker, CI/CD, cloud, deployment, observability, incidents |
 | `architecture-reviewer` | structural critique: coupling, boundaries, API contracts, folder layout, ADRs, README review; read-only |
 | `database-engineer` | schema, migrations, indexing, EXPLAIN, N+1 (SQLite/Postgres) |
@@ -108,11 +111,11 @@ OpenChamber tools (all 12; need OpenChamber + external plugin; use before workar
 
 | Lane | MCPs | Hidden skills to invoke by ID |
 |---|---|---|
-| Design and frontend | always-on `browse`; wake-on-demand `vgpu`; local `playwright`, `iris`, `excalidraw`; explicit `shadcn`, `figma` | see `skills-catalog.md` (Design taste + UI/UX groups) |
+| Design and frontend | always-on `browse`; wake-on-demand `vgpu`; local `playwright`, `iris`, `excalidraw`; explicit `shadcn`, `figma` | `web-designer`/`frontend-engineer`, `3d-modeler`, `video-creator`; skills in `skills-catalog.md` |
 | Documents and office | wake-on-demand `wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft` (ArtCraft office, local); explicit `markitdown`, `canva` | `docx`, `xlsx`, `pptx`, `pdf` visible; rest in `skills-catalog.md` |
 | Research and web | always-on `browse`; local `scrapling`, `playwright`; explicit `figma` | see `skills-catalog.md` (Web and research group) |
 | Security | always-on `browse`; local `scrapling`; wake-only `strix` (cybersec only) | `security-audit`, `security-ml`, `strix-pentest-setup` (hidden, by ID) |
-| ML and data | explicit `huggingface` | see `skills-catalog.md` (ML and data group) |
+| ML and data | explicit `huggingface` | `mlops-engineer`, `data-analyst`; skills in `skills-catalog.md` (ML and data group) |
 | Ops and deploy | wake-only `vercel` | see `skills-catalog.md` (Ops and deploy group) |
 | Media | none | see `skills-catalog.md` (Media group) |
 | Architecture and review | none | `base-architecture-blueprint` visible; `security-audit` on demand |

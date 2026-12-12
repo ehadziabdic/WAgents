@@ -9,7 +9,7 @@ references only (see Privacy below).
 - `AGENTS.md` — global agent instructions and routing table (start here)
 - `aboutme.md` — user identity/links reference (PII, local only, never tracked)
 - `agents/` — `[WAgents] Build` (Build, default), `[WAgent] Plan` (planning),
-  16 specialists; `[WAgent] Unrestricted` is a main agent, user-selected only
+  19 specialists; `[WAgent] Unrestricted` is a main agent, user-selected only
   (private edition only; absent from the public tree)
 - `skills/` — 116 skills: 16 advertised, 100 hidden but loadable by exact ID
   (see `skills-catalog.md`)

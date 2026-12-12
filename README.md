@@ -48,7 +48,7 @@ keeps the same layout without the secrets.
 | | What you get |
 |---|---|
 | **3 main agents** | Build (implements, default), Plan (chat/plan only), Unrestricted (user-selected only, private edition) |
-| **16 specialists** | architecture-reviewer, backend-engineer, code-reviewer, cybersec, database-engineer, debugger, devops-engineer, documentation-specialist, frontend-designer, frontend-engineer, legal-attorney, ml-engineer, performance-engineer, qa-engineer, research-specialist, security-engineer |
+| **19 specialists** | 3d-modeler, architecture-reviewer, backend-engineer, code-debugger, code-reviewer, cybersec, data-analyst, database-engineer, devops-engineer, documentation-specialist, frontend-engineer, legal-attorney, mlops-engineer, performance-engineer, qa-engineer, research-specialist, security-engineer, video-creator, web-designer |
 | **116 skills** | `wagents-*` workflow family, design (taste, ui-ux, hallmark, hairline), documents, LLM/ML/DevOps packs; 16 advertised, 100 hidden but loadable by ID |
 | **MCP stack** | always-on: context7, browse, mermaid-chart, lattedit-app; wake-on-demand: shadcn, playwright, scrapling, iris, excalidraw, github, figma, sentry, airtable, huggingface, markitdown, canva, rea, vercel, strix, nordic office apps (wordcraft/gridcraft/deckcraft/pdfcraft), vgpu. Web search = built-in tool (Exa provider). Memory = opencode-mem + OpenChamber memory. |
 | **Documents** | Word from `templates/docx/` (aqua `#075E5D` default, real styles/TOC/fields), PDF from `templates/pdf/` LaTeX compiled via lattedit (editor bridge or REST) |
@@ -134,7 +134,7 @@ enabled per session (`use <name> mcp`, or `scripts/mcp-toggle.ps1`).
 
 ## Repository structure
 
-- `opencode/agents/` - 3 main agents + 16 specialists + (private edition only) Unrestricted loader
+- `opencode/agents/` - 3 main agents + 19 specialists + (private edition only) Unrestricted loader
 - `opencode/skills/` - 116 skills (16 advertised, 100 hidden-by-ID)
 - `opencode/commands/` - 7 thin slash-command wrappers over workflow skills
 - `opencode/templates/docx/` + `opencode/templates/pdf/` - document templates
@@ -143,5 +143,5 @@ enabled per session (`use <name> mcp`, or `scripts/mcp-toggle.ps1`).
 - `scripts/verify-release.ps1` - public release gate (edition-aware since 2026-12-12)
 - `.github/workflows/verify.yml` - public CI (setup tests + syntax + release gate)
 
-The complete, private, ready-to-clone WAgents home setup: 3 main agents, 16 specialists,
+The complete, private, ready-to-clone WAgents home setup: 3 main agents, 19 specialists,
 116 skills, Brave browser lane, LaTeX pipeline, MCP stack, training watchers.
