@@ -19,7 +19,7 @@ This is not negotiable. You cannot rationalize your way out of this.
 
 ## The Rule
 
-**Invoke relevant or requested skills BEFORE any response or action (description-matched only; trivial tasks exempt)** — including clarifying questions, exploring the codebase, or checking files. If it turns out wrong for the situation, you don't have to use it.
+**Invoke relevant or requested skills BEFORE any response or action (description-matched only; trivial tasks exempt)** — including clarifying questions, exploring the codebase, or checking files. If it turns out wrong for the situation, you don't have to use it. Task-size definitions (Trivial/Spike/Bounded/Architectural) live in AGENTS.md (single source): this skill decides match quality, AGENTS.md decides process weight.
 
 **Before entering plan mode:** if you haven't already brainstormed, invoke the brainstorming skill first.
 

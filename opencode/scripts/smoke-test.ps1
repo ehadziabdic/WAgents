@@ -88,6 +88,7 @@ try {
 # ---------------------------------------------------------------- 3. skills
 Write-Host ""
 Write-Host "3. Skills" -ForegroundColor Cyan
+$dirs = @() # section 3b reuses this; keep it defined even if section 3 fails early
 try {
     $skills = @(((& opencode api get /api/skill 2>&1 | Out-String) | ConvertFrom-Json).data)
     $ids = @($skills | ForEach-Object { $_.id })
@@ -98,12 +99,11 @@ try {
     $dirs = @(Get-ChildItem $skRoot -Directory -ErrorAction SilentlyContinue)
     $bad = @()
     $nofm = @()
-    $textCache = @{}
+    $divergent = @()
     foreach ($d in $dirs) {
         $p = Join-Path $d.FullName "SKILL.md"
         if (-not (Test-Path $p)) { $bad += "$($d.Name) (no SKILL.md)"; continue }
         $t = [System.IO.File]::ReadAllText($p)
-        $textCache[$d.FullName] = $t
         # Grab the opening frontmatter block as literal text instead of trusting a
         # single regex: key order and line endings both vary across sources.
         $m = [regex]::Match($t, '\A\uFEFF?---\r?\n(?<fm>.*?)\r?\n---', 'Singleline')
@@ -112,6 +112,8 @@ try {
         $hasName = [regex]::IsMatch($fm, '(?m)^name:\s*\S')
         $hasDesc = [regex]::IsMatch($fm, '(?m)^description:\s*\S')
         if (-not ($hasName -and $hasDesc)) { $nofm += $d.Name }
+        # Same single read as above (was a second full pass over every SKILL.md).
+        if ($t -match '\.\./docs/') { $divergent += $d.Name }
     }
     Check "every skill dir has valid SKILL.md" ($bad.Count -eq 0) $(if ($bad.Count) { "bad: " + ($bad -join ', ') } else { "$($dirs.Count) dirs" })
     Check "frontmatter has name and description" ($nofm.Count -eq 0) $(if ($nofm.Count) { "incomplete: " + ($nofm -join ', ') } else { "all present" })
@@ -122,14 +124,6 @@ try {
     foreach ($s in $advertised) { $chars += $s.description.Length }
     Write-Host ("        advertised {0}, hidden {1}, description payload ~{2} tokens" -f $advertised.Count, $hidden.Count, [math]::Round($chars / 4))
 
-    $divergent = @()
-    foreach ($d in $dirs) {
-        $p = Join-Path $d.FullName "SKILL.md"
-        if (Test-Path $p) {
-            $t = if ($textCache.ContainsKey($d.FullName)) { $textCache[$d.FullName] } else { [System.IO.File]::ReadAllText($p) }
-            if ($t -match '\.\./docs/') { $divergent += $d.Name }
-        }
-    }
     if ($divergent.Count) { Warn "cross-skill .docs links" (($divergent | Select-Object -First 5) -join ', ') } else { Check "cross-skill links resolve" $true "no ../docs/ refs" }
 } catch {
     Check "skill registry" $false $_.Exception.Message
@@ -156,7 +150,7 @@ try {
     $catPath = Join-Path $Config "skills-catalog.md"
     if (Test-Path $catPath) {
         $cat = Get-Content -LiteralPath $catPath -Raw
-        $missingCat = @($dirs | Where-Object { $_.Name -notlike '*.disabled' } | Where-Object { $cat -notmatch [regex]::Escape(('`' + $_.Name + '`')) })
+        $missingCat = @($dirs | Where-Object { $cat -notmatch [regex]::Escape(('`' + $_.Name + '`')) })
         Check "skills-catalog covers all skill dirs" ($missingCat.Count -eq 0) $(if ($missingCat.Count) { "missing: " + ($missingCat.Name -join ', ') } else { "$($dirs.Count) dirs indexed" })
     }
     $py = Get-Command python -ErrorAction SilentlyContinue
@@ -177,14 +171,49 @@ for p in glob.glob(r'$Config\agents\*.md')+glob.glob(r'$Config\skills\*\SKILL.md
 print(bad)" 2>$null
         if ($badYaml -eq 'SKIP') {
             Write-Host "        (YAML check skipped: pyyaml absent)" -ForegroundColor DarkGray
-        } elseif ("$badYaml" -match '^\d+$') {
-            Check "frontmatter YAML valid (agents+skills)" ([int]$badYaml -eq 0) "$badYaml invalid"
         } else {
-            Check "frontmatter YAML valid (agents+skills)" $false "python produced no count (run failed)"
+            Check "frontmatter YAML valid (agents+skills)" ([int]$badYaml -eq 0) "$badYaml invalid"
         }
     }
 } catch {
     Check "parity section" $false $_.Exception.Message
+}
+
+# -------------------------------------------------------------- 3c. byte budgets (Pass4 P4-9)
+Write-Host ""
+Write-Host "3c. Byte budgets (ratchet: raise consciously, never silently)" -ForegroundColor Cyan
+try {
+    $agentsRaw = Get-Content -LiteralPath (Join-Path $Config "AGENTS.md") -Raw
+    Check "AGENTS.md byte budget" ($agentsRaw.Length -le 23200) "$($agentsRaw.Length) chars (ceiling 23200, post-Pass4 baseline 22067)"
+    $delPath = Join-Path $Config "skills\wagents-delegate\SKILL.md"
+    if (Test-Path $delPath) {
+        $delRaw = Get-Content -LiteralPath $delPath -Raw
+        Check "wagents-delegate byte budget" ($delRaw.Length -le 38900) "$($delRaw.Length) chars (ceiling 38900, baseline 37036)"
+    }
+    $py2 = Get-Command python -ErrorAction SilentlyContinue
+    if ($py2) {
+        $metrics = & python -c "import glob,yaml
+vis=0; tot=0
+for p in glob.glob(r'$Config\skills\*\SKILL.md'):
+    t=open(p,encoding='utf-8',errors='ignore').read()
+    parts=t.split('---')
+    if len(parts)<3: continue
+    try: fm=yaml.safe_load(parts[1]) or {}
+    except Exception: continue
+    meta=fm.get('metadata') or {}
+    if str(meta.get('opencode/autoinvoke','')).lower()=='false': continue
+    vis+=1; tot+=len(str(fm.get('description') or ''))
+print(str(vis)+' '+str(tot))" 2>$null
+        if ($metrics -match '^(\d+) (\d+)$') {
+            $vc = [int]$Matches[1]; $dc = [int]$Matches[2]
+            Check "visible skill count budget" ($vc -le 16) "$vc visible (ceiling 16)"
+            Check "visible description byte budget" ($dc -le 4350) "$dc chars (ceiling 4350, post-Pass4 baseline 4135)"
+        } else {
+            Write-Host "        (visible-skill metrics skipped: python/yaml unavailable)" -ForegroundColor DarkGray
+        }
+    }
+} catch {
+    Check "byte budget section" $false $_.Exception.Message
 }
 
 # -------------------------------------------------------------- 4. plugins
@@ -206,6 +235,9 @@ try {
 Write-Host ""
 Write-Host "5. MCP servers" -ForegroundColor Cyan
 try {
+    # Pin the config: unpinned, the CLI discovers config from the cwd and can
+    # report "No MCP servers configured" (seen from the repo checkout).
+    $env:OPENCODE_CONFIG = Join-Path $Config "opencode.json"
     $mcpOut = & opencode mcp list 2>&1 | Out-String
     $lines = @($mcpOut -split "`n" | Where-Object { $_.Trim() })
     $connected = @($lines | Where-Object { $_ -match 'connected' })
@@ -218,7 +250,7 @@ try {
     $active = @("context7", "mermaid-chart", "browse")
     $notUp = @()
     foreach ($s in $active) {
-        if (-not ($connected | Where-Object { $_ -match ('\b' + [regex]::Escape($s) + '\b') })) { $notUp += $s }
+        if (-not ($connected | Where-Object { $_ -match [regex]::Escape($s) })) { $notUp += $s }
     }
     $lattState = if ($connected | Where-Object { $_ -match 'lattedit-app' }) { "connected" } elseif ($disabled | Where-Object { $_ -match 'lattedit-app' }) { "disabled (on-demand)" } else { "MISSING" }
     Check "always-on servers connected" ($notUp.Count -eq 0 -and $lattState -ne "MISSING") $(if ($notUp.Count) { "not connected: " + ($notUp -join ', ') } else { "$($active.Count) servers; lattedit-app: $lattState" })

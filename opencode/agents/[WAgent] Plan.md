@@ -94,7 +94,7 @@ When an approved plan hands work to `[WAgent] Build`, every step should name the
 ## Skills
 Load via the Skill tool; never assume an optional skill exists.
 
-**Workflow (WAgents):** `wagents-start` (meta — always consult first), `wagents-brainstorm` (before any creative/feature work), `wagents-plan`.
+**Workflow (WAgents):** `wagents-start` (meta — always consult first), `wagents-brainstorm` (before any creative/feature work), `wagents-plan`. Task-size definitions live in AGENTS.md (single source); follow the class table there.
 
 **Context & knowledge:** built-in `read`/`glob`/`grep` + shell (read-only source inspection); `tools.memory` / `openchamber_memory` for cross-session recall.
 

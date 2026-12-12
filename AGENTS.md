@@ -6,7 +6,7 @@ code they govern. Project instructions extend, and override, the global wagents 
 
 ## How this setup is layered
 - This file: rules every agent follows, routing, tiers, pointers. Common material lives here once.
-- Agent files: lane only (trigger, workflow steps, output contract, boundaries). No copies of global rules.
+- Agent files: lane only (trigger, workflow steps, output contract, boundaries). No copies of global rules, with one exception: the `## OpenChamber tools` footer at the end of each agent file repeats the secret-handling non-negotiables as a safety fallback for standalone or mirror launches that may load the agent file without this file.
 - Skills: detail on demand behind pointers (`skills-catalog.md` is the index). Plans/specs: evidence and long detail, not chat.
 
 ## Global routing reference
@@ -37,7 +37,7 @@ code they govern. Project instructions extend, and override, the global wagents 
 
 - Language (mandatory/critical): always American English or Bosnian. Default: English. Use Bosnian only on request or when 90%+ of the user prompt is in Bosnian. Never other languages or other English variants (e.g. British English) unless explicitly instructed otherwise.
 
-- Feature workflow (global): research first (how others did it, real sources/images, options), write a PLAN, review and tailor it, then implement. Never skip research or the plan. For new features, projects or big decisions, invoke `wagents-grill` with `wagents-brainstorm` after research and fold its ledger into the plan. Spine: single-agent default (current-state + research inline by the main agent; subagents only for context-boundary extraction, breadth facets, or black-box verification), gap list, separate backend/frontend plans where relevant, independent plan validation, implementation from the validated plan, QA for function and design, verify and push.
+- Feature workflow (global): task size decides the process (single-source table below; skills elaborate their own path and point back, never redefine). Architectural spine: research first (how others did it, real sources/images, options), write a PLAN, review and tailor it, then implement. For new features, projects or big decisions, invoke `wagents-grill` with `wagents-brainstorm` after research and fold its ledger into the plan. Spine: single-agent default (current-state + research inline by the main agent; subagents only for context-boundary extraction, breadth facets, or black-box verification), gap list, separate backend/frontend plans where relevant, independent plan validation, implementation from the validated plan, QA for function and design, verify and push.
 - Execution profiles (soft defaults, scale by task class; never a rigid gate): **Supervised** (`wagents-execute`, stop-and-ask on ambiguity) is the suggested default. **AFK** (`wagents-delegate`, rulings-not-stalls) runs unattended from a confirmed plan. After the plan summary is confirmed, always ask the user: implement Supervised or AFK? Record the picked profile in the plan; AFK needs the run contract below before dispatch. The profile can switch mid-implementation on a user prompt either way (start Supervised, user must leave and says so: switch remaining work to AFK; user returns: can switch back to Supervised). A switch applies from that point on; finished work stays as is. Planning and grill decisions always stay human. An AFK plan carries a run contract: scope, task cap (default 25), frozen test seams, evidence paths, human gates for irreversible actions. A wrong test or spec in AFK gets flagged and parked, never weakened to pass. After each workflow section report, end with one short `Next step:` line (soft guidance, skip for trivial tasks). Before writing it, check whether that step is already done (git log/status, file state, test output); if done, say so instead of suggesting it as next. After finish, `wagents-retro` proposes environment fixes: project-env (`.wagents/AGENTS.md`) by default, global only on your per-item decision.
 - Stage map (soft defaults, scale by class): Research AFK (idea-driven subagents) -> Grill HITL (user decides) -> Spec HITL (alignment vs idea, prep for plan) -> Plan (drafting may run AFK, summary approved HITL) -> Execute (profile asked at Plan approval, switchable mid-flight on user prompt) -> Verify AFK (specialist audits + AutoQA) -> QA HITL loop back to Plan until passed -> Finish (AFK structuring/deep modules, HITL git decision) -> Retro optional HITL.
 
@@ -64,6 +64,21 @@ code they govern. Project instructions extend, and override, the global wagents 
 - Verify after every prompt: when you edit files for a prompt, verify before you report done: re-read the diffs/changed files and run relevant validation (tests, checks, reference/link sweep, parity where it applies). Evidence first, claims second; say plainly what you did not verify.
 - Read instructions first: at the start of every task, read the applicable AGENTS.md (repo AGENTS.md + global live AGENTS.md) and your own agent file (agents/<your-name>.md; main agents use their [WAgent] file) before acting. Subagents: your agent file is your lane instructions, AGENTS.md rules still bind you. If they conflict: project AGENTS.md > global AGENTS.md > agent file.
 **Never say a capability is unavailable before checking here.** Task names Airtable, a hidden skill, a browser, a diagram, a document, or an on-demand server: activate it this turn (hidden skill: read `skills-catalog.md`, load by exact ID; server: `mcp-toggle.ps1 connect <name>`). Never substitute a weaker tool or a guess.
+
+### Task-size, parallelism, and review policy (single source)
+
+Task size decides the required process. When in doubt, take the heavier path.
+
+| Class | Required process |
+|---|---|
+| Trivial | Inspect, change, focused verification, report. No brainstorm, no plan document. |
+| Spike | Explore enough to frame a probe, present question and probe plan, get approval, investigate, report a recommendation. Anything built is throwaway. |
+| Bounded | Brief context check, short design in chat, approval, implement (TDD applies, no plan document). |
+| Architectural / high-risk | Research, brainstorm/grill, written spec, plan, approval, implement, review, verify. |
+
+Parallelism: read-only research and review fan-out is unrestricted. Parallel implementation writers only on disjoint files or in an isolated worktree; when in doubt, sequential. (For 6+ tasks in one user message, the Build fan-out rule still asks Inline vs Parallel first.)
+
+Review: deterministic gates (tests, typecheck, lint, build) run on every task. LLM review only on high-risk triggers (auth or security-sensitive changes, data-loss risk, secrets handling, diffs over ~10 files), a sampled audit of routine work, and a broad review at the end. Triggers are elaborated in the `[WAgent] Build` operating protocol.
 
 ### MCP tiers
 
@@ -104,24 +119,13 @@ OpenChamber tools (all 12; need OpenChamber + external plugin; use before workar
 
 Rules:
 - One task, one lane. Do not wake unrelated servers or load unrelated skills.
-- Hidden skills are not gone. OpenCode advertises only ID, name and description, and loads the body with the `skill` tool on selection; a hidden skill is registered but not advertised. When a task might match one, read `C:\Users\eminha\.config\opencode\skills-catalog.md` for the full ID and one-line purpose of all skills, then load by exact ID (or mention `@skill-id`). The grouped index below is the fast path.
+- Hidden skills are not gone. OpenCode advertises only ID, name and description, and loads the body with the `skill` tool on selection; a hidden skill is registered but not advertised. When a task might match one, read `C:\Users\eminha\.config\opencode\skills-catalog.md` for the full ID and one-line purpose of all skills, then load by exact ID (or mention `@skill-id`). The grouped index below lists the groups only; the IDs live in the catalog.
 - If a skill or server is missing from this index, read `C:\Users\eminha\.config\opencode\skills-catalog.md` or run `mcp-toggle.ps1 list`; do not guess.
 - OpenChamber extensions (Memory Graph, Resource Monitor, Excalidraw) are UI; they never replace the tools above. Docker panel and MCP Console are not installed; use `scripts/mcp-toggle.ps1` and the CLI for MCP inspection.
 
 ### Hidden skill index (invoke by exact ID)
 
-- Documents and office (12): `docx`, `xlsx`, `pptx`, `pdf`, `doc-coauthoring`, `mcp-builder`, `skill-creator`, `theme-factory`, `webapp-testing`, `algorithmic-art`, `canvas-design`, `documentation-writer`.
-- Design taste (5): `taste-skill`, `taste-imagegen-brandkit`, `taste-imagegen-mobile`, `taste-imagegen-web`, `taste-image-to-code` (+ `output-completeness` cross-domain).
-- UI and UX (6): `ui-ux-*` incl. `ui-ux-dashboard-design`.
-- Design misc (3): `drawio`, `react-best-practices`, `web-design-guidelines` (+ `visual-explainer`).
-- Security (3): `security-ml`, `security-audit`, `strix-pentest-setup`.
-- ML and data (29): `data-*` (ingestion, validation, data-duckdb-query, data-feature-engineering), `ml-*` (cicd, cost-optimization, experiment-tracking, pipeline-orchestration, solution-design, testing, trackio, training, registry, serving, monitoring, observability), `llm-*` (11 + post-training), `python-testing`.
-- Web and research (6): `figma`, `gh-fix-ci`, `microsoft-docs`, `playwright`, `scrapling`, `sentry-debug-issue`.
-- Ops and deploy (15): `devops-*`, `vercel-deploy`, `vercel-optimize`.
-- Media (10): `hyperframes-*` incl. `hyperframes-brag`, `hyperframes-media`, `visual-explainer`.
-- WAgents workflow (2): `wagents-grill` (hidden, popup rounds via `openchamber_render`, with `wagents-brainstorm`), `wagents-retro` (hidden, post-run environment improvements; project-env by default, global only on your decision).
-- Workflow core: `wagents-*` family (brainstorm visible; rest hidden); invoke by exact ID.
-- Strix (1): `strix-pentest-setup` (hidden, cybersec lane; stages a scan draft for the user to launch).
+The full index lives in `skills-catalog.md` next to this file: all 117 skills, grouped, with a one-line purpose each. When a task may match a hidden skill, read that index first, then load by exact ID (or mention `@skill-id`). Groups: Documents and office, Design taste, UI and UX, Design misc, Security, ML and data, Web and research, Ops and deploy, Media, WAgents workflow, plus the `wagents-*` workflow core.
 
 ## Toolbox notes
 
@@ -133,6 +137,6 @@ Short pointer index (full detail lives in the lane guides and skills named):
 - Antigravity and VS Code load the WAgents mirror at `~/.gemini/config/`; Gemini 4 Hydrogen is the available tier on Plus.
 - Memory Graph UI visualizes opencode-mem; agents use `tools.memory` (search/list/profile); semantic recall via `openchamber_memory`. Limits: `tools.openchamber_usage` when exposed (quote `fetchedAt`, unit, window, reset); else ask user to read Settings > Usage; never guess limits/resets/trends. App series: wake `vercel` observability (`get_observability_schema` first) or `data-duckdb-query`; recurring checks via automation tools, never sleep loops.
 
-- Stremio server: when the user says run/start the Stremio server, run `powershell -ExecutionPolicy Bypass -File "C:\Users\eminha\Documents\scripts\stremio-control.ps1" --start`; when the user says stop the Stremio server, run `powershell -ExecutionPolicy Bypass -File "C:\Users\eminha\Documents\scripts\stremio-control.ps1" --stop` via the shell tool. No other Stremio steps.
+- Stremio server: start/stop commands and rules live in `instructions/stremio-server.md`; read it on Stremio server requests.
 
 - Telegram integration removed 2026-12-12 by owner decision (bot, sender, autostart all deleted). No Telegram channel exists; do not recreate it without explicit owner instruction.

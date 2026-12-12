@@ -1,6 +1,6 @@
 ---
 name: pptx
-description: "Use this skill any time a .pptx or .potx file is involved in any way — as input, output, or both. This includes: creating slide decks, pitch decks, or presentations; reading, parsing, or extracting text from any .pptx or .potx file (even if the extracted content will be used elsewhere, like in an email or summary); editing, modifying, or updating existing presentations; combining or splitting slide files; working with templates (.potx), layouts, speaker notes, or comments. Trigger whenever the user mentions \"deck,\" \"slides,\" \"presentation,\" or references a .pptx or .potx filename, regardless of what they plan to do with the content afterward. If a .pptx or .potx file needs to be opened, created, or touched, use this skill."
+description: "Use any time a .pptx or .potx file is involved (input, output, or both): creating slide decks or presentations; reading or extracting content; editing, modifying, combining, or splitting slides; working with templates (.potx), layouts, speaker notes, or comments. Trigger on 'deck', 'slides', 'presentation', or a .pptx/.potx filename, whatever the content will be used for afterward. If a .pptx or .potx file needs to be opened, created, or touched, use this skill."
 license: Complete terms in LICENSE.txt
 ---
 <!-- Modified locally from anthropics/skills@c82f95bc9d46711013adb11f692bcd915f559ce0 (Apache-2.0): frontmatter description quoting normalized 2026-12-12; see LICENSE.txt. -->

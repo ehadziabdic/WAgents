@@ -65,7 +65,7 @@ OpenChamber renders fenced `openui-lang` blocks. A reply with shape gets a block
 | External info, docs verification, comparisons, cited findings | `research-specialist` |
 | Docs, manuals, diagrams, Word/PDF/PPT/XLS deliverables, vault notes | `documentation-specialist` |
 | ML/data/RAG/LLM, eval, datasets, ETL/pipelines/warehouse | `ml-engineer` |
-| "check the law on X" / "is this legal" / legal audit (explicit legal request only) | `legal-attorney` |
+| "check the law on X" / "is this legal" / "is this GDPR compliant" / legal audit / "GDPR/AI Act check" (explicit legal request only) | `legal-attorney` |
 | Docker, CI/CD, cloud, deploy, rollback, observability, incidents | `devops-engineer` |
 
 Pairs and boundaries to remember:

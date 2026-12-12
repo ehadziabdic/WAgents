@@ -86,7 +86,7 @@ your path and complete them in order.
 4. **Investigate** — as cheaply as correctness allows
 5. **Report findings** — a recommendation; label anything built as throwaway
 
-**Trivial exemption:** one-line fixes, renames, single-value config changes with clear intent skip brainstorm entirely: inspect, edit, verify, report. Bounded/Architectural paths below apply from small upward.
+**Trivial exemption:** one-line fixes, renames, single-value config changes with clear intent skip brainstorm entirely: inspect, edit, verify, report. Bounded/Architectural paths below apply from small upward. (Task-size definitions: AGENTS.md single source; this skill elaborates the Bounded/Architectural paths.)
 
 **Bounded:**
 1. **Explore project context** — check files, docs, recent commits

@@ -7,11 +7,11 @@ metadata:
 
 # Subagent-Driven Development (AFK profile)
 
-Execute plan by dispatching a fresh implementer subagent per task, a task review (spec compliance + code quality) after each, and a broad whole-branch review at the end.
+Execute plan by dispatching a fresh implementer subagent per task, sampled task review (spec compliance + code quality; deterministic gates first, LLM review on high-risk triggers or sampled tasks per wagents-review and the AGENTS review policy), and a broad whole-branch review at the end.
 
 **Why subagents:** You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused and succeed at their task. They should never inherit your session's context or history — you construct exactly what they need. This also preserves your own context for coordination work.
 
-**Core principle:** Fresh subagent per task + task review (spec + quality) + broad final review = high quality, fast iteration
+**Core principle:** Fresh subagent per task + deterministic gates every task + sampled/high-risk task review + broad final review = high quality, fast iteration
 - Dispatch context discipline (merged from wagents-execute stub): every implementer brief carries clear task context, relevant files, and acceptance criteria.
 
 **Profile:** This skill is the AFK execution profile. Use it when the user picked AFK at plan confirmation (the question is always asked after plan approval; the plan then carries a run contract), or when the user switches to AFK mid-implementation by prompt (for example: started Supervised, must leave, agent continues alone; apply the contract rules to the remaining tasks). Otherwise use the supervised profile (`wagents-execute`). No external loop runners, Docker sandboxes, or extra dependencies: AFK here means fresh subagents in this session plus the plan ledger.
@@ -126,8 +126,8 @@ digraph process {
 
 ## Fan-out / fan-in (parallel frontier)
 
-- **Fan-out:** maintain the ready frontier: tasks whose Blocked-by tasks are done. Dispatch independent frontier tasks in parallel (fresh implementer subagent per task, own brief and report files). Isolation follows AGENTS.md precedence: parallel writers on the same repo need worktrees or sequential merge points; never two writers on the same files at once.
-- **Fan-in:** collect reports as tasks finish, run per-task review, merge/commit in dependency order, run the full suite at integration points (not after every task), then launch the next frontier. Repeat until the frontier is empty or the run cap hits.
+- **Fan-out:** maintain the ready frontier: tasks whose Blocked-by tasks are done. Dispatch independent frontier tasks in parallel (fresh implementer subagent per task, own brief and report files). Isolation follows AGENTS.md precedence: parallel writers on the same repo need worktrees or sequential merge points; never two writers on the same files at once. Parallel rules follow AGENTS.md (single source): read-only fan-out unrestricted, writers only on disjoint files or isolation, when in doubt sequential.
+- **Fan-in:** collect reports as tasks finish, run sampled/high-risk task review (AGENTS review policy), merge/commit in dependency order, run the full suite at integration points (not after every task), then launch the next frontier. Repeat until the frontier is empty or the run cap hits.
 - **Cap:** parallel batch size follows the plan contract and tool limits; when in doubt dispatch sequentially. The 5-round breaker still applies per task.
 
 ## Setup
@@ -287,7 +287,7 @@ and fix-round diffs need it.
   a pointer to that ledger entry in the dispatch.
 - Record the implementer's agent identity from the dispatch result —
   fix-loop rounds 1-3 resume this agent.
-- Never dispatch multiple implementation subagents in parallel (conflicts).
+- Never dispatch multiple implementation writers in parallel on the same files or shared state (conflicts); disjoint-file writers may run in parallel per the AGENTS parallelism rule.
 
 Template: [implementer-prompt.md](implementer-prompt.md)
 

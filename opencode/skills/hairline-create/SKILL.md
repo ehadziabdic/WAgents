@@ -1,6 +1,6 @@
 ---
 name: hairline-create
-description: Use when someone asks for a new Hairline figure, or runs /hairline-create with an idea. Draws one isometric line figure that answers the pointer, in the style and on the engine of @lucasmarkes/hairline, and hands it over as a single self-contained HTML file.
+description: Use when someone asks for a new Hairline figure, or runs /hairline-create with an idea. Draws one isometric line figure that answers the pointer, in the style of @lucasmarkes/hairline, handed over as a single self-contained HTML file.
 argument-hint: "[idea]"
 ---
 
