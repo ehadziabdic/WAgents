@@ -1065,22 +1065,29 @@
         "public",
         "private"
       ]
+    },
+    {
+      "id": "hallmark",
+      "tier": "visible",
+      "desc": "Anti-AI-slop design skill (50 themes, audit/redesign by name, sloplint gates). Nutlope/hallmark MIT."
+    },
+    {
+      "id": "hairline-create",
+      "tier": "visible",
+      "desc": "Create isometric pointer-reactive Hairline figure from an idea. lucasmarkes/hairline MIT."
+    },
+    {
+      "id": "hairline-adopt",
+      "tier": "visible",
+      "desc": "Rebuild an SVG (icon/logo) as a Hairline figure with a pointer gesture. lucasmarkes/hairline MIT."
+    },
+    {
+      "id": "unslop",
+      "tier": "visible",
+      "desc": "Prose AI-tell audit: deterministic scanners + cleanup suggestions (audit-only, preservation-checked). theclaymethod/unslop, beta, no LICENSE file yet (evaluation use)."
     }
   ],
   "mcps": [
-    {
-      "id": "21st",
-      "type": "remote",
-      "auth": "oauth",
-      "env": null,
-      "offensive": false,
-      "enabledByDefault": false,
-      "template": {
-        "type": "remote",
-        "url": "https://21st.dev/api/mcp",
-        "disabled": true
-      }
-    },
     {
       "id": "airtable",
       "type": "remote",
@@ -1439,19 +1446,6 @@
       }
     },
     {
-      "id": "lattedit",
-      "type": "remote",
-      "auth": "none",
-      "env": null,
-      "offensive": false,
-      "enabledByDefault": true,
-      "template": {
-        "type": "remote",
-        "url": "https://lattedit.xyz/mcp",
-        "disabled": false
-      }
-    },
-    {
       "id": "lattedit-app",
       "type": "local",
       "auth": "none",
@@ -1464,6 +1458,24 @@
           "npx",
           "-y",
           "lattedit-cli",
+          "mcp"
+        ],
+        "disabled": true
+      }
+    },
+    {
+      "id": "shadcn",
+      "type": "local",
+      "auth": "none",
+      "env": null,
+      "offensive": false,
+      "enabledByDefault": false,
+      "template": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "shadcn@latest",
           "mcp"
         ],
         "disabled": true

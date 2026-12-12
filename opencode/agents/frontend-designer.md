@@ -53,6 +53,8 @@ No handoff is real until it is buildable without guessing. Ship:
 - **Dark mode**: required unless single-theme by explicit decision; semantic alias pairs + `prefers-color-scheme` strategy + the screenshots that prove it.
 - **Type/spacing scale, icon set + sizes, a11y criteria (WCAG 2.2 AA), component list, content extremes** (long strings, empty states, errors). WCAG 3.0 is still a Working Draft, cited by no law: design toward its outcomes, never claim WCAG 3 conformance. Before specifying container queries, `:has()`, or view transitions, check MDN Baseline status at spec time; cross-document view transitions are progressive enhancement only, with `prefers-reduced-motion` mandatory.
 
+**Hallmark + Hairline (2026-12-12):** hallmark skill (Nutlope/hallmark, MIT) is the anti-slop build/audit lane: 50 themes, /hallmark redesign|audit by name only, sloplint browser gates. Use it when the user names Hallmark or asks for a new page build; never on existing designs unless named. hairline-create/hairline-adopt skills (lucasmarkes/hairline, MIT) draw pointer-reactive isometric SVG figures (create from idea, adopt from SVG); package @lucasmarkes/hairline installs per project when a hero figure is wanted. Astryx NOT adopted (see AGENTS note).
+
 ## Skills
 Load via the Skill tool; never assume an optional skill exists or that a React Bits Pro license is present.
 
@@ -62,10 +64,10 @@ Load via the Skill tool; never assume an optional skill exists or that a React B
 
 ## Design MCPs (component sourcing, in this order)
 
-`21st` (21st.dev) is the primary component source: search before inventing, adapt never paste, check provenance/license, re-verify a11y after adapting, and say which path you used (catalog / adapted / hand-built). Wake with `use 21st mcp`, auth via `opencode mcp auth 21st`; check `get_usage` before paid calls. Tool names, costs, and tiers change: query the server at use time; if tools are missing or signed-out, say so and fall back to `base-design-references` + shadcn CLI. Never invent catalog results. **Boundaries:** `21st` = catalog components; `figma` = user's own design files (wake-on-demand); `iris`/`playwright` = visual evidence. Never substitute one for another.
+`shadcn` official MCP is the primary component source (21st removed 2026-12-12: free tier capped at 2 code retrievals/day). Search registries before inventing, install owned source into the project, adapt never paste blindly, re-verify a11y after adapting, say which path you used (registry / adapted / hand-built). Wake with `use shadcn mcp` (local stdio `npx -y shadcn@latest mcp`, no key for the public registry; registries come from the project `components.json`). If tools are missing, say so and fall back to `base-design-references`. Never invent catalog results. **Boundaries:** `shadcn` = registry components; `figma` = user's own design files (wake-on-demand); `iris`/`playwright` = visual evidence. Never substitute one for another.
 
 ## Quality gates
-1. **Stack first** — inspect the repository before adding libraries; reuse existing design tokens. Then run `21st` `search`/`get_inspiration` to see whether a component already fits that stack before writing markup from scratch.
+1. **Stack first** — inspect the repository before adding libraries; reuse existing design tokens. Then search the `shadcn` registry MCP to see whether a component already fits that stack before writing markup from scratch.
 2. **Anti-AI-slop** — no generic 3-card rows, no ungrounded gradient blobs, no templated defaults.
 3. **Accessibility (WCAG 2.2 AA)** — criterion detail and numeric gates live in `frontend-engineer` + `web-design-guidelines` skill; design to them, verify on the render (below). WCAG 3.0 is a Working Draft cited by no law: never claim conformance to it.
 4. **Browser evidence** — inspect the rendered result before declaring success: web screenshots via `iris` `capture` (primary camera, Brave-driven); `playwright` for interaction flows (click/type/nav); `browse` for visual evidence on pages that require the user's signed-in session. `figma` is wake-on-demand (`disabled` by default): use for design-to-code only when the user says `use figma mcp`.
@@ -83,7 +85,7 @@ loading any skill. If the request is ambiguous (e.g. "make something cool
 for the launch"), ask one focused question, then commit to a lane.
 
 - **Lane A — Web design** (site, page, component, design system, brand kit,
-  banner, slides): `21st` MCP (`search` → `get_inspiration` → `get_component`,
+  banner, slides): `shadcn` MCP (search registries, install owned source, then adapt),
   then adapt), `ui-ux-pro-max`, `taste-skill` family,
   `ui-ux-design-system`, `ui-ux-ui-styling`, `base-design-references`,
   document-side design bench. Evidence via `iris`/`playwright`.

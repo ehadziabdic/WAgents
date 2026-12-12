@@ -139,11 +139,6 @@
         "url": "https://mcp.vercel.com",
         "disabled": true
       },
-      "21st": {
-        "type": "remote",
-        "url": "https://21st.dev/api/mcp",
-        "disabled": true
-      },
       "excalidraw": {
         "type": "local",
         "command": [
@@ -282,17 +277,25 @@
         ],
         "disabled": true
       },
-      "lattedit": {
-        "type": "remote",
-        "url": "https://lattedit.xyz/mcp",
-        "disabled": false
-      },
       "lattedit-app": {
         "type": "local",
         "command": [
           "npx",
           "-y",
           "lattedit-cli",
+          "mcp"
+        ],
+        "disabled": true,
+        "timeout": {
+          "startup": 60000
+        }
+      },
+      "shadcn": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "shadcn@latest",
           "mcp"
         ],
         "disabled": true,
