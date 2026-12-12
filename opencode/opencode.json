@@ -38,6 +38,56 @@
       "action": "tool.use",
       "resource": "edit:*.wagents/secrets*",
       "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*/auth.json",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*push*--force*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*push* -f*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*push*+*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*--force*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:*push*--force-with-lease*",
+      "effect": "deny"
     }
   ],
 
@@ -45,7 +95,7 @@
   // Runtime
   // ---------------------------------------------------------------------------
   "plugins": [
-    "opencode-mem@latest"
+    "opencode-mem@3.1.0"
   ],
   "warming": false,
   "websearch": {
@@ -79,11 +129,61 @@
   // Permissions (interactive layer; `policies` above is the hard backstop)
   // ---------------------------------------------------------------------------
   "permissions": [
-    { "action": "*", "resource": "*", "effect": "allow" },
-    { "action": "external_directory", "resource": "*", "effect": "allow" },
-    { "action": "read", "resource": "*.env", "effect": "allow" },
-    { "action": "read", "resource": "*.env.*", "effect": "allow" },
-    { "action": "read", "resource": "*.env.example", "effect": "allow" }
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*/auth.json",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "*/.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*/.ssh/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*.env",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*/.config/opencode/AGENTS.md",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*/.config/opencode/agents/*",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "*/.config/opencode/opencode.json",
+      "effect": "deny"
+    }
   ],
 
   // ---------------------------------------------------------------------------
@@ -144,7 +244,7 @@
         "command": [
           "npx",
           "-y",
-          "mcp-excalidraw-server"
+          "mcp-excalidraw-server@2.2.0"
         ],
         "disabled": true
       },
@@ -282,7 +382,7 @@
         "command": [
           "npx",
           "-y",
-          "lattedit-cli",
+          "lattedit-cli@0.3.0",
           "mcp"
         ],
         "disabled": true,
@@ -295,7 +395,7 @@
         "command": [
           "npx",
           "-y",
-          "shadcn@latest",
+          "shadcn@4.24.1",
           "mcp"
         ],
         "disabled": true,

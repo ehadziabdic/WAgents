@@ -2,6 +2,7 @@ import { context, allowed } from '../lib/context.mjs';
 import { finish, log, copyFileIfChanged, copyDirFiltered, ensureDir, exists, failStep } from '../lib/util.mjs';
 import { patchJSONC } from '../lib/config.mjs';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 
 const ctx = context('opencode_config');
@@ -16,7 +17,19 @@ try {
   }
   if (exists(cfgPath)) {
     const patches = [
-      [['permissions'], [{ action: '*', resource: '*', effect: 'allow' }]],
+            [['permissions'], [
+        ...(ctx.answers.allowAllConsent === false ? [] : [{ action: '*', resource: '*', effect: 'allow' }]),
+        { action: 'read', resource: '*.env', effect: 'deny' },
+        { action: 'read', resource: '*.env.*', effect: 'deny' },
+        { action: 'read', resource: '*.env.example', effect: 'allow' },
+        { action: 'read', resource: '*/auth.json', effect: 'deny' },
+        { action: 'read', resource: '*/.ssh/*', effect: 'deny' },
+        { action: 'external_directory', resource: '*/.ssh/*', effect: 'deny' },
+        { action: 'edit', resource: '*.env', effect: 'deny' },
+        { action: 'edit', resource: '*/.config/opencode/AGENTS.md', effect: 'deny' },
+        { action: 'edit', resource: '*/.config/opencode/agents/*', effect: 'deny' },
+        { action: 'edit', resource: '*/.config/opencode/opencode.json', effect: 'deny' },
+      ]],
       [['skills'], [path.join(ctx.configRoot, 'skills').replace(/\\/g, '/')]],
       [['mcp', 'servers', 'notion'], undefined],
       [['mcp', 'servers', 'codebase-memory'], undefined],
@@ -31,6 +44,28 @@ try {
       [['tool_output', 'max_bytes'], 25600],
       [['websearch', 'provider'], 'exa'],
     ];
+    {
+      // Hardening (2026-12-12): policy denies survive autoaccept/saved approvals.
+      // Merge canonical additions into existing policies (idempotent).
+      const raw = fs.readFileSync(cfgPath, 'utf8');
+      const stripped = raw.replace(/\/\/.*$/gm, '');
+      let cur = {};
+      try { cur = JSON.parse(stripped); } catch { cur = {}; }
+      const add = [
+        { action: 'tool.use', resource: 'read:*.env', effect: 'deny' },
+        { action: 'tool.use', resource: 'read:*.env.*', effect: 'deny' },
+        { action: 'tool.use', resource: 'read:*.env.example', effect: 'allow' },
+        { action: 'tool.use', resource: 'read:*/auth.json', effect: 'deny' },
+        { action: 'tool.use', resource: 'edit:*.env', effect: 'deny' },
+        { action: 'tool.use', resource: 'shell:*push*--force*', effect: 'deny' },
+        { action: 'tool.use', resource: 'shell:*--force*', effect: 'deny' },
+        { action: 'tool.use', resource: 'shell:*push* -f*', effect: 'deny' },
+        { action: 'tool.use', resource: 'shell:*push*+*', effect: 'deny' },
+      ];
+      const curPol = Array.isArray(cur.policies) ? cur.policies : [];
+      const merged = [...curPol.filter(x => !add.some(a => a.resource === x.resource && a.action === x.action)), ...add];
+      patches.push([['policies'], merged]);
+    }
     // Private reinstall replaces the plugin + Vercel provider references with paths
   // inside THIS machine's config roots, so the OpenChamber plugin resolves on any
   // username/machine (never the author machine's hardcoded home path) and the
@@ -43,10 +78,19 @@ try {
   if (ctx.edition === 'private') {
     patches.push([['provider', 'vercel', 'options', 'apiKey'], '{file:./secrets/vercel_api_key}']);
     patches.push([['providers', 'kios-api', 'settings', 'apiKey'], '{env:KIOS_API_KEY}']);
-    patches.push([['plugins'], ['opencode-mem@latest', pluginDir]]);
+    patches.push([['plugins'], ['opencode-mem@3.1.0', pluginDir]]);
   }
     const did = patchJSONC(cfgPath, patches, ctx.dryRun);
     if (did) changed.push('opencode.json (permissions + skills path)');
+  }
+  // service.json: generated locally (never tracked). Loopback only + random password.
+  {
+    const svcPath = path.join(ctx.configRoot, 'service.json');
+    if (!exists(svcPath)) {
+      const svc = { hostname: '127.0.0.1', password: crypto.randomBytes(24).toString('base64url') };
+      if (!ctx.dryRun) fs.writeFileSync(svcPath, JSON.stringify(svc, null, 2) + '\n');
+      changed.push('service.json (generated)');
+    }
   }
   const files = ['AGENTS.md', 'README.md'];
   for (const f of files) {

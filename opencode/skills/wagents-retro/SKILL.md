@@ -1,7 +1,8 @@
 ---
 name: wagents-retro
 description: Post-run retro that improves the agent environment (checks, hooks, standards) instead of the code. Project-env by default (.wagents/AGENTS.md), global only on explicit per-item user decision. Use after wagents-finish completes a run.
-opencode/autoinvoke: false
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Retro (environment self-improvement)

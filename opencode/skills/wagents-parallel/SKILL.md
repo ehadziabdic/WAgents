@@ -1,7 +1,8 @@
 ---
 name: wagents-parallel
 description: Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies
-opencode/autoinvoke: false
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Dispatching Parallel Agents

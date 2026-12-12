@@ -28,7 +28,10 @@ try {
     const servers = cfg.mcp?.servers || {};
     const active = Object.entries(servers).filter(([, v]) => v?.disabled !== true).map(([k]) => k);
     check('MCP servers', Object.keys(servers).length >= 10, `${Object.keys(servers).length} configured, ${active.length} active`);
-    check('permissions allow-all', Array.isArray(cfg.permissions) && cfg.permissions.some(p => p.action === '*' && p.resource === '*' && p.effect === 'allow'));
+    check('permissions canonical', Array.isArray(cfg.permissions) && (cfg.permissions.some(p => p.action === '*' && p.resource === '*' && p.effect === 'allow') || ctx.edition !== 'private') && cfg.permissions.some(p => p.action === 'read' && p.resource === '*.env' && p.effect === 'deny') && cfg.permissions.some(p => p.action === 'read' && p.resource === '*.env.example' && p.effect === 'allow'));
+        check('config edit guard', (cfg.permissions || []).some(p => p.action === 'edit' && p.resource === '*/.config/opencode/AGENTS.md' && p.effect === 'deny'));
+    check('secret policies present', ['read:*.env', 'read:*/auth.json', 'edit:*.env'].every(r => (cfg.policies || []).some(p => p.resource === r && p.effect === 'deny')));
+    check('force-push policies present', ['shell:*push*--force*', 'shell:*push* -f*', 'shell:*push*+*'].every(r => (cfg.policies || []).some(p => p.resource === r && p.effect === 'deny')));
     if (!ctx.dryRun) {
       const missing = expectedMcps.filter(id => !(id in servers));
       check('MCP entries present', missing.length === 0, missing.length ? `missing: ${missing.join(', ')}` : `${expectedMcps.length} expected present`);

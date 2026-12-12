@@ -1,7 +1,8 @@
 ---
 name: wagents-tdd
 description: Use when implementing any feature or bugfix, before writing implementation code
-opencode/autoinvoke: false
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Test-Driven Development (TDD)
@@ -29,6 +30,7 @@ Write the test first. Watch it fail. Write minimal code to pass.
 
 Thinking "skip TDD just this once"? Stop. That's rationalization.
 
+> **Scope (2026-12-12):** the Iron Law below applies to shipped production code the agent writes. Exempt: notebooks, ML experiments, one-off scripts, config/instruction edits, and throwaway spikes. Frozen-existing-test rule still applies everywhere.
 ## The Iron Law
 
 ```

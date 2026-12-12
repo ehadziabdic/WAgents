@@ -69,10 +69,10 @@ function liveMcpState() {
 }
 
 function defaultAnswers() {
-  const defaults = manifest.mcps.filter(m => m.enabledByDefault).map(m => m.id);
+  const defaults = manifest.mcps.filter(m => (isPrivate || !m.offensive) && m.enabledByDefault).map(m => m.id);
   const live = liveMcpState();
   const configured = manifest.mcps.filter(m => Object.prototype.hasOwnProperty.call(live, m.id)).map(m => m.id);
-  const picked = isPrivate ? manifest.mcps.map(m => m.id) : (configured.length ? configured : defaults);
+  const picked = isPrivate ? manifest.mcps.map(m => m.id) : (configured.filter(id => !manifest.mcps.find(m => m.id === id)?.offensive).length ? configured.filter(id => !manifest.mcps.find(m => m.id === id)?.offensive) : defaults);
   const out = { edition, safeOnly: !isPrivate, configRoot, 'mcp.pick': picked, 'links.new': '', 'offensive.enable': isPrivate };
   for (const id of picked) {
     const m = manifest.mcps.find(x => x.id === id);
@@ -93,7 +93,8 @@ function mergeSaved(base) {
     : true;
   out['offensive.enable'] = isPrivate ? (out.safeOnly ? false : (s['offensive.enable'] !== undefined ? !!s['offensive.enable'] : true)) : false;
   if (!Array.isArray(out['mcp.pick'])) out['mcp.pick'] = base['mcp.pick'];
-  out['mcp.pick'] = out['mcp.pick'].filter(id => manifest.mcps.some(m => m.id === id));
+  out['mcp.pick'] = out['mcp.pick'].filter(id => manifest.mcps.some(m => m.id === id) && (isPrivate || !manifest.mcps.find(m => m.id === id)?.offensive));
+  if (!isPrivate && out.allowAllConsent === undefined) out.allowAllConsent = true;
   if (!out['mcp.pick'].length) out['mcp.pick'] = base['mcp.pick'];
   for (const id of out['mcp.pick']) {
     if (!out[`mcp.${id}.mode`]) {
@@ -229,11 +230,11 @@ async function configure() {
   }
   const root = await askInput('configRoot', { message: 'OpenCode config root', default: configRoot }, configRoot);
   configRoot = path.resolve(root);
-  const defaults = (answers['mcp.pick'] || manifest.mcps.filter(m => m.enabledByDefault).map(m => m.id))
+  const defaults = (answers['mcp.pick'] || manifest.mcps.filter(m => (isPrivate || !m.offensive) && m.enabledByDefault).map(m => m.id))
     .filter(id => manifest.mcps.some(m => m.id === id));
   const picked = await askCheckbox('mcp.pick', {
     message: 'MCP servers to install (SPACE toggles, arrows move)',
-    choices: manifest.mcps.map(m => ({ name: `${m.id} (${m.auth})`, value: m.id })),
+    choices: manifest.mcps.filter(m => isPrivate || !m.offensive).map(m => ({ name: `${m.id} (${m.auth})`, value: m.id })),
     default: defaults,
   }, defaults);
   const next = { ...answers, edition, safeOnly: true, configRoot, 'mcp.pick': picked, 'offensive.enable': false };

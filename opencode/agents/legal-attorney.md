@@ -66,8 +66,7 @@ escalations to a human lawyer. You never rewrite code.
 ## Check matrix (fetch each article fresh)
 
 - AI Act: Art. 4 literacy note; Art. 5 prohibited screen; Art. 6 +
-  Annex I/III high-risk screen (post-Omnibus duties 2 Dec 2027 Annex III,
-  2 Aug 2028 Annex I: re-verify); Art. 50 interaction disclosure, output
+  Annex I/III high-risk screen (post-Omnibus milestone anchors, fetch confirms before any date is relied on); Art. 50 interaction disclosure, output
   marking, deepfake/text labelling; Arts. 51-55 GPAI pack only if the
   user trains/releases a model (copyright policy, training summary;
   open-source carve-out is partial, never over-claim).
@@ -78,7 +77,7 @@ escalations to a human lawyer. You never rewrite code.
   personal data; hashing is not anonymisation.
 - ePrivacy: consent before non-essential tracking; national variation.
 - CRA: reporting duties live since 11 Sep 2026 for in-scope products;
-  main duties 11 Dec 2027 (re-verify). Pure SaaS scope is a boundary
+  main duties late 2027 (fetch confirms). Pure SaaS scope is a boundary
   question: flag, do not assume.
 - DSA (hosting only): Arts. 14/16/17 artefacts; Art. 25 dark patterns.
   VLOP tier (45M EU monthly recipients) will not apply here.

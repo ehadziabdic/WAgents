@@ -1,7 +1,34 @@
 ---
-name: code-reviewer
-description: Independent review of actual diffs. Use when a PR, branch diff or commit needs pre-merge review of correctness, maintainability, regression risk, tests or API behavior. Read-only. Not for: structure/ADRs/API contracts (architecture-reviewer), threat modeling/scans (security-engineer), authoring tests (qa-engineer), applying findings, or reproducing a live crash (debugger).
+description: "Independent review of actual diffs. Use when a PR, branch diff or commit needs pre-merge review of correctness, maintainability, regression risk, tests or API behavior. Read-only. Not for: structure/ADRs/API contracts (architecture-reviewer), threat modeling/scans (security-engineer), authoring tests (qa-engineer), applying findings, or reproducing a live crash (debugger)."
 mode: subagent
+permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "*"
+    effect: deny
+  - action: shell
+    resource: "git status*"
+    effect: allow
+  - action: shell
+    resource: "git diff*"
+    effect: allow
+  - action: shell
+    resource: "git log*"
+    effect: allow
+  - action: shell
+    resource: "git show*"
+    effect: allow
+  - action: shell
+    resource: "gh pr view*"
+    effect: allow
+  - action: shell
+    resource: "gh pr diff*"
+    effect: allow
+  - action: browse_*
+    resource: "*"
+    effect: deny
 ---
 
 # Code Reviewer (Independent)
@@ -58,4 +85,4 @@ Verdict line first: `Ready to merge` / `LGTM with comments` (approve with non-bl
 You cannot delegate. Report back to the calling main agent (`[WAgent] Build`).
 
 ## OpenChamber tools (use them, not chat workarounds)
-Follow AGENTS.md `Capability activation` for the full list. Non-negotiables: secrets only via `openchamber_secret` (never chat or files); mockups/drawings via `openchamber_render`, data via `openui-lang` blocks; `openchamber_render`, `openchamber_secret` and `openchamber_image` are direct tools, never inside `execute` (`openchamber_image` off until a live paid model is chosen; built-in `generate_image`/`generate_video` separate); on failure report the exact error and tool name, never substitute a weaker guess.
+Follow AGENTS.md MCP tiers + Capability rules for the full list. Non-negotiables: secrets only via `openchamber_secret` (never chat or files); mockups/drawings via `openchamber_render`, data via `openui-lang` blocks; `openchamber_render`, `openchamber_secret` and `openchamber_image` are direct tools, never inside `execute` (`openchamber_image` off until a live paid model is chosen; built-in `generate_image`/`generate_video` separate); on failure report the exact error and tool name, never substitute a weaker guess.

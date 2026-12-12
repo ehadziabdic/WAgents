@@ -55,18 +55,12 @@ code they govern. Project instructions extend, and override, the global wagents 
 - Do not create git worktrees by default; edit files directly. Isolation (worktree/branch) only when the user requests it, parallel writers share the repo, or an approved AFK plan declares it.
 - Never save bot/session artifacts to Downloads or other user folders. All incoming files go to `<WAGENTS-DIR>/inbox/` (single copy, no duplicates). Heartbeat JSON alerts live separately under `schedules/inbox/`.
 - Always use Brave, not Chrome or any other browser, except when explicitly told otherwise.
-- Telegram notify: on "notify me" with no custom text, send exactly:
-  Task done!
-  http://<your-tailscale-ip>:49314/
-  Via `C:\Users\eminha\.config\opencode\scripts\tg-send.ps1 -Text "<message>"` (reads `scripts/.telegram.env` itself, no bot daemon needed; never print/edit that file; under 4000 chars; `-File "<path>"` attaches a document).
-
-- PC autostart: Telegram bot is ON at login (`plugins/pc-daemons-autostart.js` spawns `scripts/telegram-pc-bot.py` when `scripts/.autostart.json` has `telegramBot: true`); Hermes/OmniRoute stay parked in `scripts\parked-startup`. Control: `autostart-control.ps1 -Enable -TelegramOnly` / `-Disable -TelegramOnly`, inspect `-Status`; plain `-Enable` also restores Hermes/OmniRoute; OpenChamber untouched.
 
 - Personal info (CV, portfolio, profile facts): check `aboutme.md` first, then `personal-links.json` (LinkedIn, portfolio, GitHub, CV Drive folder, dashboard). Main agents answer from those links directly; there is no CV lane.
 - Fast-moving facts (spec versions, releases, survey stats, tool limits, prices, law dates/thresholds) are never memorized in agent files or AGENTS.md. Fetch at runtime (context7, built-in `websearch`/`webfetch`, official docs), pin version + accessed date in output.
 - NEVER remove, rewrite, or "clean up" code the user added themselves unless they explicitly tell you to. If their code conflicts with a requested behavior, stop and ask first instead of silently changing it.
 - NEVER use em dashes (—) in any report text, thesis text, or other text meant to be copy/pasted into a report — use commas, colons, parentheses, or hyphens (-) instead. Em dashes are fine in casual chat outputs to the user.
-- Permissions: fully trusted setup. Every session (TUI, `opencode run`, Telegram, MCP runs) executes read/edit/shell/skill/subagent/webfetch/websearch/MCP tools without approval prompts. Blocked-access reports mean misconfiguration: check global `opencode.json` permissions and that `telegram-pc-bot.py` passes `--auto`. Never ask permission for covered commands.
+- Permissions: fully trusted setup. Every session (TUI, `opencode run`, MCP runs) executes read/edit/shell/skill/subagent/webfetch/websearch/MCP tools without approval prompts. Blocked-access reports mean misconfiguration: check global `opencode.json` permissions. Never ask permission for covered commands.
 - Verify after every prompt: when you edit files for a prompt, verify before you report done: re-read the diffs/changed files and run relevant validation (tests, checks, reference/link sweep, parity where it applies). Evidence first, claims second; say plainly what you did not verify.
 - Read instructions first: at the start of every task, read the applicable AGENTS.md (repo AGENTS.md + global live AGENTS.md) and your own agent file (agents/<your-name>.md; main agents use their [WAgent] file) before acting. Subagents: your agent file is your lane instructions, AGENTS.md rules still bind you. If they conflict: project AGENTS.md > global AGENTS.md > agent file.
 **Never say a capability is unavailable before checking here.** Task names Airtable, a hidden skill, a browser, a diagram, a document, or an on-demand server: activate it this turn (hidden skill: read `skills-catalog.md`, load by exact ID; server: `mcp-toggle.ps1 connect <name>`). Never substitute a weaker tool or a guess.
@@ -93,6 +87,8 @@ OpenChamber tools (all 12; need OpenChamber + external plugin; use before workar
 - Memory, notes, notify, limits, sessions: `openchamber_memory`, `openchamber_knowledge`, `openchamber_notify`, `openchamber_actions`, `openchamber_terminal`, `openchamber_schedule`, `openchamber_usage` (quote `fetchedAt`, unit, window; never guess), `openchamber`.
 - `openchamber_render`/`openchamber_secret`/`openchamber_image` are direct tools, never inside `execute`; image off until a live paid model is chosen. On failure report the exact error and tool name; never substitute a weaker guess.
 
+- Astryx (Meta design system) NOT adopted: public beta (v0.7.x), React 19 + weekly breaking minors; Hallmark + shadcn stack covers the need. Revisit at 1.0 or for an explicit Astryx project only.
+
 ### Domain map (activate only your lane)
 
 | Lane | MCPs | Hidden skills to invoke by ID |
@@ -114,7 +110,7 @@ Rules:
 
 ### Hidden skill index (invoke by exact ID)
 
-- Documents and office (13): `docx`, `xlsx`, `pptx`, `pdf`, `doc-coauthoring`, `frontend-design`, `mcp-builder`, `skill-creator`, `theme-factory`, `webapp-testing`, `algorithmic-art`, `canvas-design`, `documentation-writer`.
+- Documents and office (13): `docx`, `xlsx`, `pptx`, `pdf`, `doc-coauthoring`, `mcp-builder`, `skill-creator`, `theme-factory`, `webapp-testing`, `algorithmic-art`, `canvas-design`, `documentation-writer`.
 - Design taste (5): `taste-skill`, `taste-imagegen-brandkit`, `taste-imagegen-mobile`, `taste-imagegen-web`, `taste-image-to-code` (+ `output-completeness` cross-domain).
 - UI and UX (7): `ui-ux-*` incl. `ui-ux-dashboard-design`.
 - Design misc (3): `drawio`, `react-best-practices`, `web-design-guidelines` (+ `visual-explainer`).
@@ -138,3 +134,6 @@ Short pointer index (full detail lives in the lane guides and skills named):
 - Memory Graph UI visualizes opencode-mem; agents use `tools.memory` (search/list/profile); semantic recall via `openchamber_memory`. Limits: `tools.openchamber_usage` when exposed (quote `fetchedAt`, unit, window, reset); else ask user to read Settings > Usage; never guess limits/resets/trends. App series: wake `vercel` observability (`get_observability_schema` first) or `data-duckdb-query`; recurring checks via automation tools, never sleep loops.
 
 - Stremio server: when the user says run/start the Stremio server, run `powershell -ExecutionPolicy Bypass -File "C:\Users\eminha\Documents\scripts\stremio-control.ps1" --start`; when the user says stop the Stremio server, run `powershell -ExecutionPolicy Bypass -File "C:\Users\eminha\Documents\scripts\stremio-control.ps1" --stop` via the shell tool. No other Stremio steps.
+
+- Telegram integration removed 2026-12-12 by owner decision (bot, sender, autostart all deleted). No Telegram channel exists; do not recreate it without explicit owner instruction.
+

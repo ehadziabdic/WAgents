@@ -1,7 +1,8 @@
 ---
 name: wagents-start
 description: Use when starting any conversation - establishes how to find and use skills, requiring skill invocation before ANY response including clarifying questions
-opencode/autoinvoke: false
+metadata:
+  opencode/autoinvoke: false
 ---
 
 <SUBAGENT-STOP>
@@ -9,7 +10,7 @@ If you were dispatched as a subagent to execute a specific task, ignore this ski
 </SUBAGENT-STOP>
 
 <EXTREMELY-IMPORTANT>
-If you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.
+Match the task against skill descriptions: if a skill description clearly fits the task type, invoke it before acting. Trivial tasks with no fitting skill proceed directly. When two skills fit, load the process skill first, then the domain skill. State internally why the chosen skill matches.
 
 IF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.
 
@@ -18,7 +19,7 @@ This is not negotiable. You cannot rationalize your way out of this.
 
 ## The Rule
 
-**Invoke relevant or requested skills BEFORE any response or action** — including clarifying questions, exploring the codebase, or checking files. If it turns out wrong for the situation, you don't have to use it.
+**Invoke relevant or requested skills BEFORE any response or action (description-matched only; trivial tasks exempt)** — including clarifying questions, exploring the codebase, or checking files. If it turns out wrong for the situation, you don't have to use it.
 
 **Before entering plan mode:** if you haven't already brainstormed, invoke the brainstorming skill first.
 

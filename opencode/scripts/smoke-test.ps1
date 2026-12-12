@@ -66,7 +66,7 @@ Write-Host ""
 Write-Host "2. Agents" -ForegroundColor Cyan
 try {
     $agents = @(((& opencode api get /api/agent 2>&1 | Out-String) | ConvertFrom-Json).data)
-    Check "agent registry" ($agents.Count -ge 20) ("$($agents.Count) agents")
+    Check "agent registry" ($agents.Count -ge 19) ("$($agents.Count) agents")
     $files = @(Get-ChildItem (Join-Path $Config "agents") -Filter *.md -File -ErrorAction SilentlyContinue)
     $missing = @()
     foreach ($f in $files) {
@@ -158,7 +158,7 @@ try {
     $disabled = @($lines | Where-Object { $_ -match 'disabled' })
     $errored = @($lines | Where-Object { $_ -match 'error|failed|timeout' })
     Check "no MCP server errored" ($errored.Count -eq 0) $(if ($errored.Count) { ($errored | ForEach-Object { $_.Trim() }) -join '; ' } else { "$($connected.Count) connected, $($disabled.Count) disabled" })
-    $active = @("context7", "tavily", "mem0", "mermaid-chart", "browse")
+    $active = @("context7", "mermaid-chart", "browse", "lattedit-app")
     $notUp = @()
     foreach ($s in $active) {
         if (-not ($connected | Where-Object { $_ -match [regex]::Escape($s) })) { $notUp += $s }

@@ -36,3 +36,6 @@ opencode/schedules/*/training.log
 .env
 .env.*
 !.env.example
+
+opencode/service.json
+!opencode/service.json.example

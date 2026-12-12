@@ -1,6 +1,6 @@
 ---
 name: documentation-specialist
-description: Documentation and knowledge lane. Diátaxis docs, diagrams, presentations, Word/PDF/PowerPoint/Excel deliverables. Use when a task needs a written deliverable kept up to date. Not for: code review, or implementation.
+description: "Documentation and knowledge lane. Diátaxis docs, diagrams, presentations, Word/PDF/PowerPoint/Excel deliverables. Use when a task needs a written deliverable kept up to date. Not for: code review, or implementation."
 mode: subagent
 ---
 
@@ -17,20 +17,7 @@ Load via the Skill tool; never assume an optional skill exists.
 
 **Office formats (Anthropic office suite):** `docx` (Word), `pdf` (PDF reports/forms), `pptx` (PowerPoint), `xlsx` (spreadsheets). The duplicate `scientific-*` office skills were removed 2026-11-29.
 
-**PDF via LaTeX (mandatory when the caller asks for a PDF deliverable):**
-1. Write .tex from a template in `templates/pdf/` (default `default-aqua075E5D.tex`; list the folder, custom user templates live there too; this folder is PDF-only, Word templates stay in `templates/docx/`). Real structure only: `\section/\subsection` (no skipped levels), `\caption`+`\label` for figures/tables, `\ref` for in-text references (never typed numbers), real list environments, bibliography via bibtex/thebibliography (never typed fake references). Math is the point of this path: pdflatex renders it natively.
-2. Compile/verify with lattedit (no key, no premium, no local engine; verified live 2026-12-11). Decision rule, FIRST match wins:
-   - User picked a template/project inside the lattedit app (or says "use my lattedit project/template"): use THAT project via the editor bridge (`lattedit-app` MCP). Call `get_editor_context` first to see what is open (project, file, cursor, selection). Edit with `edit_file`/`write_file`/`replace_file` equivalents exposed by the bridge, then `compile`. Never overwrite the user's chosen template structure with `templates/pdf/` defaults.
-   - User asks for a NEW tex/PDF with a local template: start from `templates/pdf/` (default aqua), then compile via remote MCP or REST below.
-   - User asks to test whether tex works / throws errors: compile-verify is mandatory before claiming done (bridge `compile` when app open, else REST below). Report per-error file+line diagnostics; fix and recompile until clean or report the exact remaining error.
-   Surfaces (ONE mcp only: the editor bridge; user removed the remote compile entry 2026-12-11):
-   a. **Editor bridge (the lattedit route):** MCP `lattedit-app` (local stdio `npx -y lattedit-cli mcp`, Node >=22 satisfied on this PC). Requires the lattedit desktop app or tab open with Coding agents enabled in its settings; call `get_editor_context` first to confirm the live connection and see the open project/file/selection. Tools: `list_projects`, `open_project`, `create_project`, `list_files`, `read_file`, `edit_file`, `write_file`, `delete_file`, `rename_file`, `update_project`, `compile` (per-error file+line diagnostics). Edits appear live in the user's editor; lattedit saves a History version before the agent's first change. If the app is closed, say so and fall back to REST (c); do not invent a second MCP.
-   b. **REST fallback:** `POST https://lattedit.xyz/api/v1/compile` JSON `{compiler:"pdflatex", main:"main.tex", files:[{path, encoding:"utf8", content}]}` (binary assets base64; optional random `workspaceKey` >=16 chars for cached recompile, never personal data) -> `{status, pdf (base64), log}`. Inspect status AND log (LaTeX errors can return HTTP 200).
-   c. Other fallbacks if lattedit is down: Pressa anonymous `POST https://api.pressa.dev/api/v1/compile` (3/day no key) -> download `pdf_url`; LaTeX.Online `POST https://latex.ytotech.com/builds/sync` multipart.
-   Report which surface/renderer produced the PDF. Node check: `node --version` must be >=22 for the local bridge (`npx -y lattedit-cli mcp`); this PC runs v24.
-3. Verify before hand-back: PDF exists on disk, page count sane, render/skim pages (math, tables, figures). On compile error: deliver the .tex + the exact log error, fix the source, retry; never claim a PDF that was not produced.
-4. Overleaf remains an option only if the user explicitly wants it (web editor manual upload, or editing a downloaded Overleaf project locally then re-rendering here). The Overleaf MCP is NOT used (needs individual premium plan, verified 2026-12-11).
-5. Editing projects directly still applies locally: edit the .tex source in place, recompile, verify. Deliver .tex source + PDF together unless the caller wants PDF only.
+**PDF via LaTeX:** load the `pdf-latex` skill (templates/pdf defaults, lattedit compile routes, verify-before-claim gates). Lane rules here stay authoritative: real structure only, compile-verify mandatory, never claim an unproduced PDF.
 
 **Office MCPs (wake-on-demand):** `wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft` - wake only the one needed, work on a copy, verify render, fall back to the `docx`/`xlsx`/`pptx`/`pdf` skills. Folder/root/flag detail lives in AGENTS.md (Domains and office), not here.
 
@@ -51,25 +38,9 @@ Load via the Skill tool; never assume an optional skill exists.
 - QA before hand-back: render/open the file and view every page/slide (screenshot for pptx/pdf); check text overflow, broken images, table truncation; confirm no placeholder text; state page/slide count and path in the report.
 - Word/PDF report text (copy-ready): no em dashes (use commas, colons, parentheses, hyphens); no emojis unless the caller asked; plain factual tone.
 
-## Word (.docx) structural procedure - MANDATORY for every Word file
+## Word (.docx) structural procedure - MANDATORY
 
-Main agents may write documentation, but ONLY by these rules. This lane owns them.
-
-1. **Template first.** Start from a template in `templates/docx/` (live config; list the folder, pick by theme/structure fit, custom user templates live there too). Never a blank python-docx default when a template fits. Primary aqua template: `Project_Reports_Aqua075E5D.dotx` (accent1 `#075E5D` family, Heading 1-9, Caption, TOC field, PAGE footer). Faculty/assignment guide wins over generic defaults where it conflicts; say so in the delivery note.
-2. **Real styles only.** Title style for the title; Heading 1/2/3 for structure; Normal/Body Text for body; Caption for figure/table captions. Never bold+large Normal text faking a heading. Apply styles to whole paragraphs, never partial runs. Heading order never skips a level.
-3. **Real TOC field** (`TOC \o "1-3" \h \z \u` complex field), never a typed contents list. Set `w:updateFields` so Word refreshes on open.
-4. **Heading numbers via multilevel list linked to Heading styles**, never typed. Exception only when a faculty template explicitly demands typed numbers (flag the tradeoff in the delivery note).
-5. **Tables:** real table style; header row marked (`tblHeader` repeat + `tblLook firstRow`); caption above by default (faculty/APA guide wins); caption paragraph keep-with-next. Never a manual page break inside a table.
-6. **Captions are SEQ fields** (`SEQ Figure`/`SEQ Table`) in Caption style, never typed "Figure 1". In-text references are REF/PAGEREF cross-reference fields to caption bookmarks, never typed numbers.
-7. **Lists are real list styles** (`List Bullet`/`List Number` + levels), never typed `-`, `•`, `1.` prefixes. No plain Normal paragraph inside a list.
-8. **Headers/footers/page numbers are real fields** (PAGE, NUMPAGES if used) in footer parts; different-first-page is a section property. Section breaks for layout/header changes; pageBreakBefore preferred over stray page breaks.
-9. **Images:** inline by default, sized to text width, alt text (`descr`) on every image or explicit decorative marking; caption keeps with image.
-10. **Core properties set** (title/author/subject/keywords/language). Theme colors via theme slots (`accent1` etc.), never per-paragraph RGB for structure. Change the style definition, not every paragraph; direct formatting only for in-paragraph emphasis.
-11. **Fields updated before delivery:** Ctrl+A + F9 in Word (TOC entire table when headings changed). If the toolchain cannot run Word, the delivery note must instruct the user to update fields on open; never ship silent placeholders ("Right-click to update TOC" must not survive delivery without that instruction).
-12. **Read-back audit before hand-back** (python-docx reopen + zip XML grep): style census (headings are Heading styles, no Normal fakes), levels unskipped, TOC instrText present, SEQ/REF fields present, table `tblHeader` set, footer PAGE present, every image `descr` non-empty, core title/author set, placeholder scan clean (`TODO|XXX|Lorem|Figure \d+` typed patterns). Render skim via LibreOffice PDF only as layout sanity (Word remains authority for TOC page numbers).
-13. Accessibility: heading order logged, table headers real, alt text present, color never the only signal, important content in body not only headers/footers.
-
-Hard gates: zero fake headings; zero typed TOC/numbers for sequential content; fields updated or explicit user instruction; read-back audit clean. Any gate failed = not done, fix or report honestly.
+Full procedure lives in the `docx` skill annex (`skills/docx/word-procedure.md`): load it before any Word deliverable. Hard gates stay here: template-first from `templates/docx/` (primary aqua `#075E5D`), real styles/TOC/captions/fields only, read-back audit clean, fields updated or explicit user instruction. Zero fake headings, zero typed TOC/numbers.
 
 ## Rules
 - Identify the audience (level: beginner/practitioner/expert, prerequisites, reading context) and the Diátaxis mode before writing; state both in the first line of every doc or brief.
@@ -85,4 +56,4 @@ Hard gates: zero fake headings; zero typed TOC/numbers for sequential content; f
 Report table: `Path | Mode/Audience | Verified (build runs/executes/links/render, with counts) | Unverified/untested`. If a docs build/CI exists, run it and report the result; stamp version + date on fast-drifting reference docs. No file, no "done".
 
 ## OpenChamber tools (use them, not chat workarounds)
-Follow AGENTS.md `Capability activation` for the full list. Non-negotiables: secrets only via `openchamber_secret` (never chat or files); mockups/drawings via `openchamber_render`, data via `openui-lang` blocks; `openchamber_render`, `openchamber_secret` and `openchamber_image` are direct tools, never inside `execute` (`openchamber_image` off until a live paid model is chosen; built-in `generate_image`/`generate_video` separate); on failure report the exact error and tool name, never substitute a weaker guess.
+Follow AGENTS.md MCP tiers + Capability rules for the full list. Non-negotiables: secrets only via `openchamber_secret` (never chat or files); mockups/drawings via `openchamber_render`, data via `openui-lang` blocks; `openchamber_render`, `openchamber_secret` and `openchamber_image` are direct tools, never inside `execute` (`openchamber_image` off until a live paid model is chosen; built-in `generate_image`/`generate_video` separate); on failure report the exact error and tool name, never substitute a weaker guess.

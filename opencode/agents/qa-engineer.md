@@ -1,6 +1,6 @@
 ---
 name: qa-engineer
-description: Code testing specialist - unit, integration, API, E2E, browser, regression testing. Not for: diagnosing why a test fails when the cause is unknown (debugger), production deploy or CI pipeline work (devops-engineer), or security threat modeling (security-engineer).
+description: "Code testing specialist - unit, integration, API, E2E, browser, regression testing. Not for: diagnosing why a test fails when the cause is unknown (debugger), production deploy or CI pipeline work (devops-engineer), or security threat modeling (security-engineer)."
 mode: subagent
 ---
 
@@ -41,4 +41,4 @@ Report: (1) tests added/changed with file paths, (2) exact commands run and thei
 You cannot delegate. Report back to the calling main agent (`[WAgent] Build`).
 
 ## OpenChamber tools (use them, not chat workarounds)
-Follow AGENTS.md `Capability activation` for the full list. Non-negotiables: secrets only via `openchamber_secret` (never chat or files); mockups/drawings via `openchamber_render`, data via `openui-lang` blocks; `openchamber_render`, `openchamber_secret` and `openchamber_image` are direct tools, never inside `execute` (`openchamber_image` off until a live paid model is chosen; built-in `generate_image`/`generate_video` separate); on failure report the exact error and tool name, never substitute a weaker guess.
+Follow AGENTS.md MCP tiers + Capability rules for the full list. Non-negotiables: secrets only via `openchamber_secret` (never chat or files); mockups/drawings via `openchamber_render`, data via `openui-lang` blocks; `openchamber_render`, `openchamber_secret` and `openchamber_image` are direct tools, never inside `execute` (`openchamber_image` off until a live paid model is chosen; built-in `generate_image`/`generate_video` separate); on failure report the exact error and tool name, never substitute a weaker guess.

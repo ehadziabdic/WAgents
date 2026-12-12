@@ -1,7 +1,8 @@
 ---
 name: wagents-debug
 description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes
-opencode/autoinvoke: false
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Systematic Debugging

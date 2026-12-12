@@ -1,6 +1,6 @@
 ---
 name: base-webapp-testing-basics
-description: Web app testing baseline: unit, integration, API, E2E, browser. Deterministic realistic checks preferred.
+description: "Web app testing baseline: unit, integration, API, E2E, browser. Deterministic realistic checks preferred."
 license: MIT
 ---
 

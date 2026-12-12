@@ -1,4 +1,4 @@
-import { context } from '../lib/context.mjs';
+import { context, allowed } from '../lib/context.mjs';
 import { finish, log, rememberSecret, exists, failStep } from '../lib/util.mjs';
 import { patchJSONC, readJSONC } from '../lib/config.mjs';
 import path from 'node:path';
@@ -12,10 +12,10 @@ try {
   const repoCfgPath = path.join(ctx.repo, 'opencode', 'opencode.json');
   const repoServers = exists(repoCfgPath) ? (readJSONC(repoCfgPath).data?.mcp?.servers || {}) : {};
   const isPrivate = ctx.edition === 'private';
-  const defaults = ctx.manifest.mcps.filter(m => m.enabledByDefault).map(m => m.id);
+  const defaults = ctx.manifest.mcps.filter(m => allowed(ctx, m) && m.enabledByDefault).map(m => m.id);
   const picked = await askCheckbox('mcp.pick', {
     message: 'Which MCP servers should be installed?',
-    choices: ctx.manifest.mcps.map(m => ({ name: `${m.id} (${m.auth})`, value: m.id })),
+    choices: ctx.manifest.mcps.filter(m => allowed(ctx, m)).map(m => ({ name: `${m.id} (${m.auth})`, value: m.id })),
     default: defaults,
   }, defaults);
   const changed = [];
@@ -24,7 +24,7 @@ try {
   const storeFile = path.join(path.dirname(ctx.statePath), 'secrets.json');
   for (const id of picked) {
     const m = ctx.manifest.mcps.find(x => x.id === id);
-    if (!m) continue;
+    if (!m || !allowed(ctx, m)) continue;
     const needsKey = m.env && m.auth !== 'oauth' && m.auth !== 'local';
     const defaultMode = needsKey ? 'later' : 'enabled';
     const mode = await askSelect(`mcp.${id}.mode`, {

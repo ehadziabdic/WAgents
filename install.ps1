@@ -17,32 +17,14 @@ foreach ($p in @("Tailscale.Tailscale", "Python.Python.3.13", "OpenJS.NodeJS.LTS
   try { winget install $p --accept-source-agreements --accept-package-agreements --silent } catch { Write-Host ("  skip: " + $p) }
 }
 
-Write-Host "[1/10] Config overlay..."
-New-Item -ItemType Directory -Force -Path $Config | Out-Null
-foreach ($f in @("opencode.json","service.json")) {
-  $existing = Join-Path $Config $f
-  if (Test-Path -LiteralPath $existing) { Copy-Item -LiteralPath $existing -Destination ($existing + ".bak") -Force }
-}
-robocopy "$Repo\opencode" $Config /E /XD node_modules __pycache__ .out .brave-debug-profile /XF *.bak | Out-Null
-
-Write-Host "[2/10] Local share templates..."
-New-Item -ItemType Directory -Force -Path $Share | Out-Null
-Get-ChildItem -LiteralPath "$Repo\local-share" -File -Filter *.json | ForEach-Object {
-  $dest = Join-Path $Share $_.Name
-  if (-not (Test-Path -LiteralPath $dest)) { Copy-Item -LiteralPath $_.FullName -Destination $dest }
-}
-
+# [1/10] Config overlay REMOVED: setup TUI is the sole config path (no blind copy resurrection). Run setup via setup-tui.mjs instead.
 Write-Host "[3/10] Firewall: opencode Private-only..."
 opencode session list | Out-Null
 Start-Sleep 3
 Get-NetFirewallRule -DisplayName "opencode*" -ErrorAction SilentlyContinue | Set-NetFirewallRule -Profile Private
 Get-NetFirewallRule -DisplayName "opencode*" | Select-Object DisplayName, Profile | Format-Table -AutoSize | Out-String -Width 120 | Write-Host
 
-Write-Host "[4/10] rclone config..."
-New-Item -ItemType Directory -Force -Path "$env:APPDATA\rclone" | Out-Null
-$rcloneDest = "$env:APPDATA\rclone\rclone.conf"
-if (-not (Test-Path -LiteralPath $rcloneDest)) { Copy-Item -LiteralPath "$Repo\rclone\rclone.conf" -Destination $rcloneDest }
-
+# [4/10] rclone copy REMOVED: private TUI step 10 restores it.
 Write-Host "[5/10] Node deps..."
 Push-Location "$Repo\opencode"; npm install; Pop-Location
 Push-Location "$Repo\opencode\skills\drawio\scripts"; npm install; Pop-Location
@@ -104,8 +86,7 @@ if ($jbCount -gt 0) {
   Write-Host "  The resolver and model map are already in place and need no setup."
 }
 
-Write-Host "[6/10] Python deps + whisper model..."
-pip install -r "$Repo\telegram\requirements.txt"
+# [6/10] Python deps: telegram removed 2026-12-12; whisper model pre-download only.
 python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8'); print('whisper-small ready')"
 
 Write-Host "[7/10] rclone..."

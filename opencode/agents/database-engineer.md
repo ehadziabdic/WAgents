@@ -1,6 +1,6 @@
 ---
 name: database-engineer
-description: Data layer work. Use when schema, migrations, indexes, query plans or N+1 are the task (SQLite/node:sqlite, Postgres, Airtable-backed apps). Not for: business logic (backend-engineer), API contracts (architecture-reviewer), production deploys (devops-engineer), profiling beyond the query path (performance-engineer), or UI.
+description: "Data layer work. Use when schema, migrations, indexes, query plans or N+1 are the task (SQLite/node:sqlite, Postgres, Airtable-backed apps). Not for: business logic (backend-engineer), API contracts (architecture-reviewer), production deploys (devops-engineer), profiling beyond the query path (performance-engineer), or UI."
 mode: subagent
 ---
 
@@ -57,4 +57,4 @@ Plus: DDL, data-safety notes, what was NOT verified.
 - https://martinfowler.com/bliki/ParallelChange.html - https://github.com/github/gh-ost (shadow-copy online DDL pattern)
 
 ## OpenChamber tools (use them, not chat workarounds)
-Follow AGENTS.md `Capability activation` for the full list. Non-negotiables: secrets only via `openchamber_secret` (never chat or files); mockups/drawings via `openchamber_render`, data via `openui-lang` blocks; `openchamber_render`, `openchamber_secret` and `openchamber_image` are direct tools, never inside `execute` (`openchamber_image` off until a live paid model is chosen; built-in `generate_image`/`generate_video` separate); on failure report the exact error and tool name, never substitute a weaker guess.
+Follow AGENTS.md MCP tiers + Capability rules for the full list. Non-negotiables: secrets only via `openchamber_secret` (never chat or files); mockups/drawings via `openchamber_render`, data via `openui-lang` blocks; `openchamber_render`, `openchamber_secret` and `openchamber_image` are direct tools, never inside `execute` (`openchamber_image` off until a live paid model is chosen; built-in `generate_image`/`generate_video` separate); on failure report the exact error and tool name, never substitute a weaker guess.

@@ -1,7 +1,8 @@
 ---
 name: wagents-forge
 description: Use when creating new skills, editing existing skills, or verifying skills work before deployment
-opencode/autoinvoke: false
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Writing Skills

@@ -371,14 +371,6 @@
       ]
     },
     {
-      "id": "frontend-design",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
       "id": "gh-fix-ci",
       "offensive": false,
       "editions": [
@@ -827,14 +819,6 @@
       ]
     },
     {
-      "id": "ui-ux-design",
-      "offensive": false,
-      "editions": [
-        "public",
-        "private"
-      ]
-    },
-    {
       "id": "ui-ux-design-system",
       "offensive": false,
       "editions": [
@@ -1085,6 +1069,11 @@
       "id": "unslop",
       "tier": "visible",
       "desc": "Prose AI-tell audit: deterministic scanners + cleanup suggestions (audit-only, preservation-checked). theclaymethod/unslop, beta, no LICENSE file yet (evaluation use)."
+    },
+    {
+      "id": "pdf-latex",
+      "tier": "hidden",
+      "desc": "LaTeX PDF procedure: templates/pdf source, lattedit compile (bridge/REST), verify gates."
     }
   ],
   "mcps": [
@@ -1161,7 +1150,7 @@
         "command": [
           "npx",
           "-y",
-          "mcp-excalidraw-server"
+          "mcp-excalidraw-server@2.2.0"
         ],
         "disabled": true
       }
@@ -1457,7 +1446,7 @@
         "command": [
           "npx",
           "-y",
-          "lattedit-cli",
+          "lattedit-cli@0.3.0",
           "mcp"
         ],
         "disabled": true
@@ -1475,7 +1464,7 @@
         "command": [
           "npx",
           "-y",
-          "shadcn@latest",
+          "shadcn@4.24.1",
           "mcp"
         ],
         "disabled": true

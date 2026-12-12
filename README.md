@@ -4,7 +4,6 @@
 
 # WAgents
 
-**The complete, ready-to-clone WAgents home setup: 3 main agents, 16 specialists, 300+ skills, Telegram remote control, Drive bridge, training watchers, optional Hex voice dictation, and agents that drive your real Brave. Hand the repo link to your agent and it does the rest.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-pink.svg)](https://github.com/sponsors/ehadziabdic)
@@ -36,12 +35,10 @@
 ## Why this repo
 
 A fresh Windows machine goes from zero to the exact setup this was
-built on: same agents, same skills, same runtime wiring, same Telegram
 bot, same watchers, dictation by voice, agents in your real browser.
 
 This public edition ships the complete agent pack, skills, scripts, and
 configuration structure with placeholders instead of live credentials.
-Provider keys, OAuth tokens, the Telegram bot token, and the Drive
 remote are never committed here. Fill the placeholder files locally
 during install, or let the installer and OAuth flows create them. The
 private edition keeps real values for multi-device sync; this repo
@@ -52,7 +49,6 @@ keeps the same layout without the secrets.
 | **3 main agents** | Build (implements), Plan (chat/plan only), Unrestricted (user-selected only) |
 | **16 specialists** | frontend-designer, frontend-engineer, backend, architecture, security, cybersec (PentAGI), reviewer, debugger, QA, research, docs, ML (+ data), devops (+ observability), CV, harness, performance, database |
 | **300+ skills** | `wagents-*` workflow family, design/taste, docs formats, LLM/ML/DevOps packs, Figma/MCP builders, scientific archive (installed skill count matches this machine's 149 advertised subset plus the full archive) |
-| **Telegram remote** | `/shot /status /ls /get /drive /zip /unzip /clip /upload /photo /voice` + free-text runs in chat + voice runs in chat |
 | **Hex voice dictation (optional)** | hold-to-talk voice typing in any app; not installed automatically - one manual command: `irm https://anoma.ly/hex/install-windows.ps1 \| iex` |
 | **OpenCode Browse** | agents drive your real Brave with your logins/extensions; background tabs, handoffs for 2FA/payment, redacted HAR, screen recording. Auto-installed |
 | **Training watchers** | JupyterHub poller (SSO-aware), heartbeat inbox, hourly retention sweep |
@@ -129,7 +125,6 @@ supported one.
    fresh machine), fills the placeholder credentials, runs `install.ps1`
    elevated, installs every tool - Python, Node, Tailscale, rclone,
    Brave, Browse (Brave agent driver) - then walks you through the
-   manual confirmations (Tailscale approval, Telegram chat ID, JupyterHub
    token, Brave Web Store "Add to Brave"). Hex (voice dictation) is
    optional and NOT installed automatically; install it by hand with
    `irm https://anoma.ly/hex/install-windows.ps1 | iex` if you want it.
@@ -145,7 +140,6 @@ git clone https://github.com/ehadziabdic/WAgents.git WAgents; cd WAgents
 
 ## Using it day to day
 
-- **From your phone (Telegram):** `/status` for the PC, `/get` a file,
   `/drive` it to Drive, `/shot` the screen, talk and it transcribes.
 - **Training:** spawn on JupyterHub, the watcher reports crashes and
   state changes; ask for epoch snapshots any time.
@@ -175,7 +169,6 @@ filled locally:
 | `local-share/credentials.json` | credential rows used by `import-credentials.ps1` |
 | `local-share/credentials-reference.json` | orphaned/legacy credential reference |
 | `local-share/mcp-auth.json` | MCP OAuth tokens |
-| `telegram/.telegram.env` | bot token and allowed chat ID |
 | `rclone/rclone.conf` | Drive OAuth token |
 
 Replace placeholders on your machine, keep the real values out of git,
@@ -206,7 +199,6 @@ per-harness swap for Codex, Claude, and Copilot.
 | [`docs/SETUP.md`](docs/SETUP.md) | fresh-machine guide + manual steps with reasons |
 | [`docs/AGENT-SETUP-PROMPT.md`](docs/AGENT-SETUP-PROMPT.md) | paste-into-chat installer prompt (agent path, incl. action-request pattern) |
 | [`docs/HARNESS.md`](docs/HARNESS.md) | Codex/Claude/Copilot portability seams |
-| [`telegram/README.md`](telegram/README.md) | bot commands and files |
 
 ---
 
@@ -220,7 +212,6 @@ WAgents/
 │                    server and placeholder provider tokens)
 │                    (.wagents/, inbox, plans, reminders regenerate locally)
 ├─ local-share/     auth.json, mcp-auth.json, account.json (placeholders)
-├─ telegram/        bot, envs, operator tools, requirements, README
 ├─ rclone/          Drive remote config (placeholder token) + notes
 ├─ pictures/        logo + banner
 ├─ docs/            SETUP, AGENT-SETUP-PROMPT, HARNESS

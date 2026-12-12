@@ -1,7 +1,8 @@
 ---
 name: wagents-delegate
 description: Use when executing implementation plans with independent tasks in the current session
-opencode/autoinvoke: false
+metadata:
+  opencode/autoinvoke: false
 ---
 
 # Subagent-Driven Development (AFK profile)
