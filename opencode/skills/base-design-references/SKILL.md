@@ -45,7 +45,7 @@ Use this skill when designing landing pages, 3D interactive hero sections, dashb
 ### [shadcn/ui](https://ui.shadcn.com/)
 - Accessible, unstyled Radix UI primitives styled with Tailwind CSS. The standard base for production SaaS dashboards, dialogs, forms, and navigation.
 
-### [21st.dev](https://21st.dev/)
+### Component sourcing (shadcn MCP primary)
 - The npm for design engineers. High-craft, community-crafted Tailwind + Framer Motion components with copy-paste integration.
 - **Live through the `21st` MCP (primary design MCP):** `search` the 12,000+ component/theme/template catalog, `get_inspiration` reranked against the project's Design Context, `get_component` for code, `search_logo` for brand SVGs, `generate` for net-new UI. Search before inventing; adapt retrieved code to the repo's tokens, and verify license, deps, and accessibility before adopting.
 

@@ -45,10 +45,14 @@ export function findOpenChamber(root) {
   let iconPath = null;
   let uninstallString = null;
 
+  // Fast path: exe already located on disk -> version from FileVersion only;
+  // the 4-hive uninstall scan (~0.7s) runs only for custom-install discovery.
   const script = [
     '$out = @()',
     '$p = Get-Process OpenChamber -ErrorAction SilentlyContinue | Select-Object -First 1',
     "if ($p) { $out += 'running=1' }",
+  ];
+  if (!exe) script.push(
     "$roots = @('HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall','HKCU:\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall','HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall','HKLM:\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall')",
     'foreach ($r in $roots) {',
     "  $items = Get-ItemProperty ($r + '\\*') -ErrorAction SilentlyContinue",
@@ -61,11 +65,13 @@ export function findOpenChamber(root) {
     '    }',
     '  }',
     '}',
+  );
+  script.push(
     `$exe = ${psQuote(exe || '')}`,
     "if ($exe -and (Test-Path -LiteralPath $exe)) { $v = (Get-Item -LiteralPath $exe).VersionInfo.FileVersion; if ($v) { $out += ('fileversion=' + $v) } }",
     '$out -join "`n"',
-  ].join('\n');
-  const r = runPS(script, {});
+  );
+  const r = runPS(script.join('\n'), {});
   for (const raw of String(r.stdout || '').split(/\r?\n/)) {
     const line = raw.trim();
     if (line === 'running=1') running = true;
@@ -116,7 +122,8 @@ export function detect({ configRoot, openchamberRoot, manifest, repo, statePath 
       mcpActive = Object.values(servers).filter(v => v?.disabled !== true).length;
     } catch {}
   }
-  const existingState = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : null;
+  let existingState = null;
+  try { existingState = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : null; } catch { existingState = null; }
   const wagentsFound = fs.existsSync(cfgPath) && (agents >= 10 || skills >= 50) || !!existingState?.steps;
 
   let outdated = 0, missing = 0;

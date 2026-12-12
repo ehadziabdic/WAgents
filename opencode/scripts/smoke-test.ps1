@@ -98,10 +98,12 @@ try {
     $dirs = @(Get-ChildItem $skRoot -Directory -ErrorAction SilentlyContinue)
     $bad = @()
     $nofm = @()
+    $textCache = @{}
     foreach ($d in $dirs) {
         $p = Join-Path $d.FullName "SKILL.md"
         if (-not (Test-Path $p)) { $bad += "$($d.Name) (no SKILL.md)"; continue }
         $t = [System.IO.File]::ReadAllText($p)
+        $textCache[$d.FullName] = $t
         # Grab the opening frontmatter block as literal text instead of trusting a
         # single regex: key order and line endings both vary across sources.
         $m = [regex]::Match($t, '\A\uFEFF?---\r?\n(?<fm>.*?)\r?\n---', 'Singleline')
@@ -124,13 +126,65 @@ try {
     foreach ($d in $dirs) {
         $p = Join-Path $d.FullName "SKILL.md"
         if (Test-Path $p) {
-            $t = [System.IO.File]::ReadAllText($p)
+            $t = if ($textCache.ContainsKey($d.FullName)) { $textCache[$d.FullName] } else { [System.IO.File]::ReadAllText($p) }
             if ($t -match '\.\./docs/') { $divergent += $d.Name }
         }
     }
     if ($divergent.Count) { Warn "cross-skill .docs links" (($divergent | Select-Object -First 5) -join ', ') } else { Check "cross-skill links resolve" $true "no ../docs/ refs" }
 } catch {
     Check "skill registry" $false $_.Exception.Message
+}
+
+# -------------------------------------------------------------- 3b. parity
+Write-Host ""
+Write-Host "3b. Parity (AGENTS copies + catalog coverage)" -ForegroundColor Cyan
+try {
+    $rootAgents = Join-Path $Config "AGENTS.md"
+    $opAgents = Join-Path $Config "opencode\AGENTS.md"
+    if ((Test-Path $rootAgents) -and (Test-Path $opAgents)) {
+        $same = (Get-FileHash -LiteralPath $rootAgents).Hash -eq (Get-FileHash -LiteralPath $opAgents).Hash
+        $pubStrip = $false
+        if (-not $same) {
+            $a = Get-Content -LiteralPath $rootAgents
+            $b = Get-Content -LiteralPath $opAgents
+            $pubStrip = ($a.Count -eq $b.Count + 1) -and (-not ($b -match 'ETF JupyterLab server'))
+        }
+        Check "AGENTS parity (root == opencode, or public ETF-strip only)" ($same -or $pubStrip) $(if ($same) { "identical" } elseif ($pubStrip) { "public strip only" } else { "DIVERGED" })
+    } else {
+        Write-Host "        (single AGENTS copy layout, parity n/a)" -ForegroundColor DarkGray
+    }
+    $catPath = Join-Path $Config "skills-catalog.md"
+    if (Test-Path $catPath) {
+        $cat = Get-Content -LiteralPath $catPath -Raw
+        $missingCat = @($dirs | Where-Object { $_.Name -notlike '*.disabled' } | Where-Object { $cat -notmatch [regex]::Escape(('`' + $_.Name + '`')) })
+        Check "skills-catalog covers all skill dirs" ($missingCat.Count -eq 0) $(if ($missingCat.Count) { "missing: " + ($missingCat.Name -join ', ') } else { "$($dirs.Count) dirs indexed" })
+    }
+    $py = Get-Command python -ErrorAction SilentlyContinue
+    if ($py) {
+        $badYaml = & python -c "import glob,sys
+try:
+    import yaml
+except ImportError:
+    print('SKIP'); sys.exit(0)
+bad=0
+for p in glob.glob(r'$Config\agents\*.md')+glob.glob(r'$Config\skills\*\SKILL.md'):
+    if '.bak' in p: continue
+    t=open(p,encoding='utf-8',errors='ignore').read()
+    parts=t.split('---')
+    if len(parts)<3: continue
+    try: yaml.safe_load(parts[1])
+    except Exception: bad+=1
+print(bad)" 2>$null
+        if ($badYaml -eq 'SKIP') {
+            Write-Host "        (YAML check skipped: pyyaml absent)" -ForegroundColor DarkGray
+        } elseif ("$badYaml" -match '^\d+$') {
+            Check "frontmatter YAML valid (agents+skills)" ([int]$badYaml -eq 0) "$badYaml invalid"
+        } else {
+            Check "frontmatter YAML valid (agents+skills)" $false "python produced no count (run failed)"
+        }
+    }
+} catch {
+    Check "parity section" $false $_.Exception.Message
 }
 
 # -------------------------------------------------------------- 4. plugins
@@ -158,12 +212,16 @@ try {
     $disabled = @($lines | Where-Object { $_ -match 'disabled' })
     $errored = @($lines | Where-Object { $_ -match 'error|failed|timeout' })
     Check "no MCP server errored" ($errored.Count -eq 0) $(if ($errored.Count) { ($errored | ForEach-Object { $_.Trim() }) -join '; ' } else { "$($connected.Count) connected, $($disabled.Count) disabled" })
-    $active = @("context7", "mermaid-chart", "browse", "lattedit-app")
+    # Canonical always-on set = template-defined (context7/mermaid-chart/browse).
+    # lattedit-app is on-demand (disabled in templates; live owner toggle may enable it).
+    # Smoke requires the 3 canonical servers connected; lattedit-app passes either connected or disabled.
+    $active = @("context7", "mermaid-chart", "browse")
     $notUp = @()
     foreach ($s in $active) {
-        if (-not ($connected | Where-Object { $_ -match [regex]::Escape($s) })) { $notUp += $s }
+        if (-not ($connected | Where-Object { $_ -match ('\b' + [regex]::Escape($s) + '\b') })) { $notUp += $s }
     }
-    Check "always-on servers connected" ($notUp.Count -eq 0) $(if ($notUp.Count) { "not connected: " + ($notUp -join ', ') } else { "$($active.Count) servers" })
+    $lattState = if ($connected | Where-Object { $_ -match 'lattedit-app' }) { "connected" } elseif ($disabled | Where-Object { $_ -match 'lattedit-app' }) { "disabled (on-demand)" } else { "MISSING" }
+    Check "always-on servers connected" ($notUp.Count -eq 0 -and $lattState -ne "MISSING") $(if ($notUp.Count) { "not connected: " + ($notUp -join ', ') } else { "$($active.Count) servers; lattedit-app: $lattState" })
 } catch {
     Check "MCP list" $false $_.Exception.Message
 }

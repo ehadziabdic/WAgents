@@ -26,17 +26,15 @@ Get-NetFirewallRule -DisplayName "opencode*" | Select-Object DisplayName, Profil
 
 # [4/10] rclone copy REMOVED: private TUI step 10 restores it.
 Write-Host "[5/10] Node deps..."
-Push-Location "$Repo\opencode"; npm install; Pop-Location
-Push-Location "$Repo\opencode\skills\drawio\scripts"; npm install; Pop-Location
+Push-Location "$Repo\opencode"; npm install; if ($LASTEXITCODE -ne 0) { Write-Host "  WARN: npm install failed in opencode/ (exit $LASTEXITCODE); MCP node deps may be missing" }; Pop-Location
+Push-Location "$Repo\opencode\skills\drawio\scripts"; npm install; if ($LASTEXITCODE -ne 0) { Write-Host "  WARN: npm install failed in skills/drawio/scripts (exit $LASTEXITCODE)" }; Pop-Location
 
 Write-Host "[5b/10] Harness scanner warmup (cached, no install)..."
-npx -y harness-score --version
+npx -y harness-score --version; if ($LASTEXITCODE -ne 0) { Write-Host "  WARN: harness-score warmup failed (exit $LASTEXITCODE); first run will be slow" }
 
 Write-Host "[5c/10] MCP warmup (npx caches, no prompts)..."
-npx -y @playwright/mcp@0.0.83 --version
-npx -y rea-agents@6.7.0 --version
-Write-Host "  Remote MCPs use OAuth: run 'opencode mcp auth 21st' once (design),"
-Write-Host "  plus any of airtable/figma/notion/huggingface/sentry/github you use."
+npx -y @playwright/mcp@0.0.83 --version; if ($LASTEXITCODE -ne 0) { Write-Host "  WARN: @playwright/mcp warmup failed (exit $LASTEXITCODE)" }
+npx -y rea-agents@6.7.0 --version; if ($LASTEXITCODE -ne 0) { Write-Host "  WARN: rea-agents warmup failed (exit $LASTEXITCODE)" }
 
 Write-Host "[5d/10] OpenCode Browse (Brave agent driver) (best effort)..."
 # Installs browse.exe to ~/.local/bin, verifies its SHA-256, and wires the
@@ -86,18 +84,17 @@ if ($jbCount -gt 0) {
   Write-Host "  The resolver and model map are already in place and need no setup."
 }
 
-# [6/10] Python deps: telegram removed 2026-12-12; whisper model pre-download only.
-python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8'); print('whisper-small ready')"
+try { python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8'); print('whisper-small ready')" } catch { Write-Host "  WARN: whisper warmup skipped ($($_.Exception.Message))" }
 
 Write-Host "[7/10] rclone..."
 winget install Rclone.Rclone --accept-source-agreements --accept-package-agreements
 
 Write-Host "[8/10] Credentials (opencode accounts, MCP OAuth)..."
-powershell -ExecutionPolicy Bypass -File "$Repo\import-credentials.ps1"
+powershell -ExecutionPolicy Bypass -File "$Repo\import-credentials.ps1"; if ($LASTEXITCODE -ne 0) { Write-Host "  WARN: import-credentials.ps1 failed (exit $LASTEXITCODE); see docs/SETUP.md" }
 
 Write-Host "[9/10] Done. Manual steps in docs/SETUP.md section 2:"
 Write-Host "  - Tailscale login + machine approval + Private check,"
-Write-Host "    Brave debug relaunch, JupyterHub token, Telegram bot start,"
 Write-Host "    Browse 'Add to Brave' click (opens itself)."
 Write-Host "  - Note: Hex voice dictation is no longer installed automatically;"
 Write-Host "    run the official installer by hand if you want it."
+

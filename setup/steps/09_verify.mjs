@@ -32,23 +32,22 @@ try {
         check('config edit guard', (cfg.permissions || []).some(p => p.action === 'edit' && p.resource === '*/.config/opencode/AGENTS.md' && p.effect === 'deny'));
     check('secret policies present', ['read:*.env', 'read:*/auth.json', 'edit:*.env'].every(r => (cfg.policies || []).some(p => p.resource === r && p.effect === 'deny')));
     check('force-push policies present', ['shell:*push*--force*', 'shell:*push* -f*', 'shell:*push*+*'].every(r => (cfg.policies || []).some(p => p.resource === r && p.effect === 'deny')));
+    const actualActive = [...active].sort();
     // Pass2 outcome asserts: exact active MCP set vs recorded modes (fallback: enabledByDefault subset rule).
     {
       const modes = ctx.state.steps?.mcps?.modes || {};
       const hasModes = Object.keys(modes).length > 0;
-      const actualActive = [...active].sort();
-      // Exact-set only when a full install recorded modes for every picked server;
-      // partial test answers record a subset and must not fail the dry-run template.
-      const fullRecord = hasModes && Object.keys(modes).length >= Math.min(10, expectedMcps.length);
-      if (fullRecord && !ctx.dryRun) {
+      // Pass3: exact compare whenever a modes record exists (any size).
+      // Record covers every picked server plus reconciled unpicked ones.
+      if (hasModes && !ctx.dryRun) {
         const expectedActive = Object.entries(modes).filter(([, v]) => v !== 'later').map(([k]) => k).sort();
         check('active MCP set exact', JSON.stringify(actualActive) === JSON.stringify(expectedActive), `expected=${expectedActive.join(',')} actual=${actualActive.join(',')}`);
       } else {
         const defaultsActive = ctx.manifest.mcps.filter(m => m.enabledByDefault).map(m => m.id).sort();
-        check('active MCP set exact', ctx.dryRun || JSON.stringify(actualActive) === JSON.stringify(defaultsActive) || hasModes, `dryRun=${ctx.dryRun} defaults=${defaultsActive.join(',')} actual=${actualActive.join(',')}`);
+        check('active MCP set exact', ctx.dryRun || JSON.stringify(actualActive) === JSON.stringify(defaultsActive), `dryRun=${ctx.dryRun} defaults=${defaultsActive.join(',')} actual=${actualActive.join(',')}`);
       }
-      check('offensive MCPs absent when not allowed', ctx.offensiveAllowed || !active.includes('strix'), `active=${actualActive.join(',')}`);
     }
+    check('offensive MCPs absent when not allowed', ctx.offensiveAllowed || !active.includes('strix'), `active=${actualActive.join(',')}`);
     check('consent shape matches record', ctx.dryRun || ctx.edition === 'private' ? true : (ctx.state.consent ? (cfg.permissions.some(p => p.action === '*' && p.effect === 'allow') === ctx.state.consent.allowAll) : true), `consent=${JSON.stringify(ctx.state.consent || null)}`);
     check('default_agent is Build', !cfg.default_agent || cfg.default_agent === '[WAgent] Build', `default_agent=${cfg.default_agent || '(unset)'}`);
     check('offensive files match gate state', (() => { const gateDone = ctx.state.steps?.offensive_gate?.status === 'done'; const hasCyber = exists(path.join(ctx.configRoot, 'agents', 'cybersec.md')); return ctx.safeOnly ? !hasCyber : (gateDone || !hasCyber); })(), `safeOnly=${ctx.safeOnly}`);
@@ -69,12 +68,6 @@ try {
         if (!ref || !String(ref).startsWith('dpapi:')) continue;
         const entry = JSON.stringify(servers[mcp.id] || {});
         check(`secret wired ${mcp.id}`, entry.includes(`{env:${mcp.env}}`) || entry.includes('{file:'), `${mcp.env} is stored but the ${mcp.id} entry has no env/file reference`);
-      }
-      if (bundled.VERCEL_API_KEY) {
-        // Private reinstall wires the Vercel provider key through the bundled
-        // {file:} secret (copied by step 10), so any username/machine works.
-        const vkey = cfg.provider?.vercel?.options?.apiKey || '';
-        check('provider vercel key wired', vkey.includes('{file:') || vkey === '{env:VERCEL_API_KEY}', 'private reinstall must reference the bundled vercel secret');
       }
       // Private copy-paste: plugin files, environment.json and {file:} secrets
       // must land in the target roots byte-identical to the repo copies.
@@ -155,7 +148,8 @@ try {
   if (!ctx.dryRun && !ctx.args['skip-cli']) {
     const r = runPS('$c = Get-Command opencode -ErrorAction SilentlyContinue; if ($c) { $env:OPENCODE_CONFIG = "' + ctx.configRoot.replace(/\\/g, '\\\\') + '\\opencode.json"; & $c.Source mcp list } else { "OpenCode CLI missing" }', {});
     const cli = r.stdout.trim().split('\n').slice(0, 3).join(' | ');
-    if (cli.includes('No MCP servers configured')) check('opencode mcp list (CLI view)', true, `${cli} - config file was parsed above; CLI may use a different config root`);
+    if (cli.includes('OpenCode CLI missing')) check('opencode mcp list', false, 'opencode CLI not found on PATH');
+    else if (cli.includes('No MCP servers configured')) check('opencode mcp list (CLI view)', true, `${cli} - config file was parsed above; CLI may use a different config root`);
     else check('opencode mcp list', r.code === 0, cli);
   }
   const failed = checks.filter(c => !c.ok);

@@ -71,7 +71,7 @@ Always on (three, no wake step): `context7` current docs, `mermaid-chart` workfl
 
 On demand (disabled at rest; connect before use, disconnect after):
 - Remote: `airtable` faculty dashboard (retired `airtable-faculty` skill 2026-11-30; `manage_automation_sections` manages Automations panel sections and assignments, never hand-edit base metadata), `vgpu` WebGPU docs and verified examples (2 tools; wake for WebGPU tasks).
-- Local: `playwright` deterministic flows/QA, `scrapling` anti-bot pages, `iris` Brave screenshots, `excalidraw` whiteboard/sketch diagrams, `wordcraft`/`gridcraft`/`deckcraft`/`pdfcraft` ArtCraft office (`C:\Program Files\<App>\<app>-cli.exe mcp`; Word/Deck/Pdf confined to `Documents\ArtCraft\Agents\<App>`, Pdf `--compact --root`; Grid 0.20.0 has no root flags, copy discipline; Launcher AI-agents switch instead drives the open window in its agent folders).
+- Local: `playwright` deterministic flows/QA, `scrapling` anti-bot pages, `iris` Brave screenshots, `excalidraw` whiteboard/sketch diagrams, `lattedit-app` LaTeX editor bridge (app open + Coding agents on), `wordcraft`/`gridcraft`/`deckcraft`/`pdfcraft` ArtCraft office (`C:\Program Files\<App>\<app>-cli.exe mcp`; Word/Deck/Pdf confined to `Documents\ArtCraft\Agents\<App>`, Pdf `--compact --root`; Grid 0.20.0 has no root flags, copy discipline; Launcher AI-agents switch instead drives the open window in its agent folders).
 
 Use `powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\eminha\.config\opencode\scripts\mcp-toggle.ps1 <connect|status|disconnect|list> <name>`.
 
@@ -110,9 +110,9 @@ Rules:
 
 ### Hidden skill index (invoke by exact ID)
 
-- Documents and office (13): `docx`, `xlsx`, `pptx`, `pdf`, `doc-coauthoring`, `mcp-builder`, `skill-creator`, `theme-factory`, `webapp-testing`, `algorithmic-art`, `canvas-design`, `documentation-writer`.
+- Documents and office (12): `docx`, `xlsx`, `pptx`, `pdf`, `doc-coauthoring`, `mcp-builder`, `skill-creator`, `theme-factory`, `webapp-testing`, `algorithmic-art`, `canvas-design`, `documentation-writer`.
 - Design taste (5): `taste-skill`, `taste-imagegen-brandkit`, `taste-imagegen-mobile`, `taste-imagegen-web`, `taste-image-to-code` (+ `output-completeness` cross-domain).
-- UI and UX (7): `ui-ux-*` incl. `ui-ux-dashboard-design`.
+- UI and UX (6): `ui-ux-*` incl. `ui-ux-dashboard-design`.
 - Design misc (3): `drawio`, `react-best-practices`, `web-design-guidelines` (+ `visual-explainer`).
 - Security (3): `security-ml`, `security-audit`, `strix-pentest-setup`.
 - ML and data (29): `data-*` (ingestion, validation, data-duckdb-query, data-feature-engineering), `ml-*` (cicd, cost-optimization, experiment-tracking, pipeline-orchestration, solution-design, testing, trackio, training, registry, serving, monitoring, observability), `llm-*` (11 + post-training), `python-testing`.
@@ -136,4 +136,3 @@ Short pointer index (full detail lives in the lane guides and skills named):
 - Stremio server: when the user says run/start the Stremio server, run `powershell -ExecutionPolicy Bypass -File "C:\Users\eminha\Documents\scripts\stremio-control.ps1" --start`; when the user says stop the Stremio server, run `powershell -ExecutionPolicy Bypass -File "C:\Users\eminha\Documents\scripts\stremio-control.ps1" --stop` via the shell tool. No other Stremio steps.
 
 - Telegram integration removed 2026-12-12 by owner decision (bot, sender, autostart all deleted). No Telegram channel exists; do not recreate it without explicit owner instruction.
-

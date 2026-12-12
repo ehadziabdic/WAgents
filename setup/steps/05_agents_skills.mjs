@@ -11,8 +11,8 @@ try {
     if (ctx.dryRun || !exists(p)) return;
     let t = fs.readFileSync(p, 'utf8');
     const before = t;
-    t = t.replace(/C:\\Users\\eminha/g, home.replace(/\\/g, '\\'));
-    t = t.replace(/Projects\\Wagents\\WAgents-public/g, 'Projects\\Wagents');
+    t = t.replace(/C:\\Users\\eminha/g, () => home);
+    t = t.replace(/Projects\\Wagents\\WAgents-public/g, () => 'Projects\\Wagents');
     if (t !== before) fs.writeFileSync(p, t);
   };
   const excluded = (name) => ctx.manifest.exclusions.some(x => {
@@ -21,6 +21,7 @@ try {
   });
   const skillFilter = (entry) => {
     const name = entry.name;
+    if (name === 'node_modules') return false;
     if (excluded(name)) return false;
     const item = ctx.manifest.skills.find(s => s.id === name) || { id: name, editions: ['public', 'private'] };
     return allowed(ctx, item);

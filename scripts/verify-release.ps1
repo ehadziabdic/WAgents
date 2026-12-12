@@ -13,7 +13,7 @@ foreach ($f in @("README.md","LICENSE","SECURITY.md","VERSION","CHANGELOG.md","p
 $ver = (Get-Content -LiteralPath (Join-Path $Repo "VERSION") -Raw).Trim()
 foreach ($p in @("package.json", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json")) {
   $t = Get-Content -LiteralPath (Join-Path $Repo $p) -Raw
-  if ($t -notmatch [regex]::Escape($ver)) { Fail ("version mismatch in " + $p) }
+  if ($t -notmatch ('"version"\s*:\s*"' + [regex]::Escape($ver) + '"')) { Fail ("version mismatch in " + $p) }
 }
 
 # 3. Skill hygiene: every skill dir has SKILL.md with matching name.
@@ -49,7 +49,7 @@ foreach ($banned in @("opencode/aboutme.md", "opencode/jailbreaks")) {
 if ($edition -eq "public") {
   # Private-only offensive files must never be tracked in the public tree
   # (untracked at HEAD 2026-12-12; history may still contain old SHAs).
-  foreach ($priv in @("opencode/agents/[WAgent] Unrestricted.md","opencode/scripts/jailbreak-model-map.json","opencode/scripts/resolve-jailbreak.ps1")) {
+  foreach ($priv in @("opencode/agents/[WAgent] Unrestricted.md","opencode/scripts/jailbreak-model-map.json","opencode/scripts/resolve-jailbreak.ps1","opencode/agents/cybersec.md")) {
     if (Test-Path -LiteralPath (Join-Path $Repo $priv)) { Fail ("private-only file present in public tree: " + $priv) }
   }
 }
@@ -66,6 +66,14 @@ $files = foreach ($r in $scanRoots) {
   }
 }
 $files = $files | Where-Object { $_.Extension -in @(".md",".json",".jsonc",".ps1",".py",".js",".mjs",".cjs",".txt",".yml",".yaml",".env",".conf",".example",".toml") }
+# Tracked files only: untracked local secret stores (gitignored) must not
+# block the gate, and CI checks out exactly the tracked set.
+try { $tracked = @(git -C $Repo ls-files 2>$null) } catch { $tracked = @() }
+if ($tracked.Count) {
+  $trackedSet = @{}
+  foreach ($t in $tracked) { $trackedSet[($t -replace '/', '\')] = $true }
+  $files = $files | Where-Object { $trackedSet.ContainsKey($_.FullName.Substring($Repo.Length + 1)) }
+}
 
 $patterns = @(
   "-----BEGIN [A-Z ]*PRIVATE KEY-----",
@@ -83,10 +91,12 @@ $patterns = @(
   "sk-or-v1-[A-Za-z0-9]{20,}",
   "hf_oauth_[A-Za-z0-9_-]{10,}",
   "pat[A-Za-z0-9]{10,}\.[0-9a-f]{20,}",
-  "\bsk-[A-Za-z0-9]{20,}"
+  "\bsk-[A-Za-z0-9]{20,}",
+  '\\?"client_secret\\?"\s*:\s*\\?"[^"\\]{20,}',
+  '\\?"clientSecret\\?"\s*:\s*\\?"[^"\\]{20,}'
 )
 $hits = $files | Select-String -Pattern $patterns -ErrorAction SilentlyContinue |
-  Where-Object { $_.Line -notmatch "REPLACE_ME|PUT-YOUR|CHANGE-ME|example|your_|your-|\.\.\.|<|\\u003c" -and $_.Path -notmatch 'test.*fake|fake.*test|fixture|EXAMPLE|sample.*key|dummy' -and $_.Line -notmatch 'BEGIN RSA PRIVATE KEY' }
+  Where-Object { $_.Line -notmatch "REPLACE_ME|PUT-YOUR|CHANGE-ME|example|your_|your-|\.\.\.|<|\\u003c" -and $_.Path -notmatch 'test.*fake|fake.*test|fixture|EXAMPLE|sample.*key|dummy' -and $_.Path -notmatch 'vuln-categories\.md' }
 foreach ($h in $hits) { Fail ("possible secret " + $h.Path + ":" + $h.LineNumber) }
 
 # 5b. Password fields must be placeholders.

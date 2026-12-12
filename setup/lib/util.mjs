@@ -54,7 +54,8 @@ export function backupOnce(p) {
 }
 export function copyFileIfChanged(src, dst, dryRun = false) {
   if (!fs.existsSync(src)) return false;
-  if (fs.existsSync(dst) && fs.readFileSync(src).equals(fs.readFileSync(dst))) return false;
+  // Size pre-check: most update runs are no-change; skip reading both files when sizes differ.
+  if (fs.existsSync(dst) && fs.statSync(src).size === fs.statSync(dst).size && fs.readFileSync(src).equals(fs.readFileSync(dst))) return false;
   if (dryRun) return true;
   ensureDir(path.dirname(dst));
   backupOnce(dst);

@@ -1,6 +1,6 @@
 {
   "name": "wagents",
-  "description": "Portable home AI setup: 3 main agents, 16 specialists, 300+ skills, Telegram remote with voice, Drive bridge, training watchers, MCP stack",
+  "description": "Portable home AI setup: 3 main agents, 16 specialists, 117 skills, Drive bridge, training watchers, MCP stack",
   "version": "0.1.0",
   "author": {
     "name": "Emin Hadziabdic"

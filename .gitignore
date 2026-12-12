@@ -28,6 +28,8 @@ local-share/*.json
 **/.jupyter.env
 **/rclone.conf
 **/credentials.json
+setup/private-secrets.json
+opencode/.wagents/secrets/
 opencode/scripts/.telegram.env
 opencode/scripts/.voice-target-session
 opencode/scripts/.telegram-bot.pid

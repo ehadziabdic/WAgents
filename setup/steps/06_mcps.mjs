@@ -53,9 +53,39 @@ try {
     // keys with the repo ones. Public uses the manifest template as before.
     const template = isPrivate ? (repoServers[id] || m.template) : m.template;
     let server = { ...template, disabled: mode === 'later' };
+    // Pass3 path templating: rewrite author-home segments to target home, in
+    // every string field (command, environment, cwd). Function replacer so a
+    // home containing $-sequences cannot corrupt the result.
+    {
+      const home = process.env.USERPROFILE || '';
+      if (home) {
+        const homeRe = /[A-Za-z]:[\\/]+Users[\\/]+[^\\/]+/gi;
+        const walkPaths = (node) => {
+          if (typeof node === 'string') return node.replace(homeRe, () => home);
+          if (Array.isArray(node)) return node.map(walkPaths);
+          if (node && typeof node === 'object') { for (const k of Object.keys(node)) node[k] = walkPaths(node[k]); }
+          return node;
+        };
+        server = walkPaths(server);
+      }
+      const exe = Array.isArray(server.command) ? server.command[0] : '';
+      if (exe && /^[A-Za-z]:[\\/]/.test(exe) && !exists(exe)) log(`warning: ${id} executable not found at ${exe} (install it or wake will fail)`);
+    }
     if (secretRefs[envName] || ctx.state.secrets?.[envName]) server = withEnvRef(server, envName);
     if (!ctx.dryRun) patchJSONC(cfgPath, [[['mcp', 'servers', id], server]]);
     changed.push(`${id}:${mode}`);
+  }
+  // Pass3 reconcile: manifest servers NOT picked must not stay active from a
+  // previous install. Patch them to disabled:true (definition kept).
+  {
+    const liveServers = exists(cfgPath) ? (readJSONC(cfgPath).data?.mcp?.servers || {}) : {};
+    const unpicked = ctx.manifest.mcps.filter(m => allowed(ctx, m) && !picked.includes(m.id) && liveServers[m.id]).map(m => m.id);
+    for (const id of unpicked) {
+      modes[id] = 'later';
+      if (!ctx.dryRun) patchJSONC(cfgPath, [[['mcp', 'servers', id, 'disabled'], true]]);
+      changed.push(id + ':later');
+    }
+    if (unpicked.length) log(`reconciled unselected MCPs to disabled: ${unpicked.join(', ')}`);
   }
   ctx.state.secrets = { ...(ctx.state.secrets || {}), ...secretRefs };
   ctx.state.deferred = deferred;

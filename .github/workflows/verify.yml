@@ -2,11 +2,15 @@ name: verify
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   verify:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -18,7 +22,7 @@ jobs:
         run: npm --prefix setup test
       - name: Syntax check setup scripts
         shell: pwsh
-        run: Get-ChildItem setup -Recurse -Filter *.mjs | ForEach-Object { node --check $_.FullName }
+        run: Get-ChildItem setup/*.mjs,setup/lib/*.mjs,setup/steps/*.mjs,setup/tests/*.mjs | ForEach-Object { node --check $_.FullName }
       - name: Release gate
         shell: pwsh
         run: ./scripts/verify-release.ps1

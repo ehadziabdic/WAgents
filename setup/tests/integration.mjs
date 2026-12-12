@@ -3,6 +3,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { readJSONC } from '../lib/config.mjs';
+import { unprotect } from '../lib/launcher.mjs';
 
 const setup = path.resolve(import.meta.dirname, '..');
 const repo = path.resolve(setup, '..');
@@ -29,6 +31,13 @@ for (const f of fs.readdirSync(path.join(setup, 'steps')).filter(x => x.endsWith
 let cfg = fs.readFileSync(path.join(cfgRoot, 'opencode.json'), 'utf8');
 check('offensive agents excluded in safe-only', !fs.existsSync(path.join(cfgRoot, 'agents', 'cybersec.md')));
 check('no Notion or codebase-memory in config', !/notion|codebase-memory/.test(cfg));
+// Regression: step 03 policy merge must preserve template-only policies
+// (a regex // strip used to corrupt https:// URLs and wipe them).
+{
+  const pol = readJSONC(path.join(cfgRoot, 'opencode.json')).data?.policies || [];
+  const res = pol.map(p => p.resource);
+  check('template policies survive step 03', res.includes('shell:git push --force*') && res.includes('edit:*jailbreaks*'), `${pol.length} policies`);
+}
 
 const secret = 'fake-token-1234567890abcdef';
 const withSecret = { ...base, 'mcp.context7.secret': secret, 'mcp.context7.mode': 'now' };
@@ -39,6 +48,13 @@ check('key wired as env reference', cfg.includes('{env:CONTEXT7_TOKEN}'), cfg.ma
 check('no plaintext secret in config', !cfg.includes(secret));
 const stateText = fs.readFileSync(state, 'utf8');
 check('no plaintext secret in state', !stateText.includes(secret));
+// Regression: DPAPI round-trip must return the exact secret (no JSON quotes).
+check('dpapi round-trip exact', unprotect(path.join(path.dirname(state), 'secrets.json'), 'context7') === secret);
+// Regression: unpicked MCPs (browse, pre-seeded enabled in template) reconciled to disabled.
+{
+  const servers = readJSONC(path.join(cfgRoot, 'opencode.json')).data?.mcp?.servers || {};
+  check('unpicked MCP reconciled disabled', servers.browse?.disabled === true, `browse.disabled=${servers.browse?.disabled}`);
+}
 
 const priv = { edition: 'private', safeOnly: false, configRoot: cfgRoot, 'offensive.enable': true, 'mcp.pick': [], 'links.new': '' };
 const gate = runStep('08_offensive_gate.mjs', priv, ['--enable-offensive']);

@@ -15,6 +15,8 @@ async function ask(name, kind, cfg, fallback) {
     if (kind === 'select') return await select({ message: cfg.message, choices: cfg.choices, default: cfg.default });
     return await input({ message: cfg.message, default: cfg.default, validate: cfg.validate });
   } catch (e) {
+    // Ctrl-C / EOF must abort, never silently take defaults (consent integrity).
+    if (e && e.name === 'ExitPromptError') throw e;
     log(`prompt ${name} failed: ${e.message}; using fallback`);
     return fallback;
   }

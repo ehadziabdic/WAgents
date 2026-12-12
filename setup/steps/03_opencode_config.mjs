@@ -1,6 +1,6 @@
 import { context, allowed } from '../lib/context.mjs';
 import { finish, log, copyFileIfChanged, copyDirFiltered, ensureDir, exists, failStep } from '../lib/util.mjs';
-import { patchJSONC } from '../lib/config.mjs';
+import { patchJSONC, readJSONC } from '../lib/config.mjs';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -48,15 +48,17 @@ try {
     {
       // Hardening (2026-12-12): policy denies survive autoaccept/saved approvals.
       // Merge canonical additions into existing policies (idempotent).
-      const raw = fs.readFileSync(cfgPath, 'utf8');
-      const stripped = raw.replace(/\/\/.*$/gm, '');
+      // JSONC-aware read: a regex // strip corrupts https:// URLs, parse fails,
+      // and policies silently collapse to just the additions below.
       let cur = {};
-      try { cur = JSON.parse(stripped); } catch { cur = {}; }
+      try { cur = readJSONC(cfgPath).data || {}; } catch { cur = {}; }
       const add = [
         { action: 'tool.use', resource: 'read:*.env', effect: 'deny' },
         { action: 'tool.use', resource: 'read:*.env.*', effect: 'deny' },
         { action: 'tool.use', resource: 'read:*.env.example', effect: 'allow' },
         { action: 'tool.use', resource: 'read:*/auth.json', effect: 'deny' },
+        { action: 'tool.use', resource: 'read:*/.ssh/*', effect: 'deny' },
+        { action: 'tool.use', resource: 'external_directory:*/.ssh/*', effect: 'deny' },
         { action: 'tool.use', resource: 'edit:*.env', effect: 'deny' },
         { action: 'tool.use', resource: 'shell:*push*--force*', effect: 'deny' },
         { action: 'tool.use', resource: 'shell:*--force*', effect: 'deny' },
@@ -77,7 +79,7 @@ try {
   const ocRoot = path.resolve(ctx.args['openchamber-root'] || path.join(process.env.USERPROFILE || '', '.config', 'openchamber'));
   const pluginDir = path.join(ocRoot, 'plugins', 'openchamber').replace(/\\/g, '/');
   if (ctx.edition === 'private') {
-    patches.push([['provider', 'vercel', 'options', 'apiKey'], '{file:./secrets/vercel_api_key}']);
+    patches.push([['providers', 'vercel', 'options', 'apiKey'], '{file:./secrets/vercel_api_key}']);
     patches.push([['providers', 'kios-api', 'settings', 'apiKey'], '{env:KIOS_API_KEY}']);
     patches.push([['plugins'], ['opencode-mem@3.1.0', pluginDir]]);
   }
@@ -87,9 +89,15 @@ try {
   // service.json: generated locally (never tracked). Loopback only + random password.
   {
     const svcPath = path.join(ctx.configRoot, 'service.json');
+    if (exists(svcPath)) {
+      try {
+        const cur = JSON.parse(fs.readFileSync(svcPath, 'utf8'));
+        if (cur.hostname && cur.hostname !== '127.0.0.1') { log('warning: existing service.json binds ' + cur.hostname + ' (recommended: 127.0.0.1). Password left untouched.'); changed.push('service.json (non-loopback warning)'); } else { changed.push('service.json (existing, kept)'); }
+      } catch { changed.push('service.json (existing, unparsable, kept)'); }
+    }
     if (!exists(svcPath)) {
       const svc = { hostname: '127.0.0.1', password: crypto.randomBytes(24).toString('base64url') };
-      if (!ctx.dryRun) fs.writeFileSync(svcPath, JSON.stringify(svc, null, 2) + '\n');
+      if (!ctx.dryRun) fs.writeFileSync(svcPath, JSON.stringify(svc, null, 2) + '\n', { mode: 0o600 });
       changed.push('service.json (generated)');
     }
   }
@@ -102,7 +110,7 @@ try {
   if (exists(rootAgents) && copyFileIfChanged(rootAgents, path.join(ctx.configRoot, 'AGENTS.md'), ctx.dryRun)) changed.push('AGENTS.md (root)');
   for (const d of ['commands', 'instructions', 'plugins', 'scripts']) {
     const src = path.join(ctx.repo, 'opencode', d);
-    if (exists(src)) changed.push(...copyDirFiltered(src, path.join(ctx.configRoot, d), () => true, ctx.dryRun).map(x => `${d}/${x}`));
+    if (exists(src)) changed.push(...copyDirFiltered(src, path.join(ctx.configRoot, d), (e) => e.name !== 'node_modules', ctx.dryRun).map(x => `${d}/${x}`));
   }
   const agentFilter = (entry) => {
     const name = entry.name.replace(/\.md$/, '');

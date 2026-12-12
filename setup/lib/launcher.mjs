@@ -5,9 +5,10 @@ import path from 'node:path';
 import { runPS } from './exec.mjs';
 import { ensureDir } from './util.mjs';
 
+// Raw stdin bytes are the secret. (Pre-2026-12-12 stores JSON-quoted the
+// value first; unprotect/hydrate unquote once for those legacy entries.)
 const PS_PROTECT = `
-$bytes = [Console]::In.ReadToEnd() | ConvertTo-Json -Compress
-$secure = ConvertFrom-Json $bytes
+$secure = [Console]::In.ReadToEnd()
 $pb = [Text.Encoding]::UTF8.GetBytes($secure)
 $enc = [Security.Cryptography.ProtectedData]::Protect($pb, $null, [Security.Cryptography.DataProtectionScope]::CurrentUser)
 [Convert]::ToBase64String($enc)
@@ -19,7 +20,7 @@ $pb = [Security.Cryptography.ProtectedData]::Unprotect($enc, $null, [Security.Cr
 `;
 
 export function protect(secret, storeFile, name) {
-  const r = runPS('Add-Type -AssemblyName System.Security; ' + PS_PROTECT, { input: JSON.stringify(secret) });
+  const r = runPS('Add-Type -AssemblyName System.Security; ' + PS_PROTECT, { input: String(secret) });
   if (r.code !== 0 || !r.stdout.trim()) return null;
   ensureDir(path.dirname(storeFile));
   let data = {};
@@ -34,7 +35,13 @@ export function unprotect(storeFile, name) {
   try { data = JSON.parse(fs.readFileSync(storeFile, 'utf8')); } catch { return null; }
   if (!data[name]) return null;
   const r = runPS('Add-Type -AssemblyName System.Security; ' + PS_UNPROTECT, { input: data[name].value });
-  return r.code === 0 ? r.stdout.trim() : null;
+  if (r.code !== 0) return null;
+  const v = r.stdout.trim();
+  // Legacy stores protected the JSON-quoted form ("token" incl. quotes); unquote once.
+  if (v.length >= 2 && v.startsWith('"') && v.endsWith('"')) {
+    try { const u = JSON.parse(v); if (typeof u === 'string') return u; } catch {}
+  }
+  return v;
 }
 
 export function hydrateLauncher(storeFile, outFile, targets) {
@@ -48,7 +55,9 @@ export function hydrateLauncher(storeFile, outFile, targets) {
     lines.push(` if ($data.${name}) {`,
       `   $enc = [Convert]::FromBase64String($data.${name}.value)`,
       '   $pb = [Security.Cryptography.ProtectedData]::Unprotect($enc, $null, [Security.Cryptography.DataProtectionScope]::CurrentUser)',
-      `   $env:${t.env} = [Text.Encoding]::UTF8.GetString($pb)`,
+      `   $v = [Text.Encoding]::UTF8.GetString($pb)`,
+      '   if ($v.Length -ge 2 -and $v.StartsWith(\'"\') -and $v.EndsWith(\'"\')) { try { $v = $v | ConvertFrom-Json } catch {} }',
+      `   $env:${t.env} = $v`,
       ' }');
   }
   lines.push(' opencode');

@@ -13,10 +13,11 @@ try {
   let changed = false;
   if (!info.found && ctx.args['install-openchamber'] && !ctx.dryRun) {
     const tmp = path.join(process.env.TEMP || process.env.USERPROFILE, 'OpenChamber-setup.exe');
-    const dl = runPS(`Invoke-WebRequest -Uri '${STABLE}' -OutFile '${tmp}' -UseBasicParsing; if (Test-Path '${tmp}') { & '${tmp}' /S & }`);
+    const dl = runPS(`$ErrorActionPreference = 'Stop'; Invoke-WebRequest -Uri '${STABLE}' -OutFile '${tmp}' -UseBasicParsing; & '${tmp}' /S`);
     changed = dl.code === 0;
     if (!changed) { log('OpenChamber download/install failed'); finish('openchamber_install', 'failed', false, { error: dl.stdout.slice(-300) }); }
     info = findOpenChamber(root);
+    if (!info.found) { log('OpenChamber installer ran but no install found afterwards'); finish('openchamber_install', 'failed', false, { error: 'post-install probe: not found', exe: info.exe }); }
   }
   const details = {
     present: info.found,
