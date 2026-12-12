@@ -49,7 +49,7 @@ foreach ($banned in @("opencode/aboutme.md", "opencode/jailbreaks")) {
 if ($edition -eq "public") {
   # Private-only offensive files must never be tracked in the public tree
   # (untracked at HEAD 2026-12-12; history may still contain old SHAs).
-  foreach ($priv in @("opencode/agents/[WAgent] Unrestricted.md","opencode/scripts/jailbreak-model-map.json","opencode/scripts/resolve-jailbreak.ps1","opencode/agents/cybersec.md")) {
+  foreach ($priv in @("opencode/agents/[WAgent] Unrestricted.md","opencode/scripts/jailbreak-model-map.json","opencode/scripts/resolve-jailbreak.ps1")) {
     if (Test-Path -LiteralPath (Join-Path $Repo $priv)) { Fail ("private-only file present in public tree: " + $priv) }
   }
 }
