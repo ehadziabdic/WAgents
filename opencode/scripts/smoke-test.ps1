@@ -215,7 +215,7 @@ try {
     $agentsPath = Join-Path $Config "AGENTS.md"
     if (Test-Path $agentsPath) {
         $agentsRaw = Get-Content -LiteralPath $agentsPath -Raw
-        Check "AGENTS.md char budget" ($agentsRaw.Length -le 23200) "$($agentsRaw.Length) chars (ceiling 23200, post-Pass5 baseline 23148)"
+        Check "AGENTS.md char budget" ($agentsRaw.Length -le 23400) "$($agentsRaw.Length) chars (ceiling 23400, post-Pass5 baseline 23208; raised 2026-12-13 for sculta MCP tier row)"
     } else {
         Check "AGENTS.md char budget" $false "AGENTS.md missing (length 0 would false-PASS)"
     }

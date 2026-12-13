@@ -89,7 +89,7 @@ Always on (three, no wake step): `context7` current docs, `mermaid-chart` workfl
 
 On demand (disabled at rest; connect before use, disconnect after):
 - Remote: `airtable` faculty dashboard (retired `airtable-faculty` skill 2026-11-30; `manage_automation_sections` manages Automations panel sections and assignments, never hand-edit base metadata), `vgpu` WebGPU docs and verified examples (2 tools; wake for WebGPU tasks).
-- Local: `playwright` deterministic flows/QA, `scrapling` anti-bot pages, `iris` Brave screenshots, `excalidraw` whiteboard/sketch diagrams, `lattedit-app` LaTeX editor bridge (app open + Coding agents on), `wordcraft`/`gridcraft`/`deckcraft`/`pdfcraft` ArtCraft office (`C:\Program Files\<App>\<app>-cli.exe mcp`; Word/Deck/Pdf confined to `Documents\ArtCraft\Agents\<App>`, Pdf `--compact --root`; Grid 0.20.0 has no root flags, copy discipline; Launcher AI-agents switch instead drives the open window in its agent folders).
+- Local: `playwright` deterministic flows/QA, `scrapling` anti-bot pages, `iris` Brave screenshots, `excalidraw` whiteboard/sketch diagrams, `sculta` headless 3D modeling for agents (3d-modeler lane), `lattedit-app` LaTeX editor bridge (app open + Coding agents on), `wordcraft`/`gridcraft`/`deckcraft`/`pdfcraft` ArtCraft office (`C:\Program Files\<App>\<app>-cli.exe mcp`; Word/Deck/Pdf confined to `Documents\ArtCraft\Agents\<App>`, Pdf `--compact --root`; Grid 0.20.0 has no root flags, copy discipline; Launcher AI-agents switch instead drives the open window in its agent folders).
 
 Use `powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\eminha\.config\opencode\scripts\mcp-toggle.ps1 <connect|status|disconnect|list> <name>`.
 

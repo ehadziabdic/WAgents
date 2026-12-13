@@ -15,7 +15,7 @@ const ok = (name, cond, detail) => {
   console.log(`${cond ? 'PASS' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`);
   if (!cond) fails.push(name);
 };
-const BUDGETS = { agents: 23200, delegate: 38900, visibleCount: 16, visibleDesc: 4350 };
+const BUDGETS = { agents: 23400, delegate: 38900, visibleCount: 16, visibleDesc: 4350 };
 
 function frontmatter(text) {
   const m = text.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/);

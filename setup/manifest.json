@@ -1490,6 +1490,27 @@
         ],
         "disabled": true
       }
+    },
+    {
+      "id": "sculta",
+      "type": "local",
+      "auth": "local",
+      "env": null,
+      "offensive": false,
+      "enabledByDefault": false,
+      "template": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-p",
+          "sculta-3d@0.4.6",
+          "sculta-mcp"
+        ],
+        "disabled": true,
+        "timeout": {
+          "startup": 60000
+        }
+      }
     }
   ],
   "extensions": [

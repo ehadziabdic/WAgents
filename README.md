@@ -111,7 +111,7 @@ Specialists, grouped by job:
 | Group | Lanes | What they do |
 |---|---|---|
 | Build and ship | backend-engineer, frontend-engineer, devops-engineer, database-engineer | APIs, interfaces, deploys, data stores |
-| Design and media | web-designer, 3d-modeler, video-creator | Web design, 3D models by code, promo video |
+| Design and media | web-designer, 3d-modeler, video-creator | Web design, 3D by code (Sculta/Hunyuan/Blender), promo video |
 | Data and AI | mlops-engineer, data-analyst | Models/LLM/RAG/pipelines; exploration, EDA, analysis |
 | Quality and safety | code-reviewer, code-debugger, qa-engineer, performance-engineer, architecture-reviewer, security-engineer, cybersec, legal-attorney | Reviews, debugging, tests, profiling, security, legal checks on request |
 | Knowledge | research-specialist, documentation-specialist | Evidence-backed research; docs, diagrams, presentations, office deliverables |
@@ -139,12 +139,12 @@ debugging session loads debugging method, not the entire library.
 
 ### Tools: 3 always on, the rest on demand
 
-24 tool servers (MCPs) are defined. Only three run all the time:
+25 tool servers (MCPs) are defined. Only three run all the time:
 
 | Tier | Tools | Purpose |
 |---|---|---|
 | Always on | context7, browse, mermaid-chart | Current docs fetched fresh, live browser access, diagrams |
-| Wake on demand | shadcn, playwright, iris, scrapling, excalidraw, github, figma, sentry, airtable, huggingface, markitdown, canva, rea, vercel, strix, vgpu, lattedit-app, wordcraft, gridcraft, deckcraft, pdfcraft | Components, automation, screenshots, cloud and dev services, office apps, security scans |
+| Wake on demand | shadcn, playwright, iris, scrapling, sculta, excalidraw, github, figma, sentry, airtable, huggingface, markitdown, canva, rea, vercel, strix, vgpu, lattedit-app, wordcraft, gridcraft, deckcraft, pdfcraft | Components, automation, screenshots, cloud and dev services, office apps, security scans, 3D modeling by code |
 
 Everything else wakes only when a task needs it, so startup stays fast and
 the tool list stays small. One command toggles any of them per session.
