@@ -1,7 +1,7 @@
 {
   "name": "wagents",
   "version": "0.1.0",
-  "description": "Portable home AI setup: 3 main agents, 19 specialists, 116 skills, watchers, MCP stack",
+  "description": "Portable home AI setup: 3 main agents, 19 specialists, 117 skills, watchers, MCP stack",
   "license": "MIT",
   "files": [
     "opencode/",

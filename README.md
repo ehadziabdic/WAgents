@@ -20,7 +20,7 @@
 ## What is this?
 
 WAgents is a complete agentic stack and workflow package for OpenCode:
-a coordinating pair of main agents, 19 specialist subagents, 116 skills,
+a coordinating pair of main agents, 19 specialist subagents, 117 skills,
 wake-on-demand tool servers, persistent memory, and a hardened installer,
 wired into one spec-driven workflow from first prompt to verified delivery.
 
@@ -130,7 +130,7 @@ in `opencode/skills-catalog.md`.
 | Tier | Count | Meaning |
 |---|---|---|
 | Always advertised | 16 | Everyday entry points, visible on every task |
-| On demand by ID | 100 | Specialist packs, loaded only when a task needs them |
+| On demand by ID | 101 | Specialist packs, loaded only when a task needs them |
 
 The workflow family (`wagents-*`) covers the whole lifecycle above:
 brainstorm, grill the hard decisions, plan, execute supervised or AFK,
@@ -210,7 +210,7 @@ get research, decisions with you, a plan, your approval, then execution.
 ## Repository layout
 
 - `opencode/agents/` - the team: coordinators and specialists
-- `opencode/skills/` - 116 skills (16 advertised, 100 on demand)
+- `opencode/skills/` - 117 skills (16 advertised, 100 on demand)
 - `opencode/commands/` - seven thin slash-command wrappers over workflow skills
 - `opencode/scripts/` - smoke test, PC command surface, tool toggles
 - `opencode/skills-catalog.md` - every skill by ID, advertised vs hidden

@@ -128,7 +128,7 @@ Rules:
 
 ### Hidden skill index (invoke by exact ID)
 
-The full index lives in `skills-catalog.md` next to this file: all 116 skills, grouped, with a one-line purpose each. When a task may match a hidden skill, read that index first, then load by exact ID (or mention `@skill-id`). Groups: Documents and office, Design taste, UI and UX, Design misc, Security, ML and data, Web and research, Ops and deploy, Media, WAgents workflow, plus the `wagents-*` workflow core.
+The full index lives in `skills-catalog.md` next to this file: all 117 skills, grouped, with a one-line purpose each. When a task may match a hidden skill, read that index first, then load by exact ID (or mention `@skill-id`). Groups: Documents and office, Design taste, UI and UX, Design misc, Security, ML and data, Web and research, Ops and deploy, Media, WAgents workflow, plus the `wagents-*` workflow core.
 
 ## Toolbox notes
 

@@ -215,7 +215,7 @@ try {
     $agentsPath = Join-Path $Config "AGENTS.md"
     if (Test-Path $agentsPath) {
         $agentsRaw = Get-Content -LiteralPath $agentsPath -Raw
-        Check "AGENTS.md char budget" ($agentsRaw.Length -le 23200) "$($agentsRaw.Length) chars (ceiling 23200, post-Pass5 baseline 22812)"
+        Check "AGENTS.md char budget" ($agentsRaw.Length -le 23200) "$($agentsRaw.Length) chars (ceiling 23200, post-Pass5 baseline 23148)"
     } else {
         Check "AGENTS.md char budget" $false "AGENTS.md missing (length 0 would false-PASS)"
     }

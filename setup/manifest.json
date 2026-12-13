@@ -403,6 +403,21 @@
       ]
     },
     {
+      "id": "hairline-adopt",
+      "tier": "visible",
+      "desc": "Rebuild an SVG (icon/logo) as a Hairline figure with a pointer gesture. lucasmarkes/hairline MIT."
+    },
+    {
+      "id": "hairline-create",
+      "tier": "visible",
+      "desc": "Create isometric pointer-reactive Hairline figure from an idea. lucasmarkes/hairline MIT."
+    },
+    {
+      "id": "hallmark",
+      "tier": "visible",
+      "desc": "Anti-AI-slop design skill (50 themes, audit/redesign by name, sloplint gates). Nutlope/hallmark MIT."
+    },
+    {
       "id": "hyperframes",
       "offensive": false,
       "editions": [
@@ -699,6 +714,11 @@
       ]
     },
     {
+      "id": "pdf-latex",
+      "tier": "hidden",
+      "desc": "LaTeX PDF procedure: templates/pdf source, lattedit compile (bridge/REST), verify gates."
+    },
+    {
       "id": "playwright",
       "offensive": false,
       "editions": [
@@ -865,6 +885,16 @@
         "public",
         "private"
       ]
+    },
+    {
+      "id": "unslop",
+      "tier": "visible",
+      "desc": "Prose AI-tell audit: deterministic scanners + cleanup suggestions (audit-only, preservation-checked). theclaymethod/unslop, beta, no LICENSE file yet (evaluation use)."
+    },
+    {
+      "id": "unslop-design",
+      "tier": "hidden",
+      "desc": "Design unslop: audit vibecoded UI, product-based direction, pass-by-pass redline redesign, live-site snapshot + story video. heydamir/unslop by Damir Sokolovsky, CC BY 4.0."
     },
     {
       "id": "vercel-deploy",
@@ -1065,31 +1095,6 @@
         "public",
         "private"
       ]
-    },
-    {
-      "id": "hallmark",
-      "tier": "visible",
-      "desc": "Anti-AI-slop design skill (50 themes, audit/redesign by name, sloplint gates). Nutlope/hallmark MIT."
-    },
-    {
-      "id": "hairline-create",
-      "tier": "visible",
-      "desc": "Create isometric pointer-reactive Hairline figure from an idea. lucasmarkes/hairline MIT."
-    },
-    {
-      "id": "hairline-adopt",
-      "tier": "visible",
-      "desc": "Rebuild an SVG (icon/logo) as a Hairline figure with a pointer gesture. lucasmarkes/hairline MIT."
-    },
-    {
-      "id": "unslop",
-      "tier": "visible",
-      "desc": "Prose AI-tell audit: deterministic scanners + cleanup suggestions (audit-only, preservation-checked). theclaymethod/unslop, beta, no LICENSE file yet (evaluation use)."
-    },
-    {
-      "id": "pdf-latex",
-      "tier": "hidden",
-      "desc": "LaTeX PDF procedure: templates/pdf source, lattedit compile (bridge/REST), verify gates."
     }
   ],
   "mcps": [

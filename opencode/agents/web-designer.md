@@ -67,7 +67,7 @@ Load via the Skill tool; never assume an optional skill exists or that a React B
 - Design system/tokens: `ui-ux-design-system` primary (primitive->semantic->component); `ui-ux-pro-max` as query-only data (scripts, never load whole).
 - Slides: `ui-ux-slides` primary. Brand system: `ui-ux-brand` primary (brandkit only for brand-board images).
 - Image-directed build: `taste-image-to-code` primary; imagegen skills only for images-only deliverables, never together with image-to-code.
-- Audit/QA: `web-design-guidelines` (code) primary; hallmark audit only when user names Hallmark.
+- Audit/QA: `web-design-guidelines` (code) primary; hallmark audit only when user names Hallmark. Existing vibecoded screens (audit, direction, redline passes, live-site snapshot) → `unslop-design`.
 - Component sourcing/styling implementation belongs to frontend-engineer (`ui-ux-ui-styling` + shadcn MCP).
 - `frontend-design` and `ui-ux-design` were deleted 2026-12-12 (subsumed by hallmark floor + siblings; contradictory looser guidance). Do not reference them.
 **Design intelligence (primary):** `ui-ux-pro-max`, `taste-skill`, `base-design-references`. **Systems & styling:** `ui-ux-design-system`, `ui-ux-ui-styling`. **Image-directed:** `generate_image`, `taste-image-to-code`, `taste-imagegen-web/mobile`, `taste-imagegen-brandkit` (save to requested path or `<WAGENTS-DIR>/inbox/`). **Brand/document:** `ui-ux-brand`, `canvas-design`, `algorithmic-art`. **Deliverables/QA:** `ui-ux-slides`, `output-completeness`, `web-design-guidelines`, `base-webapp-testing-basics`. Full grouped lists: `skills-catalog.md` (Design taste, UI/UX, Design misc groups) - load by exact ID, never assume present. Diagrams: `mermaid-chart` flows, `excalidraw` everything else.

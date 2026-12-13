@@ -11,7 +11,7 @@ references only (see Privacy below).
 - `agents/` — `[WAgents] Build` (Build, default), `[WAgent] Plan` (planning),
   19 specialists; `[WAgent] Unrestricted` is a main agent, user-selected only
   (private edition only; absent from the public tree)
-- `skills/` — 116 skills: 16 advertised, 100 hidden but loadable by exact ID
+- `skills/` — 117 skills: 16 advertised, 101 hidden but loadable by exact ID
   (see `skills-catalog.md`)
 - `instructions/` — `wagents-global.md` (always loaded), `deliverables-and-releases.md`, `stremio-server.md`
 - `commands/` — 7 thin slash wrappers over the `wagents-*` workflow skills
