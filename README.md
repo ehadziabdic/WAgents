@@ -19,25 +19,61 @@
 
 ## What is this?
 
-WAgents turns a fresh Windows machine into the exact AI coding setup it was
-built on: the same agent team, the same skills, the same disciplined workflow,
-setup once and identical every time you install it.
+WAgents is a complete agentic stack and workflow package for OpenCode:
+a coordinating pair of main agents, 19 specialist subagents, 116 skills,
+wake-on-demand tool servers, persistent memory, and a hardened installer,
+wired into one spec-driven workflow from first prompt to verified delivery.
 
-Clone it, run the installer, answer a few questions, and you are not starting
-from a blank chat box anymore. You are starting with a team that knows how to
-size a task, ask the right questions before building, delegate to the right
-specialist, test as it goes, and show evidence before saying "done".
+Install it one of two ways. Run the interactive setup TUI for a guided
+install (checks, consent, tool-server picks, secret wiring, verification).
+Or paste this repo's link to your own agent and tell it to install and
+verify this setup for you. Either way you end up with the same team,
+the same rules, and the same gates, on any Windows machine.
 
-No secrets live in this repo. Everything personal is a placeholder here and
-gets filled in locally during install. Works with whatever model you run:
-nothing is pinned to one provider, because free models rotate and your setup
-should not break when they do.
+The workflow is inspired by Matt Pocock's AI coding workflow (grill the
+decisions before building, test-driven execution, independent review),
+hardened here with explicit task sizing, tiered verification gates, a
+review sampling rule, an anti-hallucination evidence guard, and CI-enforced
+budgets so the setup cannot silently drift.
+
+No secrets live in this repo: placeholders only, filled in locally during
+install. Nothing is pinned to one model provider, because free models
+rotate and your setup should not break when they do. You are not starting
+from a blank chat box anymore; you are starting with a team that sizes
+work, delegates to the right specialist with an isolated context, tests
+test-first, and shows evidence before saying "done".
 
 ---
 
 ## How it works: the workflow
 
 Every request goes through the same simple pipeline, scaled to its size:
+
+1. **You ask in plain words.** "Fix this bug", "add a settings page",
+   "make a promo video", "analyze this dataset".
+2. **The coordinator sizes the task first.** Trivial fix? It just does it,
+   no ceremony. Bigger idea? It researches how others solved it, asks you
+   the decisions that matter, then writes a short spec and a plan.
+   Nothing gets built before you approve the plan.
+3. **You pick how it runs.** Supervised (step by step with you) or AFK
+   (unattended from the approved plan, with a task cap and a progress
+   ledger that survives context resets).
+4. **Specialists do the heavy lifting.** The coordinator keeps one context
+   and delegates to context-isolated subagents with brief/report files only
+   where it pays: bulky research, parallel independent workstreams,
+   blind verification. Never a committee for a one-line fix.
+5. **Test-driven execution, evidence last.** Red-green TDD per task,
+   focused deterministic checks on touched code, full gates (suite,
+   typecheck, lint, build) at integration. Independent LLM review is
+   mandatory on high-risk diffs and sampled on routine ones.
+6. **Done means proven.** No claim without fresh evidence: deterministic
+   gates actually run, APIs verified against docs or code, sources actually
+   opened and checked for support. If a claim cannot
+   be verified, the honest answer is "Unknown", never an invented one.
+7. **Finish and learn.** Human QA stays separate from the agent's own
+   verification, and a short retro feeds lessons back into the setup.
+
+The whole pipeline at a glance:
 
 ```mermaid
 flowchart TD
@@ -52,27 +88,6 @@ flowchart TD
     H --> I[Done, with evidence]
     I --> J[Finish + retro]
 ```
-
-1. **You ask in plain words.** "Fix this bug", "add a settings page",
-   "make a promo video", "analyze this dataset".
-2. **The coordinator sizes the task first.** Trivial fix? It just does it,
-   no ceremony. Bigger idea? It researches how others solved it, asks you
-   the decisions that matter, then writes a short spec and a plan.
-   Nothing gets built before you approve the plan.
-3. **You pick how it runs.** Supervised (step by step with you) or AFK
-   (unattended from the approved plan, with a task cap and a progress
-   ledger that survives context resets).
-4. **Specialists do the heavy lifting.** The coordinator keeps one context
-   and delegates only where it pays: bulky research, parallel independent
-   workstreams, fresh-eyes verification. Never a committee for a one-line fix.
-5. **Tests come first, evidence comes last.** Code is written test-first,
-   checked on every task, fully gated before integration. Independent review
-   is mandatory on risky changes and sampled on routine ones.
-6. **Done means proven.** No claim without fresh evidence: tests actually
-   run, APIs actually checked, sources actually opened. If a claim cannot
-   be verified, the honest answer is "Unknown", never an invented one.
-7. **Finish and learn.** Human QA stays separate from the agent's own
-   verification, and a short retro feeds lessons back into the setup.
 
 Small tasks stay fast. Big tasks stay safe. The ceremony always matches
 the size of the job.
