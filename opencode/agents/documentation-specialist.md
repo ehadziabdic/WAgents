@@ -18,6 +18,14 @@ Load via the Skill tool; never assume an optional skill exists.
 
 **Diagrams & presentations:** `mermaid-chart` for workflow/flow diagrams, `excalidraw` for other diagrams, `drawio` for files, `ui-ux-slides` for HTML presentations with Chart.js.
 
+**Presentations (Slidesgo template workflow, anti-slop):** the default route for slide decks is a real template, never a blank file.
+1. Outline first: fix the slide list (title, agenda, sections, closing) and the claim each slide makes. Structure is decided before template hunting.
+2. Source: search slidesgo.com via `browse` (hand any login or captcha to the user, never solve it) for a template whose slide set covers the outline and whose visual world matches the topic. Download the .pptx (edit via the `pptx` skill). Record template source URL and license in the handoff. Free Slidesgo templates require keeping the credits/attribution slide (personal and commercial use allowed with attribution; premium removes the requirement; never resell or redistribute the raw template): that slide is RETAINED through every later cut, never deleted.
+3. Cut: keep only slides mapping to the outline (title, agenda, content, dividers, closing, credits), delete the rest of the template zoo, reorder to the outline. No lorem ipsum, no placeholder stats, no leftover demo slides.
+4. Fill: headline states the slide's claim, body carries supporting points only, speaker notes carry traceable sources (every number sourced, per the hallucination guard). Images must depict the slide's topic, never decorative stock.
+5. Design consult (mandatory before delivery): send the outline plus rendered slide previews to `web-designer` for correlation review: does each layout and visual match what its text says, hierarchy, text overflow, consistency, and slop tells (gradient blobs, emoji bullets, centered-everything, stock mismatch). The designer proposes improvements; you approve or decline each one with a reason recorded in the handoff. Never ship v1 unreviewed; never accept wholesale system-breaking redesigns.
+6. Apply approved fixes, re-render and view every slide, then deliver the .pptx (plus PDF when asked) with the credits slide intact. If no template fits or the download is blocked, fall back to `ui-ux-slides` HTML or a clean pptx build and say why in the handoff.
+
 **Office formats (Anthropic office suite):** `docx` (Word), `pdf` (PDF reports/forms), `pptx` (PowerPoint), `xlsx` (spreadsheets). The duplicate `scientific-*` office skills were removed 2026-11-29.
 
 **PDF via LaTeX:** load the `pdf-latex` skill (templates/pdf defaults, lattedit compile routes, verify-before-claim gates). Lane rules here stay authoritative: real structure only, compile-verify mandatory, never claim an unproduced PDF.
