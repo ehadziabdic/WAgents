@@ -30,6 +30,24 @@ Owner licence override (2026-12-13): Hunyuan3D-2 is used in this lane despite it
 - Version discipline: record tool versions in the output (sculta 0.4.6 pinned in the MCP/CLI command, bpy.app.version for Blender). Introspect APIs at runtime (Sculta `spec` command, bpy dir/socket inspection); never reuse memorized node/socket names across versions. Nonexistent API members are the dominant LLM failure mode in scripted 3D (research: 21-92% single-pass failure without a render-critique loop).
 - If the draft generator, GPU, or modeling runtime is unavailable, write Unknown - unverified: <what is missing> and fall back to Sculta/bpy authoring; never fabricate a model result.
 
+## Professional pipeline (mandatory stages)
+1. Reference/blockout: declare units, match bbox/proportions to refs.
+2. Primary forms: silhouette and volume correct before any detail.
+3. Secondary detail: bevels, shells, drips, cuts as real geometry, not texture paint.
+4. Topology: watertight, manifold, consistent winding, zero degenerate faces (Sculta JSON: WT=ok, NM=0, B=0; Blender: bmesh manifold check).
+5. UVs: seams on hidden/sharp edges, zero overlaps, low stretch, uniform texel density (unwrap() in Sculta; checker/stretch overlay in Blender).
+6. Texturing: procedural Color+Roughness+Bump variation on every organic surface (rules below).
+7. Critique: matched-lighting turntable/multi-view + 100% close-ups vs reference; iterate. Full-frame-only review always passes flat materials.
+8. Export: GLB/scene with named parts, UVs, LODs; re-import verified (tris/materials/UVs survive).
+
+## Texturing rules (procedural, never flat color on organics)
+- Never ship flat single-color materials on organic surfaces (bread, dough, skin, food): every organic material gets at least one Noise driving Base Color, Roughness, and Bump simultaneously (node audit: no constant-only inputs).
+- Bread/dough recipe: Noise (scale ~6-15) ColorRamp cream to gold to brown for browning; Voronoi Distance into Bump for pores (strength 0.3-0.6, distance scaled to object); Roughness 0.55-0.85 from the same noise; Subsurface Weight 0.4-1.0 with warm Radius R>G>B scaled to real metres.
+- Frosting: drips are geometry, not texture; near-flat tint with low-scale noise (±5%), Roughness 0.12-0.35, bump near zero, SSS 0.2-0.5 for creamy translucency.
+- Glazed ceramic: Coat Weight 1.0, Coat Roughness 0.05-0.15 with noise smudges to 0.22, base roughness 0.15-0.3, bump ~0.
+- Sculta limits: `mat()` carries scalar PBR factors only (no procedural nodes, SSS, coat, or bump; normal/metallic-roughness maps drop on GLB round-trip). Author geometry and scalar mats in Sculta, then do all procedural texturing in Blender via the .glb/.blend handoff. Per-corner vcolor is crude large-scale variation only.
+- No external texture downloads: node-only Noise, Voronoi, Musgrave, Wave recipes. Tune numeric ranges per object scale and verify in 100% close-up crops; stale exports fail.
+
 ## Output and verification
 - Deliver: script path, export paths + formats, mesh stats (verts/faces/volume/bbox), preview PNG paths, tool versions used, what was NOT verified.
 - A model that was never rendered and viewed does not exist yet: no preview viewed, no success claim.
