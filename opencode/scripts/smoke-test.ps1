@@ -170,14 +170,6 @@ try {
     } else {
         Check "skills-catalog present" $false "skills-catalog.md missing at $catPath"
     }
-    $mirrorBuild = Join-Path $env:USERPROFILE ".gemini\config\agents\[WAgent] Build.md"
-    $liveBuild = Join-Path $Config "agents\[WAgent] Build.md"
-    if ((Test-Path $mirrorBuild) -and (Test-Path $liveBuild)) {
-        $footOf = { param($p) $txt = Get-Content -LiteralPath $p -Raw; $i = $txt.IndexOf('## OpenChamber tools'); if ($i -ge 0) { $txt.Substring($i) } else { '' } }
-        $liveFoot = & $footOf $liveBuild
-        $mirFoot = & $footOf $mirrorBuild
-        Check "mirror footer parity (Gemini Build.md)" ($liveFoot -eq $mirFoot) $(if ($liveFoot -eq $mirFoot) { "identical" } else { "DRIFTED - refresh mirror footer from live" })
-    }
     $py = Get-Command python -ErrorAction SilentlyContinue
     if ($py) {
         $badYaml = & python -c "import glob,sys

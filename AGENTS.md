@@ -6,7 +6,7 @@ code they govern. Project instructions extend, and override, the global wagents 
 
 ## How this setup is layered
 - This file: rules every agent follows, routing, tiers, pointers. Common material lives here once.
-- Agent files: lane only (trigger, workflow steps, output contract, boundaries). No copies of global rules, with one exception: the `## OpenChamber tools` footer at the end of each agent file repeats the secret-handling non-negotiables as a safety fallback for standalone or mirror launches that may load the agent file without this file.
+- Agent files: lane only (trigger, workflow steps, output contract, boundaries). No copies of global rules, with one exception: the `## OpenChamber tools` footer at the end of each agent file repeats the secret-handling non-negotiables as a safety fallback for standalone launches that may load the agent file without this file.
 - Skills: detail on demand behind pointers (`skills-catalog.md` is the index). Plans/specs: evidence and long detail, not chat.
 
 ## Global routing reference
@@ -137,7 +137,6 @@ Short pointer index (full detail lives in the lane guides and skills named):
 - Browser: `browse` signed-in Brave only; `playwright` deterministic flows, never for screenshots; `iris` screenshots.
 - Scraping: `scrapling` `make_request` first, escalate `fetch`/`stealthy_fetch`, narrow with `css_selector`.
 - Diagrams: `mermaid-chart` workflow/flow/sequence; `excalidraw` all other; `drawio` skill for .drawio files. Never mix.
-- Antigravity and VS Code load the WAgents mirror at `~/.gemini/config/`; Gemini 4 Hydrogen is the available tier on Plus.
 - Memory Graph UI visualizes opencode-mem; agents use `tools.memory` (search/list/profile); semantic recall via `openchamber_memory`. Limits: `tools.openchamber_usage` when exposed (quote `fetchedAt`, unit, window, reset); else ask user to read Settings > Usage; never guess limits/resets/trends. App series: wake `vercel` observability (`get_observability_schema` first) or `data-duckdb-query`; recurring checks via automation tools, never sleep loops.
 
 - Stremio server: start/stop commands and rules live in `instructions/stremio-server.md`; read it on Stremio server requests.
