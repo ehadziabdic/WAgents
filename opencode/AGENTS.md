@@ -16,6 +16,7 @@ code they govern. Project instructions extend, and override, the global wagents 
 | `[WAgent] Build` (default main) | intent, architecture, routing, integration, validation |
 | `[WAgent] Plan` (planning) | chat-only design, specs, plans; never writes or runs code, code answers come back as snippets |
 | `legal-attorney` | legal/compliance review of repo, app, AI feature (explicit legal request only; never auto-invoked) |
+| `marketing-specialist` | launch and short-form marketing copy: hook-first scripts, overlays, voiceover, captions; words only |
 | `web-designer` | Web UI/UX, design direction, tokens, design QA; pairs with frontend-engineer |
 | `3d-modeler` | 3D models by code: Hunyuan3D draft + Blender bpy pipeline |
 | `video-creator` | Promo/launch/explainer video by code (hyperframes/Remotion) |

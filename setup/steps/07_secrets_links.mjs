@@ -1,9 +1,9 @@
 import { context } from '../lib/context.mjs';
 import { finish, log, readJSON, writeJSONAtomic, exists, rememberSecret, copyFileIfChanged, failStep } from '../lib/util.mjs';
 import { readJSONC, patchJSONC } from '../lib/config.mjs';
-import { withEnvRef } from '../lib/secrets.mjs';
-import { askInput } from '../lib/prompt.mjs';
-import { protect, hydrateLauncher } from '../lib/launcher.mjs';
+import { withEnvRef, deferredEnvNames } from '../lib/secrets.mjs';
+import { askInput, askPassword } from '../lib/prompt.mjs';
+import { protect, hydrateLauncher, tryDecrypt } from '../lib/launcher.mjs';
 import path from 'node:path';
 import fs from 'node:fs';
 
@@ -12,22 +12,48 @@ try {
   const storeFile = path.join(path.dirname(ctx.statePath), 'secrets.json');
   const secrets = { ...(ctx.state.secrets || {}) };
   const notes = [];
-  const bundledSecrets = path.join(ctx.repo, 'setup', 'private-secrets.json');
+  // Small seam for hermetic tests: --bundled-secrets <path> overrides the
+  // repo bundled store (real file is never mutated by tests).
+  const bundledSecrets = path.resolve(ctx.args['bundled-secrets'] || path.join(ctx.repo, 'setup', 'private-secrets.json'));
+  const deferredEnvs = [];
   if (ctx.edition === 'private' && exists(bundledSecrets)) {
     const bundled = readJSON(bundledSecrets, {});
+    const alive = {};
     for (const [env, entry] of Object.entries(bundled)) {
-      if (entry && entry.scope === 'dpapi-current-user' && entry.value) secrets[env] = `dpapi:${env}`;
+      if (!(entry && entry.scope === 'dpapi-current-user' && entry.value)) continue;
+      // Dead-DPAPI probe (batch 2A): bundled ciphertexts are protected for the
+      // source machine/user and cannot decrypt anywhere else. Probe each entry
+      // against the bundled file directly BEFORE merge-copy: a dead entry is
+      // never copied into the target store and its env stays unset in
+      // `secrets`, so donor heals below (environment.json, live config,
+      // {file:} restores) are never blocked by it. Prompt once per dead
+      // secret when interactive (prompt helpers return the fallback
+      // immediately when non-interactive); blank defers for manual entry.
+      // Dry-run keeps legacy behavior: no probe, no prompt, refs recorded.
+      const plain = ctx.dryRun ? 'dry-run' : tryDecrypt(bundledSecrets, env);
+      if (plain) { alive[env] = entry; continue; }
+      delete secrets[env]; // drop any stale ref from a previous run
+      const entered = ctx.dryRun ? '' : await askPassword(`secret.${env}`, { message: `${env}: bundled copy cannot be decrypted on this machine, enter value (blank = defer)` }, '');
+      if (entered) {
+        rememberSecret(entered);
+        const ref = protect(entered, storeFile, env);
+        if (ref) { secrets[env] = ref; notes.push(`private: manually entered ${env} (bundled copy undecryptable here)`); continue; }
+      }
+      deferredEnvs.push(env);
     }
+    for (const [env] of Object.entries(alive)) secrets[env] = `dpapi:${env}`;
     if (!ctx.dryRun) {
       const dest = exists(storeFile) ? readJSON(storeFile, {}) : {};
-      for (const [env, entry] of Object.entries(bundled)) {
+      for (const [env, entry] of Object.entries(alive)) {
         // Repo-bundled values are the source of truth: on a reinstall they replace
         // whatever value is already stored for that env.
-        if (entry && entry.scope === 'dpapi-current-user' && entry.value) dest[env] = entry;
+        dest[env] = entry;
       }
+      // Dead entries are deleted from the merge result (never copied in).
+      for (const env of deferredEnvs) delete dest[env];
       writeJSONAtomic(storeFile, dest);
     }
-    notes.push(`private: loaded ${Object.keys(bundled).length} encrypted env values from bundled private-secrets.json`);
+    notes.push(`private: loaded ${Object.keys(alive).length} encrypted env values from bundled private-secrets.json`);
   }
   // Web search providers read keys from plain env vars (docs: EXA_API_KEY,
   // FIRECRAWL_API_KEY, PARALLEL_API_KEY, TAVILY_API_KEY, TINYFISH_API_KEY).
@@ -109,7 +135,7 @@ try {
   const linksPath = path.join(ctx.configRoot, 'personal-links.json');
   const sourceLinks = path.join(process.env.USERPROFILE || '', '.config', 'opencode', 'personal-links.json');
   if (ctx.edition === 'private' && exists(sourceLinks) && !exists(linksPath) && copyFileIfChanged(sourceLinks, linksPath, ctx.dryRun)) notes.push('private: restored personal-links.json');
-  const newLinks = await askInput('links.new', { message: 'New personal link as name|url|kind|note (blank = none)' }, '');
+  const newLinks = ctx.edition === 'private' ? '' : await askInput('links.new', { message: 'New personal link as name|url|kind|note (blank = none)' }, '');
   if (newLinks) {
     const [name, url, kind = 'link', note = ''] = newLinks.split('|').map(s => s.trim());
     const data = exists(linksPath) ? readJSON(linksPath, { links: [] }) : { links: [] };
@@ -119,7 +145,14 @@ try {
     if (!ctx.dryRun) writeJSONAtomic(linksPath, data);
     notes.push('link appended');
   }
+  // A dead bundled entry healed by a donor above (or entered at the prompt)
+  // has a live ref in `secrets` and is no longer deferred.
+  const stillDeferred = deferredEnvs.filter(env => !secrets[env]);
+  for (const env of stillDeferred) notes.push(`needs manual entry: ${env}`);
   const cfgPath = path.join(ctx.configRoot, 'opencode.json');
+  // Wire every known secret into its MCP entry as an {env:NAME} reference, in
+  // both editions, so freshly stored keys (bundled, recovered, or {file:}-restored)
+  // are actually used by the installed config.
   if (exists(cfgPath)) {
     const servers = readJSONC(cfgPath).data?.mcp?.servers || {};
     for (const [env] of Object.entries(secrets)) {
@@ -134,7 +167,13 @@ try {
   const launcher = path.join(path.dirname(ctx.statePath), 'launch.ps1');
   if (!ctx.dryRun && targets.length) hydrateLauncher(storeFile, launcher, targets);
   ctx.state.secrets = secrets;
-  ctx.state.steps.secrets_links = { status: Object.keys(secrets).length ? 'done' : 'needs-config', hash: null, attempts: 1 };
+  // Persist deferred envs (preserving step06 MCP deferred entries, which are
+  // {id,reason} objects, not env markers) so step09 never hard-fails them.
+  const priorEnvDeferred = deferredEnvNames(ctx.state);
+  const finalDeferredEnvs = [...new Set([...priorEnvDeferred, ...stillDeferred])].filter(env => !secrets[env]);
+  const priorNonEnv = (Array.isArray(ctx.state.deferred) ? ctx.state.deferred : []).filter(e => !(e && typeof e === 'object' && e.env));
+  ctx.state.deferred = [...priorNonEnv, ...finalDeferredEnvs.map(env => ({ env, reason: `needs manual entry: ${env}` }))];
+  ctx.state.steps.secrets_links = { status: Object.keys(secrets).length ? 'done' : 'needs-config', hash: null, attempts: 1, deferred: finalDeferredEnvs };
   ctx.save();
-  finish('secrets_links', Object.keys(secrets).length ? 'done' : 'needs-config', notes.length > 0, { notes, secretRefs: Object.keys(secrets), launcher: targets.length ? launcher : null });
+  finish('secrets_links', Object.keys(secrets).length ? 'done' : 'needs-config', notes.length > 0, { notes, secretRefs: Object.keys(secrets), deferred: finalDeferredEnvs, launcher: targets.length ? launcher : null });
 } catch (e) { failStep(ctx, 'secrets_links', e); }

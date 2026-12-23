@@ -11,9 +11,16 @@ try {
   const template = path.join(ctx.repo, 'opencode', 'opencode.json');
   const changed = [];
   ensureDir(ctx.configRoot);
+  const forceResync = ctx.args.force === true || ctx.args.force === 'true' || ctx.args.force === '1'
+    || process.env.WAGENTS_FORCE === '1' || process.env.WAGENTS_FORCE === 'true';
   if (!exists(cfgPath) && exists(template)) {
     if (!ctx.dryRun) copyFileIfChanged(template, cfgPath, ctx.dryRun);
     changed.push('opencode.json (template)');
+  } else if (forceResync && exists(template)) {
+    // --force: replace cfg wholesale with the repo template FIRST (copyFileIfChanged
+    // applies backupOnce), then apply the patch list below on the fresh copy.
+    if (!ctx.dryRun) copyFileIfChanged(template, cfgPath, ctx.dryRun);
+    changed.push('opencode.json (template, --force resync)');
   }
   if (exists(cfgPath)) {
     const patches = [
@@ -33,6 +40,18 @@ try {
       [['skills'], [path.join(ctx.configRoot, 'skills').replace(/\\/g, '/')]],
       [['mcp', 'servers', 'notion'], undefined],
       [['mcp', 'servers', 'codebase-memory'], undefined],
+      [['mcp', 'servers', 'wordcraft'], undefined],
+      [['mcp', 'servers', 'gridcraft'], undefined],
+      [['mcp', 'servers', 'deckcraft'], undefined],
+      [['mcp', 'servers', 'pdfcraft'], undefined],
+      [['mcp', 'servers', 'lattedit-app'], undefined],
+      // Force-list: live-truth values patched unconditionally on every run,
+      // so a partial or drifted cfg converges instead of surviving reinstall.
+      [['$schema'], 'https://opencode.ai/config.json'],
+      [['compaction'], { auto: true, keep: { tokens: 16000 }, buffer: '15%' }],
+      [['experimental'], { background_compaction: true, todo: true, mcp_skills: false, mcp_apps: true }],
+      [['instructions'], ['instructions/wagents-global.md']],
+      [['disabled_providers'], ['zai', 'vercel', 'console-emin-hadziabdic05-gmail-com', 'console-google', 'google', 'cline-pass']],
       // Token optimization (live-first plan 2026-12-09): converge existing installs
       // to the template values for warming and tool output caps. No model is
       // pinned anywhere: free models rotate constantly, so title/compaction/
@@ -45,6 +64,22 @@ try {
       [['tool_output', 'max_bytes'], 25600],
       [['websearch', 'provider'], 'exa'],
     ];
+    {
+      // Partial-config heal: an existing cfg missing template-required top keys
+      // ($schema/mcp/providers on private; $schema/mcp otherwise) is treated as
+      // partial. The force-list above patches $schema and friends, and these
+      // shape-conditional seeds create missing mcp.servers / providers parents
+      // (patchJSONC parent-seeds, so nested sets on {} never throw). Seeds only
+      // fire when the shape is missing or not a plain object, never wiping data.
+      let curCfg = {};
+      try { curCfg = readJSONC(cfgPath).data || {}; } catch { curCfg = {}; }
+      const plain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+      const requiredTop = ctx.edition === 'private' ? ['$schema', 'mcp', 'providers'] : ['$schema', 'mcp'];
+      const partial = requiredTop.some(k => !Object.prototype.hasOwnProperty.call(curCfg, k));
+      if (!(plain(curCfg.mcp) && plain(curCfg.mcp.servers))) patches.push([['mcp', 'servers'], {}]);
+      if (ctx.edition === 'private' && !plain(curCfg.providers)) patches.push([['providers'], {}]);
+      if (partial) changed.push('opencode.json (partial heal)');
+    }
     {
       // Hardening (2026-12-12): policy denies survive autoaccept/saved approvals.
       // Merge canonical additions into existing policies (idempotent).
@@ -64,24 +99,20 @@ try {
         { action: 'tool.use', resource: 'shell:*--force*', effect: 'deny' },
         { action: 'tool.use', resource: 'shell:*push* -f*', effect: 'deny' },
         { action: 'tool.use', resource: 'shell:*push*+*', effect: 'deny' },
+        { action: 'integration.use', resource: 'plugin:opencode-mem', effect: 'deny' },
       ];
       const curPol = Array.isArray(cur.policies) ? cur.policies : [];
       const merged = [...curPol.filter(x => !add.some(a => a.resource === x.resource && a.action === x.action)), ...add];
       patches.push([['policies'], merged]);
     }
-    // Private reinstall replaces the plugin + Vercel provider references with paths
-  // inside THIS machine's config roots, so the OpenChamber plugin resolves on any
-  // username/machine (never the author machine's hardcoded home path) and the
-  // Vercel key comes from the bundled {file:} secret copied by step 10.
+    // Private-gated block mirrors the private file minus plugin forcing:
+  // public template plugins (opencode-mem@3.1.0) stay untouched, and there
+  // is no providers.vercel stub (that shape exists nowhere in templates).
   // Kios has no auth.json entry and no apiKey field in the template, so wire it
   // to {env:KIOS_API_KEY} here; step 10 hydrates that env from the bundled
   // DPAPI store (launch.ps1) on any machine.
-  const ocRoot = path.resolve(ctx.args['openchamber-root'] || path.join(process.env.USERPROFILE || '', '.config', 'openchamber'));
-  const pluginDir = path.join(ocRoot, 'plugins', 'openchamber').replace(/\\/g, '/');
   if (ctx.edition === 'private') {
-    patches.push([['providers', 'vercel', 'options', 'apiKey'], '{file:./secrets/vercel_api_key}']);
     patches.push([['providers', 'kios-api', 'settings', 'apiKey'], '{env:KIOS_API_KEY}']);
-    patches.push([['plugins'], ['opencode-mem@3.1.0', pluginDir]]);
   }
     const did = patchJSONC(cfgPath, patches, ctx.dryRun);
     if (did) changed.push('opencode.json (permissions + skills path)');

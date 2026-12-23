@@ -121,6 +121,14 @@
       ]
     },
     {
+      "id": "marketing-specialist",
+      "offensive": false,
+      "editions": [
+        "public",
+        "private"
+      ]
+    },
+    {
       "id": "mlops-engineer",
       "offensive": false,
       "editions": [
@@ -1154,7 +1162,7 @@
         "type": "remote",
         "url": "https://mcp.context7.com/mcp",
         "headers": {
-          "Authorization": "Bearer PUT-YOUR-CONTEXT7-TOKEN-HERE"
+          "Authorization": "{file:./secrets/context7_auth}"
         },
         "disabled": false
       }
@@ -1211,7 +1219,7 @@
       "auth": "oauth-or-token",
       "env": "HF_TOKEN",
       "offensive": false,
-      "enabledByDefault": false,
+      "enabledByDefault": true,
       "template": {
         "type": "remote",
         "url": "https://huggingface.co/mcp",

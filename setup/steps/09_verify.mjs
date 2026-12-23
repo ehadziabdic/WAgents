@@ -2,7 +2,8 @@ import { context, allowed } from '../lib/context.mjs';
 import { finish, log, exists, readJSON, failStep } from '../lib/util.mjs';
 import { readJSONC } from '../lib/config.mjs';
 import { runPS } from '../lib/exec.mjs';
-import { unprotect } from '../lib/launcher.mjs';
+import { tryDecrypt } from '../lib/launcher.mjs';
+import { deferredEnvNames } from '../lib/secrets.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -33,13 +34,28 @@ try {
     check('secret policies present', ['read:*.env', 'read:*/auth.json', 'edit:*.env'].every(r => (cfg.policies || []).some(p => p.resource === r && p.effect === 'deny')));
     check('force-push policies present', ['shell:*push*--force*', 'shell:*push* -f*', 'shell:*push*+*'].every(r => (cfg.policies || []).some(p => p.resource === r && p.effect === 'deny')));
     const actualActive = [...active].sort();
+    // Batch 2E: persisted answers (batch 1) are the preferred mode source when
+    // present; stale step06 modes are only a fallback. Dry-run unchanged.
+    const savedAnswers = (ctx.state.answers && typeof ctx.state.answers === 'object') ? ctx.state.answers : {};
+    const deferredSet = deferredEnvNames(ctx.state);
     // Pass2 outcome asserts: exact active MCP set vs recorded modes (fallback: enabledByDefault subset rule).
     {
       const modes = ctx.state.steps?.mcps?.modes || {};
       const hasModes = Object.keys(modes).length > 0;
+      const savedPick = Array.isArray(savedAnswers['mcp.pick']) ? savedAnswers['mcp.pick'].filter(id => ctx.manifest.mcps.some(m => m.id === id)) : [];
+      let answersActive = null;
+      if (!ctx.dryRun && savedPick.length) {
+        answersActive = savedPick.filter(id => {
+          const m = ctx.manifest.mcps.find(x => x.id === id);
+          const mode = savedAnswers[`mcp.${id}.mode`] || modes[id] || (m?.enabledByDefault ? 'enabled' : 'later');
+          return mode !== 'later';
+        }).sort();
+      }
       // Pass3: exact compare whenever a modes record exists (any size).
       // Record covers every picked server plus reconciled unpicked ones.
-      if (hasModes && !ctx.dryRun) {
+      if (answersActive && !ctx.dryRun) {
+        check('active MCP set exact', JSON.stringify(actualActive) === JSON.stringify(answersActive), `expected=${answersActive.join(',')} actual=${actualActive.join(',')} (answers)`);
+      } else if (hasModes && !ctx.dryRun) {
         const expectedActive = Object.entries(modes).filter(([, v]) => v !== 'later').map(([k]) => k).sort();
         check('active MCP set exact', JSON.stringify(actualActive) === JSON.stringify(expectedActive), `expected=${expectedActive.join(',')} actual=${actualActive.join(',')}`);
       } else {
@@ -47,25 +63,36 @@ try {
         check('active MCP set exact', ctx.dryRun || JSON.stringify(actualActive) === JSON.stringify(defaultsActive), `dryRun=${ctx.dryRun} defaults=${defaultsActive.join(',')} actual=${actualActive.join(',')}`);
       }
     }
-    check('offensive MCPs absent when not allowed', ctx.offensiveAllowed || !active.includes('strix'), `active=${actualActive.join(',')}`);
+    // Batch 2E: persisted safeOnly/offensive.enable win over recomputation
+    // when present (non-dry-run only; dry-run behavior identical).
+    const savedSafeOnly = (!ctx.dryRun && typeof savedAnswers.safeOnly === 'boolean') ? savedAnswers.safeOnly : ctx.safeOnly;
+    const savedOffensiveEnable = (!ctx.dryRun && typeof savedAnswers['offensive.enable'] === 'boolean') ? savedAnswers['offensive.enable'] : ctx.offensiveConsent;
+    const offensiveEffAllowed = ctx.offensiveAllowed || (ctx.edition === 'private' && savedOffensiveEnable === true && !savedSafeOnly);
+    check('offensive MCPs absent when not allowed', offensiveEffAllowed || !active.includes('strix'), `active=${actualActive.join(',')}`);
     check('consent shape matches record', ctx.dryRun || ctx.edition === 'private' ? true : (ctx.state.consent ? (cfg.permissions.some(p => p.action === '*' && p.effect === 'allow') === ctx.state.consent.allowAll) : true), `consent=${JSON.stringify(ctx.state.consent || null)}`);
     check('default_agent is Build', !cfg.default_agent || cfg.default_agent === '[WAgent] Build', `default_agent=${cfg.default_agent || '(unset)'}`);
-    check('offensive files match gate state', (() => { const gateDone = ctx.state.steps?.offensive_gate?.status === 'done'; const hasCyber = exists(path.join(ctx.configRoot, 'agents', 'cybersec.md')); return ctx.safeOnly ? !hasCyber : (gateDone || !hasCyber); })(), `safeOnly=${ctx.safeOnly}`);
+    check('offensive files match gate state', (() => { const gateDone = ctx.state.steps?.offensive_gate?.status === 'done'; const hasCyber = exists(path.join(ctx.configRoot, 'agents', 'cybersec.md')); return savedSafeOnly ? !hasCyber : (gateDone || !hasCyber); })(), `safeOnly=${savedSafeOnly}`);
     if (!ctx.dryRun) {
       const missing = expectedMcps.filter(id => !(id in servers));
       check('MCP entries present', missing.length === 0, missing.length ? `missing: ${missing.join(', ')}` : `${expectedMcps.length} expected present`);
       // Secret completeness: bundled repo values must be in the store (a reinstall
       // replaces older stored values), and every recorded secret must be wired
       // into its MCP entry as an {env:NAME} (or existing {file:}) reference.
-      const bundledPath = path.join(ctx.repo, 'setup', 'private-secrets.json');
+      const bundledPath = path.resolve(ctx.args['bundled-secrets'] || path.join(ctx.repo, 'setup', 'private-secrets.json'));
       const bundled = ctx.edition === 'private' && exists(bundledPath) ? readJSON(bundledPath, {}) : {};
       const storeFileEarly = path.join(path.dirname(ctx.statePath), 'secrets.json');
+      // Batch 2A: a deferred (dead-on-this-machine) bundled secret passes:
+      // it was recorded for manual entry, never hard-fail it. FAIL only when
+      // a dpapi: ref is recorded but the store entry cannot decrypt here and
+      // the env was not deferred.
       for (const env of Object.keys(bundled)) {
-        check(`bundled secret ${env} stored`, !!unprotect(storeFileEarly, env), 'repo value must replace any existing stored value');
+        if (deferredSet.has(env)) { check(`bundled secret ${env} stored`, true, 'deferred for manual entry'); continue; }
+        check(`bundled secret ${env} stored`, !!tryDecrypt(storeFileEarly, env), 'repo value must replace any existing stored value');
       }
       for (const mcp of ctx.manifest.mcps.filter(x => x.env)) {
         const ref = ctx.state.secrets?.[mcp.env];
         if (!ref || !String(ref).startsWith('dpapi:')) continue;
+        if (deferredSet.has(mcp.env)) { check(`secret wired ${mcp.id}`, true, 'deferred for manual entry'); continue; }
         const entry = JSON.stringify(servers[mcp.id] || {});
         check(`secret wired ${mcp.id}`, entry.includes(`{env:${mcp.env}}`) || entry.includes('{file:'), `${mcp.env} is stored but the ${mcp.id} entry has no env/file reference`);
       }
@@ -101,7 +128,7 @@ try {
         // env (docs table). Store refs for any present key must resolve.
         const WEBSEARCH_ENVS = ['EXA_API_KEY', 'FIRECRAWL_API_KEY', 'PARALLEL_API_KEY', 'TAVILY_API_KEY', 'TINYFISH_API_KEY'];
         for (const env of WEBSEARCH_ENVS) {
-          if (String(ctx.state.secrets?.[env] || '').startsWith('dpapi:')) check(`websearch secret ${env} resolves`, !!unprotect(storeFileEarly, env));
+          if (String(ctx.state.secrets?.[env] || '').startsWith('dpapi:')) check(`websearch secret ${env} resolves`, deferredSet.has(env) || !!tryDecrypt(storeFileEarly, env), deferredSet.has(env) ? 'deferred for manual entry' : '');
         }
         const webProvider = cfg.websearch?.provider;
         if (webProvider && webProvider !== 'random') {
@@ -143,7 +170,8 @@ try {
   }
   const storeFile = path.join(path.dirname(ctx.statePath), 'secrets.json');
   const refs = Object.entries(ctx.state.secrets || {});
-  const missing = ctx.dryRun ? [] : refs.filter(([, ref]) => typeof ref === 'string' && ref.startsWith('dpapi:') && !unprotect(storeFile, ref.slice(6))).map(([k]) => k);
+  const deferredRefs = deferredEnvNames(ctx.state);
+  const missing = ctx.dryRun ? [] : refs.filter(([k, ref]) => typeof ref === 'string' && ref.startsWith('dpapi:') && !deferredRefs.has(k) && !tryDecrypt(storeFile, ref.slice(6))).map(([k]) => k);
   check('secret refs resolve', missing.length === 0, ctx.dryRun ? `${refs.length} refs (dry-run, not resolved)` : missing.length ? `unresolved: ${missing.join(', ')}` : `${refs.length} refs`);
   if (!ctx.dryRun && !ctx.args['skip-cli']) {
     const r = runPS('$c = Get-Command opencode -ErrorAction SilentlyContinue; if ($c) { $env:OPENCODE_CONFIG = "' + ctx.configRoot.replace(/\\/g, '\\\\') + '\\opencode.json"; & $c.Source mcp list } else { "OpenCode CLI missing" }', {});

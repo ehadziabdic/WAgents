@@ -4,7 +4,7 @@ import { patchJSONC, readJSONC } from '../lib/config.mjs';
 import path from 'node:path';
 import { askCheckbox, askSelect, askPassword } from '../lib/prompt.mjs';
 import { protect } from '../lib/launcher.mjs';
-import { withEnvRef } from '../lib/secrets.mjs';
+import { withEnvRef, deferredEnvNames } from '../lib/secrets.mjs';
 
 const ctx = context('mcps');
 try {
@@ -23,6 +23,9 @@ try {
   const deferred = [];
   const secretRefs = {};
   const storeFile = path.join(path.dirname(ctx.statePath), 'secrets.json');
+  // Batch 2A/C: envs deferred in step07 (bundled DPAPI copy dead on this
+  // machine) must not be treated as recorded secrets here.
+  const deferredEnvSet = deferredEnvNames(ctx.state);
   for (const id of picked) {
     const m = ctx.manifest.mcps.find(x => x.id === id);
     if (!m || !allowed(ctx, m)) continue;
@@ -71,7 +74,18 @@ try {
       const exe = Array.isArray(server.command) ? server.command[0] : '';
       if (exe && /^[A-Za-z]:[\\/]/.test(exe) && !exists(exe)) log(`warning: ${id} executable not found at ${exe} (install it or wake will fail)`);
     }
-    if (secretRefs[envName] || ctx.state.secrets?.[envName]) server = withEnvRef(server, envName);
+    if (deferredEnvSet.has(envName)) {
+      // Dead bundled ref: skip env wiring, drop the stale recorded ref, log.
+      log(`deferred secret ${envName} for ${id}: skipping env wiring (needs manual entry)`);
+      if (ctx.state.secrets) delete ctx.state.secrets[envName];
+    } else if (secretRefs[envName] || ctx.state.secrets?.[envName]) server = withEnvRef(server, envName);
+    // Public edition has no step10 {file:} secret copy, so a recorded context7
+    // key must stay usable from env: rewrite the template {file:} header
+    // explicitly (the withEnvRef guard above intentionally leaves it as-is).
+    // Covers a ref persisted by step07 and one entered this run.
+    if (id === 'context7' && (ctx.state.secrets?.CONTEXT7_TOKEN || secretRefs.CONTEXT7_TOKEN)) {
+      server = { ...server, headers: { ...(server.headers || {}), Authorization: 'Bearer {env:CONTEXT7_TOKEN}' } };
+    }
     if (!ctx.dryRun) patchJSONC(cfgPath, [[['mcp', 'servers', id], server]]);
     changed.push(`${id}:${mode}`);
   }
@@ -87,8 +101,23 @@ try {
     }
     if (unpicked.length) log(`reconciled unselected MCPs to disabled: ${unpicked.join(', ')}`);
   }
+  // Batch 2B reconcile purge: cfg entries absent from the manifest entirely
+  // are removed-era leftovers and are DELETED (never manifest ids).
+  // patchJSONC delete skips silently when the parent path is absent.
+  {
+    const liveNow2 = exists(cfgPath) ? (readJSONC(cfgPath).data?.mcp?.servers || {}) : {};
+    const manifestIds = new Set(ctx.manifest.mcps.map(m => m.id));
+    const purge = Object.keys(liveNow2).filter(id => !manifestIds.has(id));
+    for (const id of purge) {
+      if (!ctx.dryRun) patchJSONC(cfgPath, [[['mcp', 'servers', id], undefined]]);
+      changed.push(id + ':purged');
+    }
+    if (purge.length) log(`purged removed-era MCP servers: ${purge.join(', ')}`);
+  }
   ctx.state.secrets = { ...(ctx.state.secrets || {}), ...secretRefs };
-  ctx.state.deferred = deferred;
+  // Preserve step07 env-deferred markers across this overwrite.
+  const keptEnvDeferred = [...deferredEnvSet].filter(env => !ctx.state.secrets[env]).map(env => ({ env, reason: `needs manual entry: ${env}` }));
+  ctx.state.deferred = [...deferred, ...keptEnvDeferred];
   ctx.state.steps.mcps = { status: deferred.length ? 'needs-config' : 'done', hash: null, attempts: 1, changed, modes };
   ctx.save();
   finish('mcps', deferred.length ? 'needs-config' : 'done', changed.length > 0, { changed, deferred, secretRefs: Object.keys(secretRefs), note: 'OAuth servers need `opencode mcp auth <id>` in a real terminal.' });

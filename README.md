@@ -20,7 +20,7 @@
 ## What is this?
 
 WAgents is a complete agentic stack and workflow package for OpenCode:
-a coordinating pair of main agents, 19 specialist subagents, 117 skills,
+a coordinating pair of main agents, 20 specialist subagents, 117 skills,
 wake-on-demand tool servers, persistent memory, and a hardened installer,
 wired into one spec-driven workflow from first prompt to verified delivery.
 
@@ -96,7 +96,7 @@ the size of the job.
 
 ## The stack
 
-### The team: 3 coordinators + 19 specialists
+### The team: 3 coordinators + 20 specialists
 
 Two everyday modes and one private extra:
 
@@ -111,7 +111,7 @@ Specialists, grouped by job:
 | Group | Lanes | What they do |
 |---|---|---|
 | Build and ship | backend-engineer, frontend-engineer, devops-engineer, database-engineer | APIs, interfaces, deploys, data stores |
-| Design and media | web-designer, 3d-modeler, video-creator | Web design, 3D by code (Sculta/Hunyuan/Blender), promo video |
+| Design and media | web-designer, 3d-modeler, video-creator, marketing-specialist | Web design, 3D by code (Sculta/Hunyuan/Blender), promo video, launch copy |
 | Data and AI | mlops-engineer, data-analyst | Models/LLM/RAG/pipelines; exploration, EDA, analysis |
 | Quality and safety | code-reviewer, code-debugger, qa-engineer, performance-engineer, architecture-reviewer, security-engineer, cybersec, legal-attorney | Reviews, debugging, tests, profiling, security, legal checks on request |
 | Knowledge | research-specialist, documentation-specialist | Evidence-backed research; docs, diagrams, presentations, office deliverables |

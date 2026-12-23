@@ -3,8 +3,9 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { readJSONC } from '../lib/config.mjs';
-import { unprotect } from '../lib/launcher.mjs';
+import { readJSONC, patchJSONC } from '../lib/config.mjs';
+import { unprotect, tryDecrypt, protect } from '../lib/launcher.mjs';
+import { withEnvRef } from '../lib/secrets.mjs';
 
 const setup = path.resolve(import.meta.dirname, '..');
 const repo = path.resolve(setup, '..');
@@ -23,7 +24,6 @@ const runStep = (file, answers, extra = []) => {
 const base = { edition: 'public', safeOnly: true, configRoot: cfgRoot, 'mcp.pick': ['context7'], 'links.new': '' };
 for (const f of fs.readdirSync(path.join(setup, 'steps')).filter(x => x.endsWith('.mjs')).sort()) {
   if (f === '06_mcps.mjs' || f === '07_secrets_links.mjs') continue;
-  // CI runners have no OpenCode CLI and cannot reliably do a global npm install.
   const extra = f === '01_opencode_install.mjs' ? ['--skip-cli'] : [];
   const r = runStep(f, base, extra);
   check(`step ${f}`, ['done', 'needs-config'].includes(r.status), r.status === 'no-json' ? r.error : r.status);
@@ -44,10 +44,18 @@ const withSecret = { ...base, 'mcp.context7.secret': secret, 'mcp.context7.mode'
 const mcps = runStep('06_mcps.mjs', withSecret);
 check('mcp step completes', ['done', 'needs-config'].includes(mcps.status), mcps.status);
 cfg = fs.readFileSync(path.join(cfgRoot, 'opencode.json'), 'utf8');
-check('key wired as env reference', cfg.includes('{env:CONTEXT7_TOKEN}'), cfg.match(/\{env:[A-Z_]+\}/g)?.join(' ') || 'none');
+check('key wired as env reference (public fallback)', cfg.includes('Bearer {env:CONTEXT7_TOKEN}') && !cfg.includes('{file:./secrets/context7_auth}'), cfg.match(/\{file:[^}]+\}|\{env:[A-Z_]+\}/g)?.join(' ') || 'none');
 check('no plaintext secret in config', !cfg.includes(secret));
 const stateText = fs.readFileSync(state, 'utf8');
 check('no plaintext secret in state', !stateText.includes(secret));
+// Regression (batch 3): withEnvRef never rewrites a {file:} reference, and
+// still converts placeholder Bearer headers to Bearer {env:...}.
+{
+  const fileServer = { type: 'remote', url: 'https://mcp.context7.com/mcp', headers: { Authorization: '{file:./secrets/context7_auth}' }, disabled: false };
+  check('withEnvRef preserves {file:} header', JSON.stringify(withEnvRef(fileServer, 'CONTEXT7_TOKEN')) === JSON.stringify(fileServer));
+  const placeholderServer = { type: 'remote', url: 'https://mcp.context7.com/mcp', headers: { Authorization: 'Bearer PUT-YOUR-CONTEXT7-TOKEN-HERE' }, disabled: false };
+  check('withEnvRef wires placeholder to Bearer env', withEnvRef(placeholderServer, 'CONTEXT7_TOKEN').headers.Authorization === 'Bearer {env:CONTEXT7_TOKEN}');
+}
 // Regression: DPAPI round-trip must return the exact secret (no JSON quotes).
 check('dpapi round-trip exact', unprotect(path.join(path.dirname(state), 'secrets.json'), 'context7') === secret);
 // Regression: unpicked MCPs (browse, pre-seeded enabled in template) reconciled to disabled.
@@ -61,6 +69,88 @@ const gate = runStep('08_offensive_gate.mjs', priv, ['--enable-offensive']);
 check('private offensive gate enables agents', gate.status === 'done', gate.status);
 check('cybersec installed after consent', fs.existsSync(path.join(cfgRoot, 'agents', 'cybersec.md')));
 check('jailbreaks folder never copied', !fs.existsSync(path.join(cfgRoot, 'jailbreaks')));
+
+// Regression (batch 2B): step06 deletes cfg servers absent from the manifest.
+{
+  patchJSONC(path.join(cfgRoot, 'opencode.json'), [[['mcp', 'servers', 'wordcraft'], { type: 'local', command: ['bogus'], disabled: false }]]);
+  const purgeRun = runStep('06_mcps.mjs', base);
+  check('reconcile purge step completes', ['done', 'needs-config'].includes(purgeRun.status), purgeRun.status);
+  const servers = readJSONC(path.join(cfgRoot, 'opencode.json')).data?.mcp?.servers || {};
+  check('removed-era server purged', !('wordcraft' in servers) && 'context7' in servers, `servers=${Object.keys(servers).join(',')}`);
+}
+// Regression (batch 2D): step05 sweeps stale agents/skills and respects
+// user-toggled .disabled counterparts (no resurrection, no sweep-delete).
+{
+  const agentsDir = path.join(cfgRoot, 'agents');
+  const skillsDir = path.join(cfgRoot, 'skills');
+  fs.mkdirSync(agentsDir, { recursive: true });
+  fs.mkdirSync(skillsDir, { recursive: true });
+  fs.writeFileSync(path.join(agentsDir, 'stale-agent.md'), 'stale\n');
+  fs.writeFileSync(path.join(agentsDir, 'backend-engineer.md.disabled'), 'disabled copy\n');
+  fs.writeFileSync(path.join(agentsDir, 'backend-engineer.md'), 'stale enabled copy\n');
+  fs.mkdirSync(path.join(skillsDir, 'stale-skill'), { recursive: true });
+  fs.writeFileSync(path.join(skillsDir, 'stale-skill', 'SKILL.md'), 'stale\n');
+  fs.rmSync(path.join(skillsDir, 'docx'), { recursive: true, force: true });
+  fs.mkdirSync(path.join(skillsDir, 'docx.disabled'), { recursive: true });
+  const r5 = runStep('05_agents_skills.mjs', base);
+  check('step05 sweep/guard completes', r5.status === 'done', r5.status === 'no-json' ? r5.error : r5.status);
+  check('stale agent swept', !fs.existsSync(path.join(agentsDir, 'stale-agent.md')));
+  check('disabled agent guard preserves both files', fs.existsSync(path.join(agentsDir, 'backend-engineer.md.disabled')) && fs.readFileSync(path.join(agentsDir, 'backend-engineer.md'), 'utf8') === 'stale enabled copy\n');
+  check('stale skill swept', !fs.existsSync(path.join(skillsDir, 'stale-skill')));
+  check('disabled skill guard blocks copy', fs.existsSync(path.join(skillsDir, 'docx.disabled')) && !fs.existsSync(path.join(skillsDir, 'docx')));
+}
+
+// Regression (setup-TUI overhaul): a partial cfg ({}) must heal via step 03
+// instead of throwing on nested patches / purge deletes (parent-seed in
+// patchJSONC + force-list patches). Runs last: it replaces the shared cfg.
+{
+  fs.writeFileSync(path.join(cfgRoot, 'opencode.json'), '{}\n');
+  const heal = runStep('03_opencode_config.mjs', base);
+  check('partial cfg heal step completes', ['done', 'needs-config'].includes(heal.status), heal.status === 'no-json' ? heal.error : heal.status);
+  const healed = readJSONC(path.join(cfgRoot, 'opencode.json')).data || {};
+  check('partial cfg heal has permissions/compaction/mcp', Array.isArray(healed.permissions) && healed.permissions.length > 0 && !!healed.compaction && !!healed.mcp, `keys=${Object.keys(healed).join(',')}`);
+}
+// Regression: --force resyncs cfg wholesale from the template before patching,
+// so bogus keys/plugins from a drifted cfg do not survive.
+{
+  fs.writeFileSync(path.join(cfgRoot, 'opencode.json'), JSON.stringify({ plugins: ['bogus'], bogusKey: 1 }) + '\n');
+  const forced = runStep('03_opencode_config.mjs', base, ['--force']);
+  check('force resync step completes', ['done', 'needs-config'].includes(forced.status), forced.status === 'no-json' ? forced.error : forced.status);
+  const resynced = readJSONC(path.join(cfgRoot, 'opencode.json')).data || {};
+  const plugins = Array.isArray(resynced.plugins) ? resynced.plugins : [];
+  check('force resync drops bogus plugin and key', !plugins.includes('bogus') && !Object.prototype.hasOwnProperty.call(resynced, 'bogusKey'), `plugins=${plugins.join(',')} bogusKey=${resynced.bogusKey}`);
+}
+
+// Regression (batch 2A): dead bundled DPAPI entries are probed, never copied
+// into the target store, and deferred for manual entry (hermetic: fake
+// bundled store via --bundled-secrets in a throwaway root; real store untouched).
+{
+  const unitStore = path.join(root, 'probe-store.json');
+  fs.writeFileSync(unitStore, JSON.stringify({ FAKE_DEAD_TOKEN: { scope: 'dpapi-current-user', value: 'AAAA-not-real' } }) + '\n');
+  check('tryDecrypt garbage returns null', tryDecrypt(unitStore, 'FAKE_DEAD_TOKEN') === null);
+  const probeRef = protect('probe-value-123', unitStore, 'PROBE_TOKEN');
+  check('tryDecrypt round-trip exact', !!probeRef && tryDecrypt(unitStore, 'PROBE_TOKEN') === 'probe-value-123');
+
+  const dRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'wagents-dead-dpapi-'));
+  const dCfg = path.join(dRoot, 'opencode');
+  fs.mkdirSync(dCfg, { recursive: true });
+  fs.writeFileSync(path.join(dCfg, 'opencode.json'), '{"mcp":{"servers":{}}}\n');
+  const fakeBundled = path.join(dRoot, 'bundled.json');
+  fs.writeFileSync(fakeBundled, JSON.stringify({ FAKE_DEAD_TOKEN: { scope: 'dpapi-current-user', value: 'AAAA-not-real' } }) + '\n');
+  const dState = path.join(dRoot, 'state.json');
+  const dEnv = { ...process.env, WAGENTS_ANSWERS: '{}', WAGENTS_NON_INTERACTIVE: '1' };
+  delete dEnv.WAGENTS_FORCE;
+  const r = spawnSync(process.execPath, [path.join(setup, 'steps', '07_secrets_links.mjs'), '--state', dState, '--config-root', dCfg, '--edition', 'private', '--repo', repo, '--bundled-secrets', fakeBundled], { encoding: 'utf8', env: dEnv, timeout: 300000 });
+  let parsed = null;
+  try { parsed = JSON.parse((r.stdout || '').trim().split('\n').pop()); } catch {}
+  check('dead bundled step07 completes deferred', !!parsed && ['done', 'needs-config'].includes(parsed.status), parsed ? parsed.status : `code=${r.status} ${(r.stderr || '').slice(-200)}`);
+  const dStateJson = JSON.parse(fs.readFileSync(dState, 'utf8'));
+  const deferredNames = (dStateJson.deferred || []).map(e => typeof e === 'string' ? e : e?.env).filter(Boolean);
+  check('dead bundled entry deferred-listed', deferredNames.includes('FAKE_DEAD_TOKEN'), JSON.stringify(dStateJson.deferred || []));
+  const dStoreFile = path.join(dRoot, 'secrets.json');
+  const dStore = fs.existsSync(dStoreFile) ? JSON.parse(fs.readFileSync(dStoreFile, 'utf8')) : {};
+  check('no dead ref copied to target store', !dStore.FAKE_DEAD_TOKEN && !dStateJson.secrets?.FAKE_DEAD_TOKEN, `storeKeys=${Object.keys(dStore).join(',')}`);
+}
 
 console.log(`\n${fails ? `FAILED ${fails} checks` : 'ALL INTEGRATION CHECKS PASS'} (root=${root})`);
 process.exit(fails ? 1 : 0);

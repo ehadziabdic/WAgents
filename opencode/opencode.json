@@ -199,7 +199,7 @@
         "type": "remote",
         "url": "https://mcp.context7.com/mcp",
         "headers": {
-          "Authorization": "Bearer {env:CONTEXT7_TOKEN}"
+          "Authorization": "{file:./secrets/context7_auth}"
         },
         "disabled": false
       },
@@ -289,7 +289,7 @@
       "huggingface": {
         "type": "remote",
         "url": "https://huggingface.co/mcp",
-        "disabled": true
+        "disabled": false
       },
       "rea": {
         "type": "local",

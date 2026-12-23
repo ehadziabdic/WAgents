@@ -71,10 +71,10 @@ Write-Host ""
 Write-Host "2. Agents" -ForegroundColor Cyan
 try {
     $agents = @(((& opencode api get /api/agent 2>&1 | Out-String) | ConvertFrom-Json).data)
-    Check "agent registry" ($agents.Count -ge 21) ("$($agents.Count) agents" + $(if ($agents.Count -lt 21) { " - if agent files exist on disk, the running server snapshot is stale: restart OpenCode and re-run" } else { "" }))
+    Check "agent registry" ($agents.Count -ge 22) ("$($agents.Count) agents" + $(if ($agents.Count -lt 22) { " - if agent files exist on disk, the running server snapshot is stale: restart OpenCode and re-run" } else { "" }))
     $agentDir = Join-Path $Config "agents"
     $files = @(Get-ChildItem $agentDir -Filter *.md -File -ErrorAction SilentlyContinue)
-    Check "agents dir and files present" ((Test-Path $agentDir) -and ($files.Count -ge 21)) "$($files.Count) agent files (expected >= 21)"
+    Check "agents dir and files present" ((Test-Path $agentDir) -and ($files.Count -ge 22)) "$($files.Count) agent files (expected >= 22)"
     $missing = @()
     foreach ($f in $files) {
         $id = $f.BaseName
@@ -207,7 +207,7 @@ try {
     $agentsPath = Join-Path $Config "AGENTS.md"
     if (Test-Path $agentsPath) {
         $agentsRaw = Get-Content -LiteralPath $agentsPath -Raw
-        Check "AGENTS.md char budget" ($agentsRaw.Length -le 23400) "$($agentsRaw.Length) chars (ceiling 23400, post-Pass5 baseline 23208; raised 2026-12-13 for sculta MCP tier row)"
+        Check "AGENTS.md char budget" ($agentsRaw.Length -le 23400) "$($agentsRaw.Length) chars (ceiling 23400, post-Pass5 baseline 22739; raised 2026-12-13 for sculta MCP tier row)"
     } else {
         Check "AGENTS.md char budget" $false "AGENTS.md missing (length 0 would false-PASS)"
     }

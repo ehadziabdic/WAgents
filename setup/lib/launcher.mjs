@@ -44,6 +44,15 @@ export function unprotect(storeFile, name) {
   return v;
 }
 
+// Semantic probe: plaintext on success, null on any failure. Wraps unprotect
+// (which already returns null when decryption fails) and additionally treats
+// an empty plaintext as failure, so callers can distinguish "decryptable
+// here" from "dead on this machine" without ambiguity.
+export function tryDecrypt(storeFile, name) {
+  const v = unprotect(storeFile, name);
+  return v ? v : null;
+}
+
 export function hydrateLauncher(storeFile, outFile, targets) {
   // targets: [{ env: 'EXA_API_KEY', ref: 'dpapi:exa' }]
   const lines = ['# WAgents setup launcher: hydrate env before starting OpenCode',

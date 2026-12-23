@@ -8,6 +8,7 @@ import { parseArgs, redact } from './lib/util.mjs';
 import { detect } from './lib/detect.mjs';
 import { readJSONC } from './lib/config.mjs';
 import { readComponentState, applyComponentChanges } from './lib/manage.mjs';
+import { loadState, saveState } from './lib/state.mjs';
 import * as ui from './lib/ui.mjs';
 import { satisfies } from './lib/version.mjs';
 import { askInput, askCheckbox, askSelect, askPassword, askConfirm } from './lib/prompt.mjs';
@@ -21,6 +22,7 @@ const isPrivate = edition === 'private';
 const nonInteractive = args['non-interactive'] === true || process.env.WAGENTS_NON_INTERACTIVE === '1';
 if (nonInteractive) process.env.WAGENTS_NON_INTERACTIVE = '1';
 const dryRun = !!args['dry-run'];
+const force = args.force === true || args.force === 'true' || args.force === '1';
 
 if (args.edition && String(args.edition).toLowerCase() !== edition) {
   process.stderr.write(`This setup is the ${edition} edition; --edition ${args.edition} is not supported here.\n`);
@@ -292,6 +294,26 @@ function answersForStep(file, opts) {
   return null;
 }
 
+// Persist answers into the state file before any step spawns, so children
+// loading that state see ctx.state.answers (stable source for step 09 mode
+// recompute). Called after configure() completes and, for private (configure
+// returns default-derived answers untouched), with whatever answers exist at
+// run start. Plaintext *.secret answer values are stripped: step 06 receives
+// them via the WAGENTS_ANSWERS env, never via the state file on disk.
+function persistAnswers(effectiveAnswers) {
+  try {
+    const st = loadState(statePath);
+    const safe = {};
+    for (const [k, v] of Object.entries(effectiveAnswers || answers)) {
+      if (k === 'secret' || k.endsWith('.secret')) continue;
+      safe[k] = v;
+    }
+    st.answers = safe;
+    saveState(statePath, st);
+    saved = st;
+  } catch {}
+}
+
 async function runSteps(list, opts = {}) {
   ui.clear();
   ui.header('WAGENTS SETUP', 'EXECUTE', 3, 4);
@@ -304,6 +326,7 @@ async function runSteps(list, opts = {}) {
     const base = [script, '--state', statePath, '--config-root', configRoot, '--openchamber-root', openchamberRoot, '--edition', opts.answers.edition, '--repo', repo];
     if (opts.dryRun) base.push('--dry-run');
     if (opts.update && file.startsWith('01')) base.push('--update');
+    if (opts.force && file.startsWith('03')) base.push('--force');
     if (opts.installExtensions && file.startsWith('04')) base.push('--install-extensions');
     if (opts.installOpenChamber && file.startsWith('02')) base.push('--install-openchamber');
     if (args['skip-cli']) base.push('--skip-cli');
@@ -376,10 +399,12 @@ async function runAction(action, opts = {}) {
     safeOnly: !!answers.safeOnly,
     offensiveConsent: isPrivate && !!answers['offensive.enable'],
     continueOnError: !!args['continue-on-error'],
+    force: !!force,
     installExtensions: !!extra.installExtensions || !!args['install-extensions'],
     installOpenChamber: !!args['install-openchamber'],
     update: !!extra.update,
   };
+  persistAnswers(runOpts.answers);
   const results = await runSteps(list, runOpts);
   if (ui.interactive && opts.pause !== null) {
     const key = await ui.pause(opts.pause || 'Press Enter to return to the main menu   (q quits)');

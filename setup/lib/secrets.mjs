@@ -4,6 +4,15 @@ const PLACEHOLDER = /(PUT[-_ ]?YOUR|REPLACE_ME|CHANGE-ME|YOUR_[A-Z_]+|<[^>]+>)/i
 export function withEnvRef(server, envName) {
   if (!server || !envName) return server;
   const clone = structuredClone(server);
+  // File references are terminal: a server entry already carrying a
+  // {file:...} secret reference is returned unchanged, never rewritten to
+  // a Bearer {env:...} header (batch 3 context7 live-truth guard).
+  const hasFileRef = (node) => typeof node === 'string'
+    ? /\{file:[^}]+\}/.test(node)
+    : Array.isArray(node) ? node.some(hasFileRef)
+    : (node && typeof node === 'object') ? Object.values(node).some(hasFileRef)
+    : false;
+  if (hasFileRef(clone)) return clone;
   const ref = `{env:${envName}}`;
   const state = { found: false };
   const walk = (node) => {
@@ -26,6 +35,31 @@ export function withEnvRef(server, envName) {
     result.headers = { ...(result.headers || {}), Authorization: `Bearer ${ref}` };
   }
   return result;
+}
+
+// Env names deferred for manual entry (dead bundled DPAPI copies, batch 2A).
+// Reads state.deferred (mixed shapes: step06 {id,reason} MCP entries are NOT
+// env markers and are ignored) plus state.steps.secrets_links.deferred.
+export function deferredEnvNames(state) {
+  const names = new Set();
+  const collect = (list) => {
+    if (!Array.isArray(list)) return;
+    for (const e of list) {
+      if (typeof e === 'string') {
+        const m = e.match(/needs manual entry:\s*([A-Za-z0-9_]+)/i);
+        names.add(m ? m[1] : e.trim());
+      } else if (e && typeof e === 'object') {
+        if (e.env || e.name) names.add(String(e.env || e.name));
+        else if (e.reason) {
+          const m = String(e.reason).match(/needs manual entry:\s*([A-Za-z0-9_]+)/i);
+          if (m) names.add(m[1]);
+        }
+      }
+    }
+  };
+  collect(state?.deferred);
+  collect(state?.steps?.secrets_links?.deferred);
+  return names;
 }
 
 export function hasPlaceholder(server) {
