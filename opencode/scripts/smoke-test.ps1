@@ -278,15 +278,13 @@ try {
     $errored = @($lines | Where-Object { $_ -match 'error|failed|timeout' })
     Check "no MCP server errored" ($errored.Count -eq 0) $(if ($errored.Count) { ($errored | ForEach-Object { $_.Trim() }) -join '; ' } else { "$($connected.Count) connected, $($disabled.Count) disabled" })
     # Canonical always-on set = template-defined (context7/mermaid-chart/browse).
-    # lattedit-app is on-demand (disabled in templates; live owner toggle may enable it).
-    # Smoke requires the 3 canonical servers connected; lattedit-app passes either connected or disabled.
+    # Smoke requires the 3 canonical servers connected.
     $active = @("context7", "mermaid-chart", "browse")
     $notUp = @()
     foreach ($s in $active) {
         if (-not ($connected | Where-Object { $_ -match ('\b' + [regex]::Escape($s) + '\b') })) { $notUp += $s }
     }
-    $lattState = if ($connected | Where-Object { $_ -match '\blattedit-app\b' }) { "connected" } elseif ($disabled | Where-Object { $_ -match '\blattedit-app\b' }) { "disabled (on-demand)" } else { "MISSING" }
-    Check "always-on servers connected" ($notUp.Count -eq 0 -and $lattState -ne "MISSING") $(if ($notUp.Count) { "not connected: " + ($notUp -join ', ') } else { "$($active.Count) servers; lattedit-app: $lattState" })
+    Check "always-on servers connected" ($notUp.Count -eq 0) $(if ($notUp.Count) { "not connected: " + ($notUp -join ', ') } else { "$($active.Count) servers" })
 } catch {
     Check "MCP list" $false $_.Exception.Message
 }

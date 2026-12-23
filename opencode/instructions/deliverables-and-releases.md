@@ -8,7 +8,7 @@ File naming (global): the `00_` to `99_` prefix applies **only to scientific, re
 
 ## Documentation rule (full)
 
-Documentation rule (mandatory): every written deliverable (docs, reports, Word/PDF/slides/spreadsheets) follows the `documentation-specialist` lane rules, including its Word structural procedure and templates folder (`templates/docx/`, primary aqua `#075E5D`). Main agents may write documentation themselves ONLY by those rules; the lane owns the rulebook, main agents follow it. When in doubt, route the deliverable to `documentation-specialist`. PDF deliverables go through the lane's LaTeX path: .tex from `templates/pdf/` (default aqua; Word templates stay in `templates/docx/`), compiled with lattedit editor bridge MCP `lattedit-app` (app open + Coding agents on; REST fallback when closed, no key/premium), PDF saved locally next to the .tex source.
+Documentation rule (mandatory): every written deliverable (docs, reports, Word/PDF/slides/spreadsheets) follows the `documentation-specialist` lane rules, including its Word structural procedure and templates folder (`templates/docx/`, primary aqua `#075E5D`). Main agents may write documentation themselves ONLY by those rules; the lane owns the rulebook, main agents follow it. When in doubt, route the deliverable to `documentation-specialist`. PDF deliverables go through the lane's LaTeX path: .tex from `templates/pdf/` (default aqua; Word templates stay in `templates/docx/`), compiled with the latex.to CLI (free, unlimited, local browser VM), PDF saved locally next to the .tex source.
 
 ## Stage map (full)
 

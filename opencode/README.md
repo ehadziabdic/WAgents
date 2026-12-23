@@ -16,7 +16,7 @@ references only (see Privacy below).
 - `instructions/` — `wagents-global.md` (always loaded), `deliverables-and-releases.md`, `stremio-server.md`
 - `commands/` — 7 thin slash wrappers over the `wagents-*` workflow skills
 - `templates/docx/` — Word templates (drop custom `.dotx` files here; agents list this folder)
-- `templates/pdf/` — LaTeX templates for PDF deliverables (default aqua; compile via lattedit)
+- `templates/pdf/` — LaTeX templates for PDF deliverables (default aqua; compile via latex.to CLI)
 - `opencode.json` — the single config (JSONC): model providers, plugins, MCP servers
   (always-on + wake-on-demand), permission denies + policies, `default_agent`
 - `opencode-mem.jsonc` — persistent memory (local Turso, keyless capture)

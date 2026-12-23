@@ -333,62 +333,6 @@
         "url": "https://app.strix.ai/mcp",
         "disabled": true
       },
-      "wordcraft": {
-        "type": "local",
-        "command": [
-          "C:\\Program Files\\WordCraft\\wordcraft-cli.exe",
-          "mcp",
-          "--automation-read-root",
-          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\WordCraft",
-          "--automation-write-root",
-          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\WordCraft"
-        ],
-        "disabled": true
-      },
-      "gridcraft": {
-        "type": "local",
-        "command": [
-          "C:\\Program Files\\GridCraft\\gridcraft-cli.exe",
-          "mcp"
-        ],
-        "disabled": true
-      },
-      "deckcraft": {
-        "type": "local",
-        "command": [
-          "C:\\Program Files\\DeckCraft\\deckcraft-cli.exe",
-          "mcp",
-          "--automation-read-root",
-          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\DeckCraft",
-          "--automation-write-root",
-          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\DeckCraft"
-        ],
-        "disabled": true
-      },
-      "pdfcraft": {
-        "type": "local",
-        "command": [
-          "C:\\Program Files\\PdfCraft\\pdfcraft-cli.exe",
-          "mcp",
-          "--compact",
-          "--root",
-          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\PdfCraft"
-        ],
-        "disabled": true
-      },
-      "lattedit-app": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "lattedit-cli@0.3.0",
-          "mcp"
-        ],
-        "disabled": true,
-        "timeout": {
-          "startup": 60000
-        }
-      },
       "shadcn": {
         "type": "local",
         "command": [

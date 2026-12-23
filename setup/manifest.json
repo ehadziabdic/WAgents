@@ -716,7 +716,7 @@
     {
       "id": "pdf-latex",
       "tier": "hidden",
-      "desc": "LaTeX PDF procedure: templates/pdf source, lattedit compile (bridge/REST), verify gates."
+      "desc": "Write .tex from templates/pdf templates and compile to PDF with the latex.to CLI (free, unlimited, local browser VM). Use for any PDF deliverable or LaTeX compile test."
     },
     {
       "id": "playwright",
@@ -1377,99 +1377,6 @@
       "template": {
         "type": "remote",
         "url": "https://app.strix.ai/mcp",
-        "disabled": true
-      }
-    },
-    {
-      "id": "wordcraft",
-      "type": "local",
-      "auth": "local",
-      "env": null,
-      "offensive": false,
-      "enabledByDefault": false,
-      "template": {
-        "type": "local",
-        "command": [
-          "C:\\Program Files\\WordCraft\\wordcraft-cli.exe",
-          "mcp",
-          "--automation-read-root",
-          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\WordCraft",
-          "--automation-write-root",
-          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\WordCraft"
-        ],
-        "disabled": true
-      }
-    },
-    {
-      "id": "gridcraft",
-      "type": "local",
-      "auth": "local",
-      "env": null,
-      "offensive": false,
-      "enabledByDefault": false,
-      "template": {
-        "type": "local",
-        "command": [
-          "C:\\Program Files\\GridCraft\\gridcraft-cli.exe",
-          "mcp"
-        ],
-        "disabled": true
-      }
-    },
-    {
-      "id": "deckcraft",
-      "type": "local",
-      "auth": "local",
-      "env": null,
-      "offensive": false,
-      "enabledByDefault": false,
-      "template": {
-        "type": "local",
-        "command": [
-          "C:\\Program Files\\DeckCraft\\deckcraft-cli.exe",
-          "mcp",
-          "--automation-read-root",
-          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\DeckCraft",
-          "--automation-write-root",
-          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\DeckCraft"
-        ],
-        "disabled": true
-      }
-    },
-    {
-      "id": "pdfcraft",
-      "type": "local",
-      "auth": "local",
-      "env": null,
-      "offensive": false,
-      "enabledByDefault": false,
-      "template": {
-        "type": "local",
-        "command": [
-          "C:\\Program Files\\PdfCraft\\pdfcraft-cli.exe",
-          "mcp",
-          "--compact",
-          "--root",
-          "C:\\Users\\eminha\\Documents\\ArtCraft\\Agents\\PdfCraft"
-        ],
-        "disabled": true
-      }
-    },
-    {
-      "id": "lattedit-app",
-      "type": "local",
-      "auth": "none",
-      "env": null,
-      "offensive": false,
-      "enabledByDefault": false,
-      "template": {
-        "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "lattedit-cli@0.3.0",
-          "mcp"
-        ],
         "disabled": true
       }
     },

@@ -139,12 +139,12 @@ debugging session loads debugging method, not the entire library.
 
 ### Tools: 3 always on, the rest on demand
 
-25 tool servers (MCPs) are defined. Only three run all the time:
+20 tool servers (MCPs) are defined. Only three run all the time:
 
 | Tier | Tools | Purpose |
 |---|---|---|
 | Always on | context7, browse, mermaid-chart | Current docs fetched fresh, live browser access, diagrams |
-| Wake on demand | shadcn, playwright, iris, scrapling, sculta, excalidraw, github, figma, sentry, airtable, huggingface, markitdown, canva, rea, vercel, strix, vgpu, lattedit-app, wordcraft, gridcraft, deckcraft, pdfcraft | Components, automation, screenshots, cloud and dev services, office apps, security scans, 3D modeling by code |
+| Wake on demand | shadcn, playwright, iris, scrapling, sculta, excalidraw, github, figma, sentry, airtable, huggingface, markitdown, canva, rea, vercel, strix, vgpu | Components, automation, screenshots, cloud and dev services, security scans, 3D modeling by code |
 
 Everything else wakes only when a task needs it, so startup stays fast and
 the tool list stays small. One command toggles any of them per session.

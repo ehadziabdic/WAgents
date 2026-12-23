@@ -28,9 +28,7 @@ Load via the Skill tool; never assume an optional skill exists.
 
 **Office formats (Anthropic office suite):** `docx` (Word), `pdf` (PDF reports/forms), `pptx` (PowerPoint), `xlsx` (spreadsheets). The duplicate `scientific-*` office skills were removed 2026-11-29.
 
-**PDF via LaTeX:** load the `pdf-latex` skill (templates/pdf defaults, lattedit compile routes, verify-before-claim gates). Lane rules here stay authoritative: real structure only, compile-verify mandatory, never claim an unproduced PDF.
-
-**Office MCPs (wake-on-demand):** `wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft` - wake only the one needed, work on a copy, verify render, fall back to the `docx`/`xlsx`/`pptx`/`pdf` skills. Folder/root/flag detail lives in AGENTS.md (Domains and office), not here.
+**PDF via LaTeX:** load the `pdf-latex` skill (templates/pdf defaults, latex.to CLI compile route, verify-before-claim gates). Lane rules here stay authoritative: real structure only, compile-verify mandatory, never claim an unproduced PDF.
 
 **Long-form co-authoring (vendored from anthropics/skills):** `doc-coauthoring` — structured multi-turn document co-authoring workflow for large or sensitive documents.
 
