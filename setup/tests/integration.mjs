@@ -79,6 +79,49 @@ check('jailbreaks folder never copied', !fs.existsSync(path.join(cfgRoot, 'jailb
   const servers = readJSONC(path.join(cfgRoot, 'opencode.json')).data?.mcp?.servers || {};
   check('removed-era server purged', !('wordcraft' in servers) && 'context7' in servers, `servers=${Object.keys(servers).join(',')}`);
 }
+// Regression (1 differ MCP / literal resync 2026-12-12, public variant):
+// public step06 has no private-mode branch (mode always comes from the
+// per-server askSelect, whose non-interactive fallback is the recorded
+// answer), so explicit answers must win over stale cfg disabled flags:
+// sculta seeded enabled with mode 'later' and huggingface seeded disabled
+// with mode 'enabled' must both converge, and recorded modes must match
+// the resulting cfg active set (step09 exact-set comparison).
+{
+  patchJSONC(path.join(cfgRoot, 'opencode.json'), [
+    [['mcp', 'servers', 'sculta', 'disabled'], false],
+    [['mcp', 'servers', 'huggingface', 'disabled'], true],
+  ]);
+  const resync = runStep('06_mcps.mjs', { ...base, 'mcp.pick': ['sculta', 'huggingface'], 'mcp.sculta.mode': 'later', 'mcp.huggingface.mode': 'enabled' });
+  check('public resync step06 completes', ['done', 'needs-config'].includes(resync.status), resync.status === 'no-json' ? resync.error : resync.status);
+  const servers = readJSONC(path.join(cfgRoot, 'opencode.json')).data?.mcp?.servers || {};
+  check('public resync heals extra-active sculta', servers.sculta?.disabled === true, `sculta.disabled=${servers.sculta?.disabled}`);
+  check('public resync heals wrongly-disabled huggingface', servers.huggingface?.disabled === false, `huggingface.disabled=${servers.huggingface?.disabled}`);
+  const modes = JSON.parse(fs.readFileSync(state, 'utf8')).steps?.mcps?.modes || {};
+  const actualActive = Object.entries(servers).filter(([, v]) => v?.disabled !== true).map(([k]) => k).sort();
+  const modesActive = Object.entries(modes).filter(([, v]) => v !== 'later').map(([k]) => k).sort();
+  check('public resync active-set matches recorded modes (step09 exact-set would pass)', JSON.stringify(actualActive) === JSON.stringify(modesActive), `actual=${actualActive.join(',')} modes=${modesActive.join(',')}`);
+}
+// Regression (template tier settle, public fallback): with NO per-server
+// mode answers, public step06's non-interactive askSelect fallback must be
+// the manifest-template tier (m.template.disabled), not the needs-key
+// default: sculta (local, template disabled:true, old fallback 'enabled')
+// seeded enabled and huggingface (needs-key, template disabled:false, old
+// fallback 'later') seeded disabled must both converge to template truth.
+{
+  patchJSONC(path.join(cfgRoot, 'opencode.json'), [
+    [['mcp', 'servers', 'sculta', 'disabled'], false],
+    [['mcp', 'servers', 'huggingface', 'disabled'], true],
+  ]);
+  const resync = runStep('06_mcps.mjs', { ...base, 'mcp.pick': ['sculta', 'huggingface'] });
+  check('public template-tier fallback step06 completes', ['done', 'needs-config'].includes(resync.status), resync.status === 'no-json' ? resync.error : resync.status);
+  const servers = readJSONC(path.join(cfgRoot, 'opencode.json')).data?.mcp?.servers || {};
+  check('public template-tier fallback heals extra-active sculta', servers.sculta?.disabled === true, `sculta.disabled=${servers.sculta?.disabled}`);
+  check('public template-tier fallback heals wrongly-disabled huggingface', servers.huggingface?.disabled === false, `huggingface.disabled=${servers.huggingface?.disabled}`);
+  const modes = JSON.parse(fs.readFileSync(state, 'utf8')).steps?.mcps?.modes || {};
+  const actualActive = Object.entries(servers).filter(([, v]) => v?.disabled !== true).map(([k]) => k).sort();
+  const modesActive = Object.entries(modes).filter(([, v]) => v !== 'later').map(([k]) => k).sort();
+  check('public template-tier fallback active-set matches recorded modes (step09 exact-set would pass)', JSON.stringify(actualActive) === JSON.stringify(modesActive), `actual=${actualActive.join(',')} modes=${modesActive.join(',')}`);
+}
 // Regression (batch 2D): step05 sweeps stale agents/skills and respects
 // user-toggled .disabled counterparts (no resurrection, no sweep-delete).
 {

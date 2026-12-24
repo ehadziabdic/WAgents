@@ -26,11 +26,24 @@ try {
   // Batch 2A/C: envs deferred in step07 (bundled DPAPI copy dead on this
   // machine) must not be treated as recorded secrets here.
   const deferredEnvSet = deferredEnvNames(ctx.state);
+  // Public mode tiers (interactive prompt intact): recorded answer > manifest
+  // template (m.template, the public template source used below) >
+  // enabledByDefault > live cfg. Live cfg is the last resort only, after
+  // enabledByDefault, used solely when no manifest template entry and no
+  // enabledByDefault exist. askSelect returns a recorded answer first; the
+  // template-tier result below is only its non-interactive/TTY fallback, so
+  // interactive runs still prompt with the unchanged needs-key preselect.
+  const liveCfgServers = exists(cfgPath) ? (readJSONC(cfgPath).data?.mcp?.servers || {}) : {};
   for (const id of picked) {
     const m = ctx.manifest.mcps.find(x => x.id === id);
     if (!m || !allowed(ctx, m)) continue;
     const needsKey = m.env && m.auth !== 'oauth' && m.auth !== 'local';
     const defaultMode = needsKey ? 'later' : 'enabled';
+    let fallbackMode;
+    if (m.template) fallbackMode = m.template.disabled === true ? 'later' : 'enabled';
+    else if (typeof m.enabledByDefault === 'boolean') fallbackMode = m.enabledByDefault ? 'enabled' : 'later';
+    else if (liveCfgServers[id]) fallbackMode = liveCfgServers[id].disabled === true ? 'later' : 'enabled';
+    else fallbackMode = defaultMode;
     const mode = await askSelect(`mcp.${id}.mode`, {
       message: `${id}: install mode`,
       choices: [
@@ -39,7 +52,7 @@ try {
         { name: 'Enter key now (stored encrypted)', value: 'now' },
       ],
       default: defaultMode,
-    }, defaultMode);
+    }, fallbackMode);
     modes[id] = mode;
     const envName = m.env || `${id.toUpperCase()}_TOKEN`;
     if (mode === 'now') {
