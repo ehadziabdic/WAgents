@@ -6,6 +6,7 @@ import path from 'node:path';
 import { readJSONC, patchJSONC } from '../lib/config.mjs';
 import { unprotect, tryDecrypt, protect } from '../lib/launcher.mjs';
 import { withEnvRef } from '../lib/secrets.mjs';
+import { askPassword, setAnswers } from '../lib/prompt.mjs';
 
 const setup = path.resolve(import.meta.dirname, '..');
 const repo = path.resolve(setup, '..');
@@ -150,6 +151,30 @@ check('jailbreaks folder never copied', !fs.existsSync(path.join(cfgRoot, 'jailb
   const dStoreFile = path.join(dRoot, 'secrets.json');
   const dStore = fs.existsSync(dStoreFile) ? JSON.parse(fs.readFileSync(dStoreFile, 'utf8')) : {};
   check('no dead ref copied to target store', !dStore.FAKE_DEAD_TOKEN && !dStateJson.secrets?.FAKE_DEAD_TOKEN, `storeKeys=${Object.keys(dStore).join(',')}`);
+}
+
+// Regression (Secrets hang): with stdin not a TTY, askPassword must return
+// the fallback immediately instead of rendering an invisible inquirer prompt
+// and waiting forever. prompt.mjs reads process.stdin.isTTY live, so force
+// it false (and clear WAGENTS_NON_INTERACTIVE, which already short-circuits)
+// for this check, then restore both.
+{
+  setAnswers({});
+  const savedNonInteractive = process.env.WAGENTS_NON_INTERACTIVE;
+  const savedIsTTY = process.stdin.isTTY;
+  delete process.env.WAGENTS_NON_INTERACTIVE;
+  try { Object.defineProperty(process.stdin, 'isTTY', { value: false, configurable: true }); } catch { try { process.stdin.isTTY = false; } catch {} }
+  let value, elapsed;
+  const started = Date.now();
+  try {
+    value = await askPassword('test.nonTTY', { message: 'test: enter value' }, 'fallback-value');
+  } finally {
+    elapsed = Date.now() - started;
+    try { Object.defineProperty(process.stdin, 'isTTY', { value: savedIsTTY, configurable: true }); } catch { try { process.stdin.isTTY = savedIsTTY; } catch {} }
+    if (savedNonInteractive === undefined) delete process.env.WAGENTS_NON_INTERACTIVE;
+    else process.env.WAGENTS_NON_INTERACTIVE = savedNonInteractive;
+  }
+  check('non-TTY askPassword returns fallback quickly', value === 'fallback-value' && elapsed < 5000, `value=${value} elapsed=${elapsed}ms`);
 }
 
 console.log(`\n${fails ? `FAILED ${fails} checks` : 'ALL INTEGRATION CHECKS PASS'} (root=${root})`);

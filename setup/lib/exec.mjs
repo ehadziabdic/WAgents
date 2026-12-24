@@ -13,7 +13,8 @@ export function run(cmd, args = [], opts = {}) {
   if (opts.cleanOpenCodeConfig) delete env.OPENCODE_CONFIG;
   const r = spawnSync(cmd, args, { encoding: 'utf8', env, cwd: opts.cwd, timeout: opts.timeout || 120000, input: opts.input });
   const stdout = redact(r.stdout || ''), stderr = redact(r.stderr || '');
-  if (stderr.trim()) log(stderr.trim().split('\n').slice(0, 6).join('\n'));
+  if (r.error) log(`${cmd} failed: ${r.error.message}`);
+  if (stderr.trim()) log(`${cmd}: ${stderr.trim().split('\n').slice(0, 6).join('\n')}`);
   return { code: r.status ?? 1, stdout, stderr, error: r.error?.message };
 }
 

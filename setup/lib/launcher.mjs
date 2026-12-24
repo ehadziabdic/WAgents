@@ -20,7 +20,7 @@ $pb = [Security.Cryptography.ProtectedData]::Unprotect($enc, $null, [Security.Cr
 `;
 
 export function protect(secret, storeFile, name) {
-  const r = runPS('Add-Type -AssemblyName System.Security; ' + PS_PROTECT, { input: String(secret) });
+  const r = runPS('Add-Type -AssemblyName System.Security; ' + PS_PROTECT, { input: String(secret), timeout: 30000 });
   if (r.code !== 0 || !r.stdout.trim()) return null;
   ensureDir(path.dirname(storeFile));
   let data = {};
@@ -34,7 +34,7 @@ export function unprotect(storeFile, name) {
   let data;
   try { data = JSON.parse(fs.readFileSync(storeFile, 'utf8')); } catch { return null; }
   if (!data[name]) return null;
-  const r = runPS('Add-Type -AssemblyName System.Security; ' + PS_UNPROTECT, { input: data[name].value });
+  const r = runPS('Add-Type -AssemblyName System.Security; ' + PS_UNPROTECT, { input: data[name].value, timeout: 30000 });
   if (r.code !== 0) return null;
   const v = r.stdout.trim();
   // Legacy stores protected the JSON-quoted form ("token" incl. quotes); unquote once.

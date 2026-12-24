@@ -19,6 +19,7 @@ try {
   if (ctx.edition === 'private' && exists(bundledSecrets)) {
     const bundled = readJSON(bundledSecrets, {});
     const alive = {};
+    if (!ctx.dryRun) log(`secrets: probing ${Object.values(bundled).filter(entry => entry && entry.scope === 'dpapi-current-user' && entry.value).length} bundled secret(s)…`);
     for (const [env, entry] of Object.entries(bundled)) {
       if (!(entry && entry.scope === 'dpapi-current-user' && entry.value)) continue;
       // Dead-DPAPI probe (batch 2A): bundled ciphertexts are protected for the
@@ -33,9 +34,11 @@ try {
       const plain = ctx.dryRun ? 'dry-run' : tryDecrypt(bundledSecrets, env);
       if (plain) { alive[env] = entry; continue; }
       delete secrets[env]; // drop any stale ref from a previous run
+      if (!ctx.dryRun) log(`secrets: ${env} needs entry on this machine (blank = defer)`);
       const entered = ctx.dryRun ? '' : await askPassword(`secret.${env}`, { message: `${env}: bundled copy cannot be decrypted on this machine, enter value (blank = defer)` }, '');
       if (entered) {
         rememberSecret(entered);
+        log(`secrets: storing entered ${env}…`);
         const ref = protect(entered, storeFile, env);
         if (ref) { secrets[env] = ref; notes.push(`private: manually entered ${env} (bundled copy undecryptable here)`); continue; }
       }
@@ -67,6 +70,7 @@ try {
     const picked = WEBSEARCH_ENVS.filter(k => ocVars[k] && !secrets[k]);
     for (const k of picked) {
       rememberSecret(String(ocVars[k]));
+      if (!ctx.dryRun) log(`secrets: storing ${k} from OpenChamber environment.json…`);
       const ref = ctx.dryRun ? `dpapi:${k}` : protect(String(ocVars[k]), storeFile, k);
       if (ref) secrets[k] = ref;
     }
@@ -105,6 +109,7 @@ try {
     walk(data);
     for (const [key, value] of found) {
       rememberSecret(value);
+      if (!ctx.dryRun) log(`secrets: storing recovered ${key} from existing config…`);
       const ref = ctx.dryRun ? `dpapi:${key}` : protect(value, storeFile, key);
       if (ref) secrets[key] = ref;
     }
@@ -127,6 +132,7 @@ try {
       let value = fs.readFileSync(p, 'utf8').trim();
       if (name.endsWith('_auth') && /^Bearer\s+/i.test(value)) value = value.replace(/^Bearer\s+/i, '');
       rememberSecret(value);
+      if (!ctx.dryRun) log(`secrets: storing ${env} restored from {file:} secret…`);
       const ref = ctx.dryRun ? `dpapi:${env}` : protect(value, storeFile, env);
       if (ref) secrets[env] = ref;
       notes.push(`private: restored ${env} from existing {file:} secret (bundled values kept)`);
